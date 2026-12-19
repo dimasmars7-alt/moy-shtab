@@ -1,1 +1,17 @@
-const CACHE='shtab-mobile-v1';const ASSETS=['./','./index.html','./styles.css','./styles-base.css','./mobile.css','./app.js','./app-core.js','./manifest.webmanifest','./pwa.js','./icon-192.svg','./icon-512.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))))});self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(cs=>cs[0]?.focus()||clients.openWindow('./')))});
+// Root service-worker is a compatibility handoff for МОЙ ШТАБ 2.0 installs.
+// The actual new app owns its own isolated service worker under /v3/.
+const REDIRECT_CACHE='shtab3-entry-1';
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(
+  caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==REDIRECT_CACHE).map(k=>caches.delete(k))))
+  .then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
+  if(request.mode==='navigate'){
+    event.respondWith(fetch(request,{cache:'no-store'}).catch(()=>new Response(
+      '<!doctype html><meta charset="utf-8"><title>МОЙ ШТАБ 3.0</title><p>Нет подключения к интернету. Откройте ранее установленную версию 3.0 или подключитесь к сети.</p>',
+      {status:503,headers:{'Content-Type':'text/html;charset=utf-8'}})));
+  }
+});
