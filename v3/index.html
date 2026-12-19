@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081923"><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>МОЙ ШТАБ 3.0 — личный планер (прототип)</title>
+<title>МОЙ ШТАБ 3.0 — личный планер</title>
 <style>
 :root{color-scheme:dark;--bg:#081923;--side:#0b1c28;--card:#122935;--border:#294754;--fg:#e9f4f7;--muted:#a9bec8;--accent:#24d9d3;--accent2:#128b9b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -55,15 +55,15 @@ header h1{font-size:clamp(23px,3vw,34px);margin:0}header p{margin:4px 0;color:va
 <button data-page="homeProjects">⌂ Дом и автомобиль</button>
 <button data-page="purchases">◇ Покупки</button>
 <button data-page="settings">⚙ Настройки и Telegram</button>
-</nav><div class="footer">Личный прототип · данные пока только на этом устройстве</div></aside>
-<main><header><div><h1 id="page-title">Мой день</h1><p id="subtitle">Твои задачи и основные показатели в одном месте</p></div><div class="top-actions"><span class="pill" id="today-label"></span><button class="btn primary" id="quick-add">+ Задача</button></div></header>
+</nav><div class="footer">Версия 3.0 · данные хранятся на устройстве</div></aside>
+<main><header><div><h1 id="page-title">Мой день</h1><p id="subtitle">Задачи, события, цели и деньги — без лишнего</p></div><div class="top-actions"><span class="pill" id="today-label"></span><button class="btn primary" id="quick-add">+ Задача</button></div></header>
 <section id="page-home" class="grid">
 <div class="card span-6"><h2>Главные задачи на сегодня</h2><ul class="list" id="home-tasks"></ul><div class="helper" id="today-task-summary"></div></div>
 <div class="card span-6"><h2>Финансы</h2><div class="kpi" id="home-balance">—</div><p>Фактический баланс · вводится только пользователем</p><div id="home-finance-summary" class="sub"></div></div>
 <div class="card span-4"><h2>Ближайшие события</h2><ul class="list" id="home-events"></ul></div>
 <div class="card span-4"><h2>Цели и прогресс</h2><div id="home-goals"></div></div>
 <div class="card span-4"><h2>Привычки сегодня</h2><div id="home-habits"></div></div>
-<div class="card span-12"><h2>Твоя система</h2><p>Задачи, календарь, бюджеты и привычки объединены в одном прототипе. Следующий производственный этап — защищённый аккаунт и синхронизация.</p></div>
+<div class="card span-12"><h2>Твоя система</h2><p>Задачи, календарь, бюджеты и привычки доступны уже сейчас. Пока данные хранятся в этом браузере — рекомендуем сохранять резервную копию в настройках.</p></div>
 </section>
 <section id="page-calendar" class="grid hidden"><div class="card span-12">
 <div class="row"><h2>Календарь событий и задач</h2><div class="top-actions">
@@ -132,7 +132,7 @@ header h1{font-size:clamp(23px,3vw,34px);margin:0}header p{margin:4px 0;color:va
 <div id="cloud-signed" hidden><div class="row"><span id="cloud-email" class="pill"></span><button type="button" class="btn" id="cloud-logout">Выйти</button></div>
 <p class="helper">Первую синхронизацию нужно подтвердить вручную. После неё изменения будут сохраняться автоматически при доступном интернете; при конфликте версий приложение не перезаписывает чужие изменения.</p>
 <div class="top-actions"><button type="button" class="btn primary" id="cloud-save">↑ Сохранить в облако</button><button type="button" class="btn" id="cloud-load">↓ Загрузить из облака</button></div></div></div></section>
-<footer class="footer">МОЙ ШТАБ 3.0 · отдельный личный прототип · рабочий Tarusov Planner не изменён</footer></main></div>
+<footer class="footer">МОЙ ШТАБ 3.0 · личный планер</footer></main></div>
 <script>
 (function(){
 "use strict";
