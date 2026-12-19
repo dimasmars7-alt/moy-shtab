@@ -22,9 +22,10 @@ function renderEvents(){
  }
 }
 function renderHomeEvents(){
- const list=$('home-events');const events=state().events.filter(e=>e?.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time)).slice(0,3);
- // The base renderer fills this block with upcoming tasks. Add actual events after them.
- for(const e of events){const li=el('li','📅 '+e.date+(e.time?' · '+e.time:'')+' · '+e.title);list.append(li)}
+ const list=$('home-events'),s=state();list.replaceChildren();
+ const upcoming=[...s.events.map(e=>({...e,kind:'Событие'})),...s.tasks.filter(t=>!t.done&&t.date>today()).map(t=>({...t,kind:'Задача'}))].filter(e=>e?.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99:99').localeCompare(b.time||'99:99')).slice(0,5);
+ if(!upcoming.length){const li=el('li','Нет ближайших событий');li.className='sub';list.append(li);return}
+ for(const e of upcoming){const li=document.createElement('li');li.append(el('strong',e.title));const caption=el('div',e.date.split('-').reverse().join('.')+(e.time?' · '+e.time:'')+' · '+e.kind);caption.className='sub';li.append(caption);list.append(li)}
 }
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function appendActionToList(id,records,key,label){
@@ -37,22 +38,20 @@ function appendActionToList(id,records,key,label){
      if(!confirm('Удалить '+label+'?'))return;
      update(s=>{s[key]=s[key].filter(x=>x.id!==rec.id)})
    });
-   li.append(actions(del));
+   li.querySelectorAll(':scope > .item-actions').forEach(x=>x.remove());li.append(actions(del));
  });
 }
 function renderDeleteButtons(){
  const s=state();
- const sortedTasks=s.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||''));
- appendActionToList('all-tasks',sortedTasks,'tasks','задачу');
  appendActionToList('transactions',s.transactions.slice().reverse(),'transactions','операцию');
- appendActionToList('purchases',s.purchases,'purchases','покупку');
+ appendActionToList('purchases-list',s.purchases,'purchases','покупку');
  appendActionToList('habits-list',s.habits,'habits','привычку');
  const goals=[...$('goals-list').children];
  s.goals.forEach((g,i)=>{
    const li=goals[i];if(!li)return;
    const lower=action('− Этап',()=>update(next=>{const goal=next.goals.find(x=>x.id===g.id);if(goal)goal.done=Math.max(0,Number(goal.done||0)-1)}));
    const remove=action('Удалить',()=>{if(confirm('Удалить цель «'+g.title+'»?'))update(next=>{next.goals=next.goals.filter(x=>x.id!==g.id)})});
-   li.append(actions(lower,remove));
+   li.querySelectorAll(':scope > .item-actions').forEach(x=>x.remove());li.append(actions(lower,remove));
  });
 }
 function renderBudgets(){
@@ -66,10 +65,10 @@ function renderBudgets(){
  for(const category of categories){
    const limit=Number(s.budgets[category]||0);
    const spent=expense.filter(t=>t.category===category).reduce((n,t)=>n+Number(t.amount||0),0);
-   const pct=limit>0?Math.round(spent/limit*100):0;
+   const pct=limit>0?Math.round(spent/limit*100):spent>0?100:0;
    const wrap=document.createElement('div');wrap.style.marginBottom='14px';
    const head=document.createElement('div');head.className='row';
-   head.append(el('strong',category),el('span',money(spent)+' / '+money(limit)));
+   head.append(el('strong',category),el('span',money(spent)+' / '+money(limit)),actions(action('Удалить лимит',()=>{if(confirm('Удалить лимит категории «'+category+'»?'))update(next=>{delete next.budgets[category]})})));
    wrap.append(head);
    const track=document.createElement('div');track.className='progress'+(spent>limit?' over-budget':'');
    track.style.marginTop='8px';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(pct,100))+'%';track.append(fill);wrap.append(track);
