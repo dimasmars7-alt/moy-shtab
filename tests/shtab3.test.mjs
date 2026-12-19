@@ -16,6 +16,9 @@ for(const feature of ['calendar-board','cloud-login-form','telegram-preference-f
 assert.match(html,/life-data-change/);
 assert.match(html,/window\.lifeApp=\{/);
 assert.match(html,/\.\/enhancements\.js/);
+for(const match of inline[1].matchAll(/(?:q|clear|renderTaskList|li)\("([^"]+)"\)/g)){
+  assert.ok(ids.includes(match[1]),'inline references missing #'+match[1]);
+}
 const scripts=['calendar.js','cloud-ui.js','telegram-ui.js','enhancements.js'];
 for(const name of scripts){
   const source=file('v3/'+name);
