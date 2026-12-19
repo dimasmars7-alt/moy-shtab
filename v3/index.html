@@ -51,17 +51,18 @@ header h1{font-size:clamp(23px,3vw,34px);margin:0}header p{margin:4px 0;color:va
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #page-calendar .calendar-main{grid-column:span 8;grid-row:span 2;align-self:start;padding:16px}
 #page-calendar .calendar-detail,#page-calendar .calendar-editor{grid-column:span 4;align-self:start}
-#calendar-period{font-size:clamp(16px,1.5vw,21px);font-weight:750;text-transform:capitalize;white-space:nowrap}
+#page-calendar.calendar-wide .calendar-main{grid-column:span 12;grid-row:auto}#page-calendar.calendar-wide .calendar-detail,#page-calendar.calendar-wide .calendar-editor{grid-column:span 6}
+#calendar-period{font-size:clamp(16px,1.5vw,21px);font-weight:750;text-transform:none;white-space:nowrap}#calendar-period::first-letter{text-transform:uppercase}
 .calendar-top{gap:10px;justify-content:space-between;margin-bottom:12px}
 .calendar-top .top-actions{gap:6px}
 .calendar-top .btn{padding:9px 10px}
 .calendar-choice{background:var(--field);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:10px;min-height:43px;max-width:100%}
 .calendar-tabs{margin:8px 0 0}.calendar-tabs button{min-width:76px}
 .calendar-scroll{margin-top:12px}
-.calendar-grid{gap:0;min-width:625px;padding:0;background:var(--card)}
+.calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;min-width:0;padding:0;background:var(--card)}
 .calendar-weekday{text-align:center;padding:11px 3px;color:var(--muted);font-size:13px;font-weight:650;border-bottom:1px solid var(--border)}
 .calendar-weekday.weekend{color:var(--urgent)}
-.calendar-grid .calendar-cell{border-radius:0;border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px;min-height:105px;background:var(--card);gap:4px}
+.calendar-grid .calendar-cell{min-width:0;width:100%;border-radius:0;border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px;min-height:105px;background:var(--card);gap:4px}
 .calendar-grid .calendar-cell:nth-child(7n){border-right:0}
 .calendar-grid .calendar-cell:nth-last-child(-n+7){border-bottom:0}
 .calendar-grid .calendar-cell:hover{background:var(--surface)}
@@ -114,7 +115,7 @@ button.time-hour:hover .slot-plus,button.time-hour:focus-visible .slot-plus{opac
 .mini-date.has-items{background:var(--event);color:var(--event-fg);font-weight:700}
 .mini-date.is-today{background:var(--accent);color:var(--bg)}
 @media(max-width:1350px){#page-calendar .calendar-main{grid-column:span 12;grid-row:auto}#page-calendar .calendar-detail,#page-calendar .calendar-editor{grid-column:span 6}}
-@media(max-width:760px){#page-calendar .calendar-detail,#page-calendar .calendar-editor{grid-column:span 12}#page-calendar .calendar-main{padding:12px}.calendar-choice{width:100%}.calendar-top .top-actions{flex-wrap:wrap}.calendar-grid{min-width:530px}.calendar-grid .calendar-cell{min-height:90px;padding:5px}.calendar-tabs button{min-width:59px;padding:8px 9px}.time-scroll{max-height:530px}.year-grid{grid-template-columns:repeat(2,minmax(135px,1fr));min-width:280px}.calendar-detail .list .item-actions button{min-height:36px}}
+@media(max-width:760px){#page-calendar .calendar-detail,#page-calendar .calendar-editor,#page-calendar.calendar-wide .calendar-detail,#page-calendar.calendar-wide .calendar-editor{grid-column:span 12}#page-calendar .calendar-main{padding:12px}.calendar-choice{width:100%}.calendar-top .top-actions{flex-wrap:wrap}.calendar-grid{min-width:0}.calendar-grid .calendar-cell{min-height:90px;padding:5px}.calendar-tabs button{min-width:59px;padding:8px 9px}.time-scroll{max-height:530px}.year-grid{grid-template-columns:repeat(2,minmax(135px,1fr));min-width:280px}.calendar-detail .list .item-actions button{min-height:36px}}
 </style></head>
 <body><div id="shell">
 <aside><div class="brand"><b>◇</b> МОЙ ШТАБ 3.0</div><nav class="nav" id="nav" aria-label="Основное меню">
