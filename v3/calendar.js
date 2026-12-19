@@ -1,62 +1,97 @@
-// Read-only calendar views over the shared local task model.
-// Each click selects a date in the same data model; there are no duplicate event records.
+// Calendar views share the same task and event records. No copies are persisted.
 const $=id=>document.getElementById(id);
-const input=$('calendar-date'),board=$('calendar-board'),buttons=[...document.querySelectorAll('[data-calendar-mode]')];
-let mode='week';
-function parse(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return new Date();const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))}
+const input=$('calendar-date'),board=$('calendar-board'),scroller=board.parentElement,buttons=[...document.querySelectorAll('[data-calendar-mode]')];
+const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+let mode='month';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function parse(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))s=today();const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))}
 function key(d){return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
 function shift(d,n){const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x}
 function startOfWeek(d){return shift(d,-(d.getUTCDay()+6)%7)}
-function dateLabel(d){return d.toLocaleDateString('ru-RU',{timeZone:'UTC',day:'numeric',month:'short'})}
-function allTasks(){const s=window.lifeApp?.getState()||{};const tasks=Array.isArray(s.tasks)?s.tasks:[];const events=Array.isArray(s.events)?s.events.map(e=>({...e,kind:'event',done:false})):[];return [...tasks,...events].filter(t=>t?.date).sort((a,b)=>(a.time||'').localeCompare(b.time||''))}
-function button(label,cls){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;return b}
-function render(){
- board.replaceChildren();
- const selected=input.value,focus=parse(selected),tasks=allTasks();
- $('calendar-period').textContent=mode==='week'?dateLabel(startOfWeek(focus))+' – '+dateLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():focus.toLocaleDateString('ru-RU',{timeZone:'UTC',...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
- buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));
- if(mode==='day'){
-   board.className='calendar-board calendar-day';
-   const dayTasks=tasks.filter(t=>t.date===selected);
-   if(!dayTasks.length){const p=document.createElement('p');p.className='helper';p.textContent='На выбранную дату пока нет задач.';board.append(p);return}
-   for(const t of dayTasks){const el=document.createElement('div');el.className='calendar-event';el.append(
-     document.createTextNode((t.time?t.time+' · ':'Без времени · ')+t.title+(t.duration?' · '+t.duration+' мин':'')),
-     document.createTextNode(t.done?' ✓':'')
-   );board.append(el)}
-   return;
- }
+const fmt=(d,options)=>d.toLocaleDateString('ru-RU',{timeZone:'UTC',...options});
+const dayLabel=d=>fmt(d,{day:'numeric',month:'short'});
+const dateTitle=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const timeOfMinute=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function timeToMinutes(value){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value||''))return null;const [h,m]=value.split(':').map(Number);return h*60+m}
+function duration(t){const n=Number(t.duration);return Number.isFinite(n)&&n>0?Math.min(1440,n):0}
+function allRecords(){const s=window.lifeApp.getState();return [...s.tasks.map(t=>({...t,kind:'task'})),...s.events.map(e=>({...e,kind:'event'}))].filter(t=>t?.date).sort((a,b)=>a.date.localeCompare(b.date)||(timeToMinutes(a.time)??1441)-(timeToMinutes(b.time)??1441)||a.title.localeCompare(b.title))}
+function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n}
+function button(label,cls,fn){const b=node('button',label,cls);b.type='button';if(fn)b.addEventListener('click',fn);return b}
+function select(date){if(input.value!==date){input.value=date;input.dispatchEvent(new Event('change'))}else render()}
+function newEvent(date,time=''){select(date);document.dispatchEvent(new CustomEvent('shtab-event-new',{detail:{date,time}}))}
+function openRecord(t){if(t.kind==='task'){window.lifeApp.editTask(t.id)}else{select(t.date);document.dispatchEvent(new CustomEvent('shtab-event-edit',{detail:{id:t.id}}))}}
+function itemClasses(t){return 'calendar-event '+t.kind+'-kind'+(t.done?' done-kind':'')}
+function recordLabel(t){return (t.time?t.time+' · ':'')+t.title+(t.done?' ✓':'')}
+function recordButton(t){const b=button(recordLabel(t),itemClasses(t),()=>openRecord(t));b.title=t.title+' · '+(t.kind==='task'?'Задача':'Событие')+(t.category?' · '+t.category:'');return b}
+function renderAgenda(all){const selected=input.value,records=all.filter(t=>t.date===selected),agenda=$('calendar-agenda');agenda.replaceChildren();$('calendar-day-title').textContent=dateTitle(parse(selected));const tasks=records.filter(t=>t.kind==='task'),events=records.filter(t=>t.kind==='event'),mins=records.filter(t=>!t.done).reduce((n,t)=>n+duration(t),0);$('calendar-day-summary').textContent=tasks.filter(t=>t.done).length+' из '+tasks.length+' задач выполнено · Событий: '+events.length+(mins?' · Запланировано '+Math.floor(mins/60)+' ч '+mins%60+' мин':'');
+ if(!records.length){agenda.append(node('p','На выбранный день нет записей.','helper'));return}
+ for(const t of records){const row=node('div',undefined,'agenda-item'),line=node('span',t.time||'Без времени','agenda-time'),b=button(t.title,itemClasses(t),()=>openRecord(t));let details=[t.kind==='task'?'Задача':'Событие',t.category,duration(t)?duration(t)+' мин':null].filter(Boolean).join(' · ');if(t.done)details+=' · выполнено';b.append(node('small',details));row.append(line,b);agenda.append(row)}
+}
+function monthView(focus,records){
  board.className='calendar-board calendar-grid';
- const first=mode==='week'?startOfWeek(focus):startOfWeek(new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth(),1)));
- const count=mode==='week'?7:42;
- for(let i=0;i<count;i++){
-   const d=shift(first,i),s=key(d),events=tasks.filter(t=>t.date===s);
-   const cell=document.createElement('button');cell.type='button';cell.className='calendar-cell';
-   if(s===selected)cell.classList.add('calendar-selected');
-   if(mode==='month'&&d.getUTCMonth()!==focus.getUTCMonth())cell.classList.add('calendar-other');
-   const head=document.createElement('strong');head.textContent=(mode==='week'?['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i%7])+' · '+dateLabel(d);
-   cell.append(head);
-   events.slice(0,3).forEach(t=>{const e=document.createElement('span');e.className='calendar-event';e.textContent=(t.time?t.time+' ':'')+(t.kind==='event'?'● ':'')+t.title+(t.done?' ✓':'');cell.append(e)});
-   if(events.length>3){const more=document.createElement('small');more.textContent='+'+(events.length-3)+' задач';cell.append(more)}
-   cell.addEventListener('click',()=>{input.value=s;input.dispatchEvent(new Event('change'))});
-   board.append(cell);
+ for(let i=0;i<7;i++)board.append(node('div',weekdays[i],'calendar-weekday'+(i>=5?' weekend':'')));
+ const first=startOfWeek(new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth(),1)));
+ for(let i=0;i<42;i++){
+  const d=shift(first,i),s=key(d),items=records.filter(t=>t.date===s);
+  const cell=button(undefined,'calendar-cell',()=>select(s));
+  cell.setAttribute('aria-label',dateTitle(d)+', записей: '+items.length);cell.setAttribute('aria-pressed',String(s===input.value));
+  if(s===input.value)cell.classList.add('calendar-selected');
+  if(s===today())cell.classList.add('calendar-today');
+  if(d.getUTCMonth()!==focus.getUTCMonth())cell.classList.add('calendar-other');
+  cell.append(node('strong',d.getUTCDate()));for(const t of items.slice(0,3)){const chip=node('span',recordLabel(t),itemClasses(t));chip.title=t.title;cell.append(chip)}
+  if(items.length>3)cell.append(node('small','Ещё '+(items.length-3)));board.append(cell);
  }
 }
+function yearView(focus,records){
+ board.className='calendar-board year-grid';
+ for(let m=0;m<12;m++){
+   const first=new Date(Date.UTC(focus.getUTCFullYear(),m,1)),prefix=key(first).slice(0,7),monthRecords=records.filter(t=>t.date.slice(0,7)===prefix),days=new Date(Date.UTC(focus.getUTCFullYear(),m+1,0)).getUTCDate();
+   const month=button(undefined,'year-month',()=>{mode='month';select(key(first))});
+   month.append(node('strong',fmt(first,{month:'long'})));const mini=node('div',undefined,'mini-month');for(const day of weekdays)mini.append(node('span',day));
+   for(let i=0;i<(first.getUTCDay()+6)%7;i++)mini.append(node('span',''));
+   for(let d=1;d<=days;d++){const date=prefix+'-'+String(d).padStart(2,'0');const n=node('span',d,'mini-date'+(monthRecords.some(t=>t.date===date)?' has-items':'')+(today()===date?' is-today':''));mini.append(n)}
+   month.append(mini,node('small','Записей: '+monthRecords.length));board.append(month);
+ }
+}
+// Greedy interval lanes keep simultaneous items readable instead of covering one another.
+// Unestimated entries get a short visual tile; it does not count toward planned duration.
+function layout(items){
+ const blocks=items.map(t=>{const start=timeToMinutes(t.time);return {t,start,end:Math.min(1440,start+Math.max(45,duration(t)||30))}}).sort((a,b)=>a.start-b.start||b.end-a.end);
+ const groups=[];let group=[],end=-1;
+ for(const b of blocks){if(group.length&&b.start>=end){groups.push(group);group=[];end=-1}group.push(b);end=Math.max(end,b.end)}
+ if(group.length)groups.push(group);
+ for(const g of groups){const laneEnds=[];for(const b of g){let lane=laneEnds.findIndex(x=>x<=b.start);if(lane<0)lane=laneEnds.length;laneEnds[lane]=b.end;b.lane=lane}for(const b of g)b.lanes=laneEnds.length}
+ return blocks;
+}
+function timelineView(focus,records){
+ const count=mode==='week'?7:1,first=mode==='week'?startOfWeek(focus):focus,dates=Array.from({length:count},(_,i)=>shift(first,i));
+ board.className='calendar-board calendar-timetable'+(count===1?' single-day':'');board.style.setProperty('--days',count);scroller.classList.add('time-scroll');
+ board.append(node('div','Время','time-header'));
+ for(const d of dates){const s=key(d),header=node('div',undefined,'time-header'+(s===input.value?' calendar-selected':'')+(s===today()?' calendar-today':'')),b=button(undefined,'',()=>select(s));b.append(node('span',weekdays[(d.getUTCDay()+6)%7]),node('span',d.getUTCDate(),'day-number'));header.append(b);board.append(header)}
+ board.append(node('div','Без времени','time-unscheduled'));
+ for(const d of dates){const list=node('div',undefined,'time-unscheduled');for(const t of records.filter(t=>t.date===key(d)&&timeToMinutes(t.time)===null))list.append(recordButton(t));board.append(list)}
+ const rail=node('div',undefined,'time-rail');for(let h=0;h<24;h++){const label=node('div',timeOfMinute(h*60),'time-hour');label.style.top=h*48+'px';rail.append(label)}board.append(rail);
+ for(const d of dates){
+  const date=key(d),lane=node('div',undefined,'time-lane'+(date===input.value?' selected-lane':''));
+  for(let h=0;h<24;h++){const time=timeOfMinute(h*60),slot=button(undefined,'time-hour',()=>newEvent(date,time));slot.style.top=h*48+'px';slot.setAttribute('aria-label','Создать событие '+dateTitle(d)+' '+time);slot.append(node('span','+','slot-plus'));lane.append(slot)}
+  for(const b of layout(records.filter(t=>t.date===date&&timeToMinutes(t.time)!==null))){const t=b.t,n=button(undefined,itemClasses(t)+' time-block',()=>openRecord(t));let subtitle=t.time+(duration(t)?' · '+duration(t)+' мин':'');n.append(node('small',subtitle),node('strong',t.title+(t.done?' ✓':'')));n.title=recordLabel(t)+(duration(t)?' · '+duration(t)+' мин':' · Без оценки длительности');n.style.top=b.start*.8+'px';n.style.height=Math.max(18,((Math.min(1440,b.end)-b.start)*.8)-2)+'px';n.style.left='calc('+b.lane/b.lanes*100+'% + 2px)';n.style.width='calc('+100/b.lanes+'% - 4px)';lane.append(n)}
+  board.append(lane);
+ }
+}
+function render(){
+ if(!input.value)input.value=today();
+ const previousScroll=scroller.scrollTop,previousLeft=scroller.scrollLeft,wasTimeline=scroller.classList.contains('time-scroll');
+ board.replaceChildren();scroller.classList.remove('time-scroll');board.style.removeProperty('--days');
+ const focus=parse(input.value),all=allRecords(),filter=$('calendar-filter').value,records=filter==='all'?all:all.filter(t=>t.kind===filter);
+ $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?dayLabel(startOfWeek(focus))+' – '+dayLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));
+ if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const minute=times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
+ renderAgenda(all);
+}
 buttons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()}));
-$('calendar-prev').addEventListener('click',()=>{
- const d=parse(input.value);
- if(mode==='month')d.setUTCMonth(d.getUTCMonth()-1,1);
- else d.setUTCDate(d.getUTCDate()-(mode==='week'?7:1));
- input.value=key(d);input.dispatchEvent(new Event('change'))
-});
-$('calendar-next').addEventListener('click',()=>{
- const d=parse(input.value);
- if(mode==='month')d.setUTCMonth(d.getUTCMonth()+1,1);
- else d.setUTCDate(d.getUTCDate()+(mode==='week'?7:1));
- input.value=key(d);input.dispatchEvent(new Event('change'))
-});
-$('calendar-add-task').addEventListener('click',()=>{
- window.lifeApp.newTask(input.value);
-});
-input.addEventListener('change',render);
-document.addEventListener('life-data-change',render);
-render();
+function move(amount){const d=parse(input.value);if(mode==='year')d.setUTCFullYear(d.getUTCFullYear()+amount,0,1);else if(mode==='month')d.setUTCMonth(d.getUTCMonth()+amount,1);else d.setUTCDate(d.getUTCDate()+amount*(mode==='week'?7:1));select(key(d))}
+$('calendar-prev').addEventListener('click',()=>move(-1));$('calendar-next').addEventListener('click',()=>move(1));
+$('calendar-today').addEventListener('click',()=>select(today()));$('calendar-filter').addEventListener('change',render);
+$('calendar-add-task').addEventListener('click',()=>window.lifeApp.newTask(input.value));
+$('calendar-add-event').addEventListener('click',()=>newEvent(input.value));
+input.addEventListener('change',render);document.addEventListener('life-data-change',render);render();
