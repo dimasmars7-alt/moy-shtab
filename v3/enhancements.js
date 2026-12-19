@@ -7,6 +7,15 @@ function money(n){return Number(n||0).toLocaleString('ru-RU',{maximumFractionDig
 function el(tag,text){const e=document.createElement(tag);e.textContent=String(text);return e}
 function action(text,fn){const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b}
 function actions(...items){const holder=document.createElement('span');holder.className='item-actions';items.forEach(item=>holder.append(item));return holder}
+let editingEventId=null;
+function resetEventForm(date=$('calendar-date').value||today(),time=''){
+ editingEventId=null;$('event-form').reset();$('event-date').value=date;$('event-time').value=time;$('event-form-heading').textContent='Новое событие';$('event-submit').textContent='+ Добавить событие';$('event-cancel').hidden=true
+}
+function editEvent(id){
+ const event=state().events.find(e=>e.id===id);if(!event)return;
+ resetEventForm(event.date,event.time||'');editingEventId=id;$('event-form-heading').textContent='Редактировать событие';$('event-submit').textContent='Сохранить изменения';$('event-cancel').hidden=false;
+ $('event-title').value=event.title;$('event-duration').value=event.duration||'';$('event-category').value=event.category||'Личное';if(!$('event-category').value)$('event-category').value='Личное';$('event-note').value=event.note||'';$('event-title').focus()
+}
 function renderEvents(){
  const d=$('calendar-date').value;
  const list=$('event-list');list.replaceChildren();
@@ -14,9 +23,11 @@ function renderEvents(){
  if(!events.length){const li=el('li','На выбранную дату нет событий');li.className='sub';list.append(li)}
  for(const event of events){
    const li=document.createElement('li');
-   const label=el('span',(event.time?event.time+' · ':'')+event.title);
-   li.append(label,actions(action('Удалить',()=>{
-     if(confirm('Удалить событие «'+event.title+'»?'))update(s=>{s.events=s.events.filter(x=>x.id!==event.id)})
+   const label=el('div',event.title);label.className='cut';
+   const details=el('div',[event.time||'Без времени',event.category,Number(event.duration)>0?event.duration+' мин':null].filter(Boolean).join(' · '));details.className='sub';label.append(details);
+   if(event.note){const note=el('div',event.note);note.className='sub';label.append(note)}
+   li.append(label,actions(action('Править',()=>editEvent(event.id)),action('Удалить',()=>{
+     if(confirm('Удалить событие «'+event.title+'»?')){if(editingEventId===event.id)resetEventForm();update(s=>{s.events=s.events.filter(x=>x.id!==event.id)})}
    })));
    list.append(li);
  }
@@ -81,17 +92,23 @@ function render(){
 }
 $('event-form').addEventListener('submit',e=>{
  e.preventDefault();
- const title=$('event-title').value.trim(),date=$('event-date').value,time=$('event-time').value;
+ const title=$('event-title').value.trim(),date=$('event-date').value,time=$('event-time').value,duration=Number($('event-duration').value)||0,category=$('event-category').value,note=$('event-note').value.trim();
  if(!title||!date){alert('Укажи название и дату события');return}
- update(s=>{s.events.push({id:crypto.randomUUID?.()||String(Date.now()),title,date,time})});
- $('event-title').value='';$('event-time').value='';
+ if(editingEventId&&!state().events.some(x=>x.id===editingEventId)){resetEventForm();alert('Событие больше не существует');return}
+ const id=editingEventId,fields={title,date,time,duration,category,note};
+ resetEventForm(date);
+ update(s=>{if(id){const event=s.events.find(x=>x.id===id);if(event)Object.assign(event,fields)}else s.events.push({id:crypto.randomUUID?.()||String(Date.now()),...fields})});
+ if($('calendar-date').value!==date){$('calendar-date').value=date;$('calendar-date').dispatchEvent(new Event('change'))}
 });
-$('calendar-date').addEventListener('change',()=>{$('event-date').value=$('calendar-date').value;render()});
+$('event-cancel').addEventListener('click',()=>resetEventForm());
+document.addEventListener('shtab-event-new',e=>{resetEventForm(e.detail.date,e.detail.time);$('event-title').focus()});
+document.addEventListener('shtab-event-edit',e=>editEvent(e.detail.id));
+$('calendar-date').addEventListener('change',()=>{if(!editingEventId)$('event-date').value=$('calendar-date').value;render()});
 $('budget-form').addEventListener('submit',e=>{
  e.preventDefault();const category=$('budget-category').value,amount=Number($('budget-amount').value);
  if(!Number.isFinite(amount)||amount<0||amount>1_000_000_000){alert('Неправильный лимит');return}
  update(s=>{s.budgets[category]=amount});$('budget-amount').value='';
 });
-document.addEventListener('life-data-change',render);
-$('event-date').value=$('calendar-date').value||today();
+document.addEventListener('life-data-change',()=>{if(editingEventId&&!state().events.some(e=>e.id===editingEventId))resetEventForm();render()});
+resetEventForm();
 render();
