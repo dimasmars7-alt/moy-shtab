@@ -198,3 +198,30 @@ header .pill{min-height:38px;padding:7px 12px;background:var(--surface);border-c
 .time-picker-preview{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .time-picker-footer .btn{min-height:36px;padding:6px 12px}
 .time-picker-input[aria-invalid="true"]{border-color:var(--urgent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--urgent) 18%,transparent)!important}
+
+/* Branded date fields use the app calendar while keeping ISO values for existing logic. */
+.date-picker-wrap{position:relative;width:100%;min-width:0}
+.native-date-control{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important}
+.date-picker-input{width:100%;min-height:43px;padding:10px 43px 10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--field);color:var(--fg);font-variant-numeric:tabular-nums}
+.date-picker-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--focus);outline:0}
+.date-picker-input[aria-invalid=true]{border-color:var(--urgent);box-shadow:0 0 0 3px color-mix(in srgb,var(--urgent) 18%,transparent)}
+.date-picker-trigger{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;padding:8px;border:0;border-radius:9px;background:transparent;color:var(--muted)}
+.date-picker-trigger:hover{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.date-picker-trigger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.date-picker-panel{display:none;position:absolute;z-index:90;top:calc(100% + 8px);left:0;width:min(300px,calc(100vw - 32px));padding:12px;border:1px solid var(--border);border-radius:15px;background:var(--card);color:var(--fg);box-shadow:0 18px 42px rgba(0,0,0,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.date-picker-wrap.is-open{z-index:91}.date-picker-wrap.is-open .date-picker-panel{display:block}.date-picker-wrap.opens-up .date-picker-panel{top:auto;bottom:calc(100% + 8px)}
+.date-picker-toolbar{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin-bottom:9px}
+.date-picker-toolbar strong{text-align:center;text-transform:capitalize;font-size:14px}
+.date-picker-toolbar button,.date-picker-today{min-height:34px;border:1px solid var(--border);border-radius:9px;background:var(--button);color:var(--fg);font-size:20px;line-height:1}
+.date-picker-toolbar button:hover,.date-picker-today:hover{border-color:var(--accent)}
+.date-picker-weekdays,.date-picker-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.date-picker-weekdays{margin-bottom:5px;color:var(--muted);font-size:11px;font-weight:650}
+.date-picker-weekdays span{padding:4px 0}
+.date-picker-day{aspect-ratio:1;min-width:0;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--fg);font-variant-numeric:tabular-nums}
+.date-picker-day:hover{background:color-mix(in srgb,var(--accent) 11%,var(--surface))}
+.date-picker-day.is-outside{color:var(--muted);opacity:.55}
+.date-picker-day.is-today{border-color:var(--accent);color:var(--accent);font-weight:750}
+.date-picker-day.is-selected{background:linear-gradient(115deg,var(--accent2),var(--accent));color:#082129;font-weight:750}
+:root[data-theme=light] .date-picker-day.is-selected{color:#fff}
+.date-picker-footer{display:flex;justify-content:flex-end;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.date-picker-today{padding:0 11px;font-size:13px}
