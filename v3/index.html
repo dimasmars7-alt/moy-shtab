@@ -46,6 +46,75 @@ header h1{font-size:clamp(23px,3vw,34px);margin:0}header p{margin:4px 0;color:va
 .tabs button[aria-pressed="true"]{background:#007f92;border-color:var(--accent);color:white}
 .task-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.task-item label{align-items:flex-start;flex:1;min-width:0}.task-item label input{flex-shrink:0;margin:3px 0}.task-body{display:grid;min-width:0;gap:5px;overflow-wrap:anywhere}.task-title{overflow-wrap:anywhere;font-weight:600}.task-done .task-title{text-decoration:line-through;color:var(--muted)}.task-details{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.priority-high,.overdue{color:var(--urgent);font-weight:600}.priority-low{color:var(--muted)}.task-item .item-actions{flex-wrap:wrap}.task-caption{font-size:13px;color:var(--muted);margin:12px 0 0}.task-stats{display:grid;gap:4px;margin-top:12px}.theme-picker{min-height:42px;width:100%;background:var(--field);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:8px 11px}input[type="date"]{background:var(--field);color:var(--fg);border:1px solid var(--border);padding:8px;border-radius:8px}#page-tasks .task-editor{grid-column:span 4}#page-tasks .task-overview{grid-column:span 8}@media(max-width:1100px){#page-tasks .task-editor,#page-tasks .task-overview{grid-column:span 12}}@media(max-width:760px){.list .item-actions button{min-height:40px}.task-item{gap:7px}.task-item .item-actions{margin-left:28px}.calendar-cell{min-height:104px}}
 
+
+/* Calendar: compact month board and chronological daily sidebar. */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#page-calendar .calendar-main{grid-column:span 8;grid-row:span 2;align-self:start;padding:16px}
+#page-calendar .calendar-detail,#page-calendar .calendar-editor{grid-column:span 4;align-self:start}
+#calendar-period{font-size:clamp(16px,1.5vw,21px);font-weight:750;text-transform:capitalize;white-space:nowrap}
+.calendar-top{gap:10px;justify-content:space-between;margin-bottom:12px}
+.calendar-top .top-actions{gap:6px}
+.calendar-top .btn{padding:9px 10px}
+.calendar-choice{background:var(--field);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:10px;min-height:43px;max-width:100%}
+.calendar-tabs{margin:8px 0 0}.calendar-tabs button{min-width:76px}
+.calendar-scroll{margin-top:12px}
+.calendar-grid{gap:0;min-width:625px;padding:0;background:var(--card)}
+.calendar-weekday{text-align:center;padding:11px 3px;color:var(--muted);font-size:13px;font-weight:650;border-bottom:1px solid var(--border)}
+.calendar-weekday.weekend{color:var(--urgent)}
+.calendar-grid .calendar-cell{border-radius:0;border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px;min-height:105px;background:var(--card);gap:4px}
+.calendar-grid .calendar-cell:nth-child(7n){border-right:0}
+.calendar-grid .calendar-cell:nth-last-child(-n+7){border-bottom:0}
+.calendar-grid .calendar-cell:hover{background:var(--surface)}
+.calendar-grid .calendar-cell strong{font-size:14px;width:26px;height:26px;text-align:center;display:grid;place-items:center}
+.calendar-grid .calendar-cell.calendar-selected{background:var(--surface);outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
+.calendar-grid .calendar-cell.calendar-other{opacity:.55}
+.calendar-today strong,.time-header.calendar-today .day-number{background:var(--accent);color:var(--bg);border-radius:50%}
+.calendar-event{width:100%;text-align:left;color:var(--event-fg);background:var(--event);border:0;border-left:3px solid var(--cal-color,#5caaa8);font-size:11px;padding:4px 5px}
+.calendar-event.event-kind{--cal-color:#ab8de8}
+.calendar-event.task-kind{--cal-color:#1cb1a3}
+.calendar-event.done-kind{text-decoration:line-through;opacity:.65}
+.calendar-legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:12px;margin:12px 0 0}
+.calendar-legend span{display:inline-flex;align-items:center;gap:6px}
+.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.task-color{background:#1cb1a3}.event-color{background:#ab8de8}.today-color{background:var(--accent)}
+.calendar-detail h2,.calendar-editor h2{margin-bottom:8px}
+.calendar-detail .row{margin-bottom:10px}
+.calendar-detail #calendar-date{max-width:100%;min-width:0}
+.calendar-detail .divider{margin:18px 0}
+.agenda{display:grid;gap:7px}.agenda-item{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:start;gap:10px}
+.agenda-time{color:var(--muted);font-variant-numeric:tabular-nums;padding-top:8px;font-size:12px}
+.agenda-item button{min-height:38px;white-space:normal;overflow-wrap:anywhere;border-radius:7px;font-size:13px}
+.agenda-item button small{display:block;color:var(--muted);margin:2px 0}
+.calendar-timetable{padding:0;gap:0;display:grid;grid-template-columns:54px repeat(var(--days),minmax(114px,1fr));min-width:calc(54px + var(--days)*114px);align-items:stretch}
+.calendar-timetable.single-day{min-width:280px}
+.time-scroll{max-height:680px;overflow:auto}
+.time-header,.time-unscheduled{background:var(--card);padding:8px 5px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);min-width:0}
+.time-header{position:sticky;top:0;z-index:6;display:flex;justify-content:center;align-items:center;gap:5px;font-weight:650;color:var(--fg);font-size:12px}
+.time-header button{font:inherit;border:0;background:transparent;color:inherit;display:flex;align-items:center;gap:5px;padding:3px}
+.time-header .day-number{padding:4px 6px}
+.time-header.calendar-selected{outline:2px solid var(--accent);outline-offset:-2px}
+.time-unscheduled{display:grid;gap:3px;align-content:start;min-height:38px}
+.time-unscheduled button{min-height:26px}
+.time-lane,.time-rail{height:1152px;position:relative;background:var(--field);border-right:1px solid var(--border)}
+.time-lane.selected-lane{background:var(--surface)}
+.time-hour{position:absolute;left:0;right:0;height:48px;border:0;border-bottom:1px solid var(--border);width:100%;background:transparent;color:var(--muted);font-size:12px;text-align:left;padding:4px;line-height:1}
+button.time-hour .slot-plus{opacity:0}
+button.time-hour:hover,button.time-hour:focus-visible{background:var(--event)}
+button.time-hour:hover .slot-plus,button.time-hour:focus-visible .slot-plus{opacity:1}
+.time-rail .time-hour{text-align:center;font-size:11px}
+.time-block{position:absolute;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:4px 5px;max-width:100%;font-size:11px;box-shadow:0 1px 5px #00000012;overflow:hidden;border-radius:5px}
+.time-block strong{font-weight:650;line-height:1.2}.time-block small{color:var(--event-fg);font-size:10px}
+.year-grid{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));min-width:490px;gap:12px;padding:12px}
+.year-month{background:var(--field);color:var(--fg);border:1px solid var(--border);border-radius:9px;padding:10px;text-align:left;min-width:0}
+.year-month:hover{border-color:var(--accent)}
+.year-month strong{display:block;font-size:14px;margin-bottom:9px;text-transform:capitalize}
+.year-month small{display:block;margin-top:8px;color:var(--muted)}
+.mini-month{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:10px;color:var(--muted)}
+.mini-date{border-radius:4px;min-height:15px;display:grid;place-items:center}
+.mini-date.has-items{background:var(--event);color:var(--event-fg);font-weight:700}
+.mini-date.is-today{background:var(--accent);color:var(--bg)}
+@media(max-width:1350px){#page-calendar .calendar-main{grid-column:span 12;grid-row:auto}#page-calendar .calendar-detail,#page-calendar .calendar-editor{grid-column:span 6}}
+@media(max-width:760px){#page-calendar .calendar-detail,#page-calendar .calendar-editor{grid-column:span 12}#page-calendar .calendar-main{padding:12px}.calendar-choice{width:100%}.calendar-top .top-actions{flex-wrap:wrap}.calendar-grid{min-width:530px}.calendar-grid .calendar-cell{min-height:90px;padding:5px}.calendar-tabs button{min-width:59px;padding:8px 9px}.time-scroll{max-height:530px}.year-grid{grid-template-columns:repeat(2,minmax(135px,1fr));min-width:280px}.calendar-detail .list .item-actions button{min-height:36px}}
 </style></head>
 <body><div id="shell">
 <aside><div class="brand"><b>◇</b> МОЙ ШТАБ 3.0</div><nav class="nav" id="nav" aria-label="Основное меню">
@@ -58,7 +127,7 @@ header h1{font-size:clamp(23px,3vw,34px);margin:0}header p{margin:4px 0;color:va
 <button data-page="homeProjects">⌂ Дом и автомобиль</button>
 <button data-page="purchases">◇ Покупки</button>
 <button data-page="settings">⚙ Настройки и Telegram</button>
-</nav><div class="footer">Версия 3.1 · локальные данные</div></aside>
+</nav><div class="footer">Версия 3.2 · локальные данные</div></aside>
 <main><header><div><h1 id="page-title">Мой день</h1><p id="subtitle">Задачи, события, цели и деньги — без лишнего</p></div><div class="top-actions"><span class="pill" id="today-label"></span><button class="btn primary" id="quick-add">+ Задача</button></div></header>
 <section id="page-home" class="grid">
 <div class="card span-6"><div class="row"><h2>Задачи на сегодня</h2><button class="btn" id="open-today" type="button">Открыть день →</button></div><ul class="list" id="home-tasks"></ul><div class="task-stats"><div class="helper" id="today-task-summary"></div><div class="sub" id="today-planned-time"></div><div class="sub" id="overdue-summary"></div></div></div>
@@ -68,25 +137,28 @@ header h1{font-size:clamp(23px,3vw,34px);margin:0}header p{margin:4px 0;color:va
 <div class="card span-4"><h2>Привычки сегодня</h2><div id="home-habits"></div></div>
 
 </section>
-<section id="page-calendar" class="grid hidden"><div class="card span-12">
-<div class="row"><h2>Календарь событий и задач</h2><div class="top-actions">
-<button type="button" class="btn" id="calendar-prev" aria-label="Предыдущий период">←</button>
-<strong id="calendar-period"></strong>
-<button type="button" class="btn" id="calendar-next" aria-label="Следующий период">→</button>
-</div></div>
-<div class="tabs"><button type="button" data-calendar-mode="day">День</button><button type="button" data-calendar-mode="week">Неделя</button><button type="button" data-calendar-mode="month">Месяц</button></div>
-<div class="row"><label>Выбранная дата <input type="date" id="calendar-date"></label><button class="btn primary" type="button" id="calendar-add-task">+ Задача на этот день</button></div>
+<section id="page-calendar" class="grid hidden">
+<div class="card calendar-main">
+<div class="row calendar-top"><div class="top-actions"><button type="button" class="btn" id="calendar-prev" aria-label="Предыдущий период">←</button><strong id="calendar-period"></strong><button type="button" class="btn" id="calendar-next" aria-label="Следующий период">→</button><button type="button" class="btn" id="calendar-today">Сегодня</button></div><div class="top-actions"><label class="sr-only" for="calendar-filter">Показать</label><select class="calendar-choice" id="calendar-filter"><option value="all">Все события и задачи</option><option value="task">Только задачи</option><option value="event">Только события</option></select><button class="btn primary" type="button" id="calendar-add-event">+ Событие</button></div></div>
+<div class="tabs calendar-tabs"><button type="button" data-calendar-mode="day">День</button><button type="button" data-calendar-mode="week">Неделя</button><button type="button" data-calendar-mode="month">Месяц</button><button type="button" data-calendar-mode="year">Год</button></div>
 <div class="calendar-scroll"><div class="calendar-board" id="calendar-board"></div></div>
-<h2 style="margin-top:22px">Задачи выбранного дня</h2><ul class="list" id="calendar-list"></ul>
-<hr class="divider">
-<div class="row"><h2>События</h2><span class="pill">Отдельно от задач</span></div>
+<div id="calendar-legend" class="calendar-legend"><span><i class="legend-dot task-color"></i>Задачи</span><span><i class="legend-dot event-color"></i>События</span><span><i class="legend-dot today-color"></i>Сегодня</span></div>
+</div>
+<div class="card calendar-detail"><div class="row"><h2 id="calendar-day-title">Выбранный день</h2><label class="sr-only" for="calendar-date">Выбранная дата</label><input type="date" id="calendar-date"></div><p class="mini" id="calendar-day-summary"></p>
+<h2>Расписание</h2><div class="agenda" id="calendar-agenda"></div>
+<hr class="divider"><div class="row"><h2>Задачи выбранного дня</h2><button class="btn" type="button" id="calendar-add-task">+ Задача на этот день</button></div><ul class="list" id="calendar-list"></ul>
+<hr class="divider"><h2>События выбранного дня</h2><ul class="list" id="event-list"></ul>
+</div>
+<div class="card calendar-editor"><div class="row"><h2 id="event-form-heading">Новое событие</h2><button type="button" class="btn" id="event-cancel" hidden>Отменить редактирование</button></div>
 <form class="form" id="event-form">
 <label class="wide">Название события<input id="event-title" required maxlength="140" placeholder="Например, встреча или тренировка"></label>
 <label>Дата<input type="date" id="event-date" required></label>
-<label>Время<input type="time" id="event-time"></label>
-<button class="btn primary wide" type="submit">+ Добавить событие</button>
+<label>Начало<input type="time" id="event-time"></label>
+<label>Длительность, мин<input id="event-duration" type="number" min="5" max="1440" step="5" placeholder="60"></label>
+<label>Направление<select id="event-category"><option>Личное</option><option>Дом</option><option>Автомобиль</option><option>Здоровье</option><option>Финансы</option><option>Отдых</option><option>Развитие</option><option>Работа</option><option>Социальная жизнь</option></select></label>
+<label class="wide">Заметка<textarea id="event-note" maxlength="1000" rows="2"></textarea></label>
+<button class="btn primary wide" id="event-submit" type="submit">+ Добавить событие</button>
 </form>
-<ul class="list" id="event-list" style="margin-top:15px"></ul>
 </div></section>
 <section id="page-tasks" class="grid hidden"><div class="card task-editor"><h2 id="task-form-heading">Новая задача</h2><form class="form" id="task-form"><label class="wide">Название<input id="task-title" required maxlength="140" placeholder="Что нужно сделать?"></label><label>Дата<input type="date" id="task-date"></label><label>Начало<input type="time" id="task-time"></label><label>Приоритет<select id="task-priority"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select></label><label>Длительность, мин<input id="task-duration" type="number" min="5" max="1440" step="5" placeholder="30"></label><label class="wide">Направление<select id="task-category"><option>Личное</option><option>Дом</option><option>Автомобиль</option><option>Здоровье</option><option>Финансы</option><option>Отдых</option><option>Развитие</option><option>Работа</option><option>Социальная жизнь</option></select></label><label class="wide">Заметка<textarea id="task-note" maxlength="1000" rows="3" placeholder="Детали, следующий шаг"></textarea></label><button class="btn primary wide" id="task-submit" type="submit">Сохранить задачу</button><button type="button" class="btn wide" id="task-cancel" hidden>Отменить редактирование</button></form></div><div class="card task-overview"><div class="row"><h2>Мои задачи</h2><button class="btn" id="new-task" type="button">+ Новая</button></div><div class="tabs" id="task-filters" aria-label="Фильтр задач"><button type="button" data-filter="today">Сегодня</button><button type="button" data-filter="upcoming">Предстоящие</button><button type="button" data-filter="overdue">Просроченные</button><button type="button" data-filter="done">Выполненные</button><button type="button" data-filter="all" aria-pressed="true">Все</button></div><div class="task-caption" id="task-count"></div><ul class="list" id="all-tasks" style="margin-top:12px"></ul></div></section>
 <section id="page-goals" class="grid hidden"><div class="card span-6"><h2>Новая цель</h2><form class="form" id="goal-form"><label class="wide">Цель<input id="goal-title" required maxlength="140"></label><label>Этапов всего<input id="goal-total" type="number" min="1" max="1000" value="4" required></label><label>Завершено этапов<input id="goal-done" type="number" min="0" max="1000" value="0" required></label><button class="btn primary wide" type="submit">Добавить цель</button></form></div><div class="card span-6"><h2>Цели 2027</h2><ul class="list" id="goals-list"></ul></div></section>
@@ -204,7 +276,7 @@ q("export-data").addEventListener("click",function(){var blob=new Blob([JSON.str
 q("import-button").addEventListener("click",function(){q("import-file").click()});
 q("import-file").addEventListener("change",async function(){var f=q("import-file").files[0];if(!f)return;try{var parsed=JSON.parse(await f.text());if(parsed.version!==1||!parsed.data||!Array.isArray(parsed.data.tasks)||!Array.isArray(parsed.data.transactions))throw Error("Неверный формат");if(confirm("Заменить текущие локальные данные импортированными?")){data=normalize(parsed.data);resetTaskForm();save()}}catch(e){alert("Не удалось импортировать: "+e.message)}q("import-file").value=""});
 q("reset-data").addEventListener("click",function(){if(confirm("Удалить ВСЕ локальные данные этого прототипа?")){data=structuredClone(empty);resetTaskForm();save()}});
-window.lifeApp={openPage:go,newTask:newTask,getState:function(){return JSON.parse(JSON.stringify(data))},replaceState:function(next){if(!next||typeof next!=="object"||!Array.isArray(next.tasks)||!Array.isArray(next.transactions))throw Error("Некорректный формат данных");data=normalize(next);if(editingTaskId&&!data.tasks.some(function(t){return t.id===editingTaskId}))resetTaskForm();save()}};
+window.lifeApp={openPage:go,newTask:newTask,editTask:editTask,getState:function(){return JSON.parse(JSON.stringify(data))},replaceState:function(next){if(!next||typeof next!=="object"||!Array.isArray(next.tasks)||!Array.isArray(next.transactions))throw Error("Некорректный формат данных");data=normalize(next);if(editingTaskId&&!data.tasks.some(function(t){return t.id===editingTaskId}))resetTaskForm();save()}};
 var hash=location.hash.slice(1);go(["home","calendar","tasks","goals","finance","habits","homeProjects","purchases","settings"].includes(hash)?hash:"home");render();
 })();
 </script><script type="module" src="./calendar.js"></script><script type="module" src="./enhancements.js"></script><script type="module" src="./cloud-ui.js"></script><script type="module" src="./telegram-ui.js"></script>
