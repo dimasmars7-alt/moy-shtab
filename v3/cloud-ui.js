@@ -1,6 +1,6 @@
 import * as cloud from './cloud.js';
 const $=id=>document.getElementById(id);
-const status=$('cloud-status'),signin=$('cloud-signin'),signed=$('cloud-signed'),saveBtn=$('cloud-save'),loadBtn=$('cloud-load');
+const status=$('cloud-status'),signin=$('cloud-login-form'),signed=$('cloud-signed'),saveBtn=$('cloud-save'),loadBtn=$('cloud-load');
 let revision=null, synced=false, busy=false,timer=null;
 function tell(message){status.textContent=message}
 function refreshUi(){
