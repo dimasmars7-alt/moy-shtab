@@ -37,7 +37,7 @@ export async function userFromBearer(req){
 }
 export function secureRandomHex(bytes=24){const raw=new Uint8Array(bytes);crypto.getRandomValues(raw);return Array.from(raw,b=>b.toString(16).padStart(2,'0')).join('')}
 export async function hashCode(code){
-  const input=new TextEncoder().encode(code+env('LIFE_LINK_PEPPER'));
+  const input=new TextEncoder().encode(code);
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',input));
   return Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
 }
