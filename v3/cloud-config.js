@@ -1,7 +1,7 @@
 // Public-only configuration for the *separate* personal Supabase project.
 // Never paste a service_role key here. The project used for work content must remain separate.
 export const lifeCloudConfig=Object.freeze({
-  url:"",
+  url:"https://gqdxuqlzcgkzswjgjjnn.supabase.co",
   publishableKey:""
 });
 export function lifeCloudConfigured(){
