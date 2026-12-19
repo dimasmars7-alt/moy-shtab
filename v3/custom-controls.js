@@ -195,7 +195,64 @@
       else if (event.key === "Escape" && wrap.classList.contains("is-open")) { close(wrap); trigger.focus(); }
     });
   };
-  document.querySelectorAll("select").forEach(makeSelect);
+  const makeDatePicker = (input) => {
+    if (input.dataset.customized) return;
+    input.dataset.customized = "true";
+    const wrap = document.createElement("div");
+    wrap.className = "date-picker-wrap";
+    input.parentNode.insertBefore(wrap, input);
+    wrap.append(input);
+    input.classList.add("native-date-control");
+    const display = document.createElement("input");
+    display.type = "text"; display.className = "date-picker-input"; display.inputMode = "numeric"; display.autocomplete = "off"; display.placeholder = "дд.мм.гггг";
+    display.setAttribute("aria-label", input.labels?.[0]?.textContent?.trim() || "Дата");
+    const trigger = document.createElement("button");
+    trigger.type = "button"; trigger.className = "date-picker-trigger"; trigger.setAttribute("aria-label", "Выбрать дату"); trigger.setAttribute("aria-haspopup", "dialog"); trigger.setAttribute("aria-expanded", "false");
+    trigger.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>';
+    const panel = document.createElement("div"); panel.className = "date-picker-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Выбор даты");
+    const toolbar = document.createElement("div"); toolbar.className = "date-picker-toolbar";
+    const monthTitle = document.createElement("strong"), prev = document.createElement("button"), next = document.createElement("button");
+    prev.type = next.type = "button"; prev.textContent = "‹"; next.textContent = "›"; prev.setAttribute("aria-label", "Предыдущий месяц"); next.setAttribute("aria-label", "Следующий месяц");
+    toolbar.append(prev, monthTitle, next);
+    const weekdays = document.createElement("div"); weekdays.className = "date-picker-weekdays";
+    ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach((day) => { const el = document.createElement("span"); el.textContent = day; weekdays.append(el); });
+    const days = document.createElement("div"); days.className = "date-picker-days";
+    const footer = document.createElement("div"); footer.className = "date-picker-footer";
+    const todayBtn = document.createElement("button"); todayBtn.type = "button"; todayBtn.className = "date-picker-today"; todayBtn.textContent = "Сегодня"; footer.append(todayBtn);
+    panel.append(toolbar, weekdays, days, footer); wrap.append(display, trigger, panel);
+    const parts = (iso) => { const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(iso || ""); return m ? { y:+m[1], m:+m[2]-1, d:+m[3] } : null; };
+    const iso = (y,m,d) => y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const fmt = (v) => { const p=parts(v); return p ? String(p.d).padStart(2,"0")+"."+String(p.m+1).padStart(2,"0")+"."+p.y : ""; };
+    let shown = parts(input.value) || (() => { const d=new Date(); return {y:d.getFullYear(),m:d.getMonth(),d:d.getDate()}; })();
+    const updateDisplay = () => { display.value = fmt(input.value); };
+    const closePicker = () => { close(wrap); trigger.focus(); };
+    const choose = (v, focusAfter=true) => { input.value=v; shown=parts(v); updateDisplay(); display.removeAttribute("aria-invalid"); input.dispatchEvent(new Event("input",{bubbles:true})); input.dispatchEvent(new Event("change",{bubbles:true})); render(); close(wrap); if(focusAfter) display.focus(); };
+    const render = () => {
+      monthTitle.textContent=new Intl.DateTimeFormat("ru-RU",{month:"long",year:"numeric"}).format(new Date(shown.y,shown.m,1));
+      days.replaceChildren();
+      const first=new Date(shown.y,shown.m,1), start=new Date(shown.y,shown.m,1-((first.getDay()+6)%7)), today=new Date(), todayIso=iso(today.getFullYear(),today.getMonth(),today.getDate());
+      for(let i=0;i<42;i++){
+        const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), v=iso(d.getFullYear(),d.getMonth(),d.getDate()), b=document.createElement("button");
+        b.type="button"; b.className="date-picker-day"; b.textContent=String(d.getDate());
+        if(d.getMonth()!==shown.m)b.classList.add("is-outside"); if(v===todayIso)b.classList.add("is-today"); if(v===input.value)b.classList.add("is-selected");
+        b.setAttribute("aria-pressed",String(v===input.value)); b.setAttribute("aria-label",new Intl.DateTimeFormat("ru-RU",{dateStyle:"long"}).format(d)); b.addEventListener("click",()=>choose(v)); days.append(b);
+      }
+    };
+    const shift=(n)=>{const d=new Date(shown.y,shown.m+n,1);shown={y:d.getFullYear(),m:d.getMonth(),d:1};render();};
+    prev.addEventListener("click",()=>shift(-1)); next.addEventListener("click",()=>shift(1));
+    todayBtn.addEventListener("click",()=>{const d=new Date();choose(iso(d.getFullYear(),d.getMonth(),d.getDate()));});
+    updateDisplay();render();
+    input.addEventListener("change",()=>{updateDisplay();shown=parts(input.value)||shown;render();});
+    display.addEventListener("blur",()=>{
+      const raw=display.value.trim(), m=/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{4})$/.exec(raw);
+      if(m){const day=+m[1],month=+m[2],year=+m[3],d=new Date(year,month-1,day);if(d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day)choose(iso(year,month-1,day),false);else display.setAttribute("aria-invalid","true");}
+      else if(raw===""){input.value="";updateDisplay();input.dispatchEvent(new Event("change",{bubbles:true}));}
+      else display.setAttribute("aria-invalid","true");
+    });
+    display.addEventListener("keydown",(e)=>{if((e.key==="ArrowDown"||e.key==="Enter")&&!wrap.classList.contains("is-open")){e.preventDefault();trigger.click();}else if(e.key==="Escape"&&wrap.classList.contains("is-open"))closePicker();});
+    trigger.addEventListener("click",()=>{const opening=!wrap.classList.contains("is-open");closeAll(wrap);wrap.classList.toggle("is-open",opening);trigger.setAttribute("aria-expanded",String(opening));if(opening){render();const r=wrap.getBoundingClientRect();wrap.classList.toggle("opens-up",window.innerHeight-r.bottom<330&&r.top>330);}});
+  };
+  document.querySelectorAll("input[type=date]").forEach(makeDatePicker);\n  document.querySelectorAll("select").forEach(makeSelect);
   document.querySelectorAll("[data-time-picker]").forEach(makeTimePicker);
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".custom-select-wrap,.time-picker-wrap")) closeAll();
