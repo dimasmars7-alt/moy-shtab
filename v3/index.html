@@ -169,7 +169,7 @@ q("finance-totals").textContent="Доходы: "+money(inc)+" · Расходы:
 q("home-finance-summary").textContent=bal===null?"Установи исходный баланс в разделе Финансы":"Учтено операций: "+data.transactions.length;
 clear("transactions");data.transactions.slice().reverse().forEach(function(t){li("transactions",node("div",t.date+" · "+t.category+" · "+(t.type==="income"?"+":"−")+money(t.amount)+(t.note?" · "+t.note:"")))});
 if(!data.transactions.length)li("transactions",small("Операций пока нет"));
-clear("purchases");data.purchases.forEach(function(p){li("purchases",node("div",p.title+" · "+money(p.cost)+" · "+p.priority))});if(!data.purchases.length)li("purchases",small("Список пуст"))}
+clear("purchases-list");data.purchases.forEach(function(p){li("purchases-list",node("div",p.title+" · "+money(p.cost)+" · "+p.priority))});if(!data.purchases.length)li("purchases-list",small("Список пуст"))}
 function ident(){return String(Date.now())+"-"+Math.random().toString(36).slice(2,8)}
 function onForm(id,fn){q(id).addEventListener("submit",function(e){e.preventDefault();fn();q(id).reset();save()})}
 onForm("task-form",function(){data.tasks.push({id:ident(),title:q("task-title").value.trim(),date:q("task-date").value||today,time:q("task-time").value,category:q("task-category").value,done:false})});
