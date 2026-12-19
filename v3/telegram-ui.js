@@ -12,7 +12,7 @@ async function refresh(){
  $('telegram-connected').textContent=linked?'✅ Telegram привязан':'Telegram ещё не привязан';
  $('telegram-preferences').hidden=!linked;
  $('telegram-start-link').hidden=true;
- $('telegram-timezone').value=x.timezone||'Europe/Berlin';
+ $('telegram-timezone').value=x.timezone||'Europe/Moscow';
  $('telegram-morning-time').value=x.morningTime||'09:00';
  $('telegram-evening-time').value=x.eveningTime||'21:00';
  $('telegram-morning').checked=!!x.morningEnabled;

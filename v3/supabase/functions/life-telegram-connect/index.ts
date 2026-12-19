@@ -10,7 +10,7 @@ Deno.serve(async(req)=>{
   if(action==='status'){
     const rows=await database(filter+'&select=chat_id,timezone,morning_time,evening_time,morning_enabled,evening_enabled,task_reminders_enabled');
     const row=rows?.[0];
-    return json({connected:!!row?.chat_id,timezone:row?.timezone||'Europe/Berlin',
+    return json({connected:!!row?.chat_id,timezone:row?.timezone||'Europe/Moscow',
       morningTime:row?.morning_time?.slice(0,5)||'09:00',eveningTime:row?.evening_time?.slice(0,5)||'21:00',
       morningEnabled:!!row?.morning_enabled,eveningEnabled:!!row?.evening_enabled});
   }

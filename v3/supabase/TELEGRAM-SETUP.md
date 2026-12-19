@@ -5,11 +5,11 @@
 ## Подготовка
 
 1. Создать новый приватный Supabase-проект и включить Auth (email/password).
-2. Выполнить миграцию `life/supabase/migrations/202612190001_life_shtab.sql` в отдельном проекте; проверить RLS.
+2. Выполнить миграцию `v3/supabase/migrations/202612190001_life_shtab.sql` в отдельном проекте; проверить RLS.
 3. Настроить в `life/cloud-config.js` **только** project URL и публичный publishable key (не service_role).
 4. Создать Telegram-бота через @BotFather и получить BOT_TOKEN. Не добавлять токен в репозиторий или браузер.
 5. В секретах **отдельного** Supabase-проекта настроить `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (8–256 символов: A–Z, a–z, 0–9, дефис, подчёркивание), `LIFE_LINK_PEPPER` (случайная строка не менее 32 байт), `LIFE_CRON_KEY` (отдельная случайная строка).
-6. Развернуть Edge Functions из директории `life/supabase/`: `life-telegram-connect` (JWT проверяется), `life-telegram-webhook` (JWT отключен, доступ защищён Telegram secret header), `life-telegram-digest` (JWT отключен, доступ защищён собственным X-Cron-Key).
+6. Развернуть Edge Functions из директории `v3/supabase/`: `life-telegram-connect` (JWT проверяется), `life-telegram-webhook` (JWT отключен, доступ защищён Telegram secret header), `life-telegram-digest` (JWT отключен, доступ защищён собственным X-Cron-Key).
 7. Зарегистрировать webhook Telegram по адресу `https://<PERSONAL_PROJECT_REF>.supabase.co/functions/v1/life-telegram-webhook`, передав параметр `secret_token`. Делать это из защищённого терминала с доступом к BOT_TOKEN, не из веб-страницы. Подробности: https://core.telegram.org/bots/api#setwebhook
 8. Создать расписание запуска digest (ежеминутно) через pg_cron + pg_net, Supabase Cron или внешнюю доверенную систему, передавая заголовок `X-Cron-Key`. Не размещать секрет планировщика в клиентском коде. Документация: https://supabase.com/docs/guides/functions/schedule-functions
 9. В настройках приложения войти в личный аккаунт, нажать «Привязать Telegram», открыть полученную ссылку и нажать Start. Затем включить нужные уведомления и выбрать часовой пояс.
