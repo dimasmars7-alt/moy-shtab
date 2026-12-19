@@ -280,5 +280,5 @@ q("reset-data").addEventListener("click",function(){if(confirm("Удалить �
 window.lifeApp={openPage:go,newTask:newTask,editTask:editTask,getState:function(){return JSON.parse(JSON.stringify(data))},replaceState:function(next){if(!next||typeof next!=="object"||!Array.isArray(next.tasks)||!Array.isArray(next.transactions))throw Error("Некорректный формат данных");data=normalize(next);if(editingTaskId&&!data.tasks.some(function(t){return t.id===editingTaskId}))resetTaskForm();save()}};
 var hash=location.hash.slice(1);go(["home","calendar","tasks","goals","finance","habits","homeProjects","purchases","settings"].includes(hash)?hash:"home");render();
 })();
-</script><script type="module" src="./calendar.js"></script><script type="module" src="./enhancements.js"></script><script type="module" src="./cloud-ui.js"></script><script type="module" src="./telegram-ui.js"></script>
+</script><script type="module" src="./calendar.js?v=3.2.1"></script><script type="module" src="./enhancements.js?v=3.2.1"></script><script type="module" src="./cloud-ui.js"></script><script type="module" src="./telegram-ui.js"></script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script></body></html>
