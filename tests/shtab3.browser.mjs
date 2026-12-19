@@ -35,7 +35,6 @@ try{
   await page.locator('#event-title').fill('Тестовое событие');
   await page.locator('#event-date').fill(await page.locator('#calendar-date').inputValue());
   await page.locator('#event-form button[type=submit]').click();
-  console.log('EVENT DIAGNOSTICS',JSON.stringify(await page.evaluate(()=>({events:window.lifeApp.getState().events,selected:document.querySelector('#calendar-date').value,eventDate:document.querySelector('#event-date').value,eventTitle:document.querySelector('#event-title').value,eventList:document.querySelector('#event-list').innerText}))));console.log('PAGE ERRORS',failures);
   assert.match(await page.locator('#event-list').innerText(),/Тестовое событие/);
   await page.locator('#nav button[data-page="finance"]').click();
   await page.locator('#opening-balance').fill('10000');
