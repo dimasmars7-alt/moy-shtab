@@ -31,7 +31,8 @@ function monthView(focus,records){
  board.className='calendar-board calendar-grid';
  for(let i=0;i<7;i++)board.append(node('div',weekdays[i],'calendar-weekday'+(i>=5?' weekend':'')));
  const first=startOfWeek(new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth(),1)));
- for(let i=0;i<42;i++){
+ const firstOfMonth=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth(),1)),offset=(firstOfMonth.getUTCDay()+6)%7,days=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth()+1,0)).getUTCDate(),cellCount=Math.ceil((offset+days)/7)*7;
+ for(let i=0;i<cellCount;i++){
   const d=shift(first,i),s=key(d),items=records.filter(t=>t.date===s);
   const cell=button(undefined,'calendar-cell',()=>select(s));
   cell.setAttribute('aria-label',dateTitle(d)+', записей: '+items.length);cell.setAttribute('aria-pressed',String(s===input.value));
@@ -82,6 +83,7 @@ function render(){
  if(!input.value)input.value=today();
  const previousScroll=scroller.scrollTop,previousLeft=scroller.scrollLeft,wasTimeline=scroller.classList.contains('time-scroll');
  board.replaceChildren();scroller.classList.remove('time-scroll');board.style.removeProperty('--days');
+ $('page-calendar').classList.toggle('calendar-wide',mode==='week');
  const focus=parse(input.value),all=allRecords(),filter=$('calendar-filter').value,records=filter==='all'?all:all.filter(t=>t.kind===filter);
  $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?dayLabel(startOfWeek(focus))+' – '+dayLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));
