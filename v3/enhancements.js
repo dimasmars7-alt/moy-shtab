@@ -57,13 +57,6 @@ function renderDeleteButtons(){
  appendActionToList('transactions',s.transactions.slice().reverse(),'transactions','операцию');
  appendActionToList('purchases-list',s.purchases,'purchases','покупку');
  appendActionToList('habits-list',s.habits,'habits','привычку');
- const goals=[...$('goals-list').children];
- s.goals.forEach((g,i)=>{
-   const li=goals[i];if(!li)return;
-   const lower=action('− Этап',()=>update(next=>{const goal=next.goals.find(x=>x.id===g.id);if(goal)goal.done=Math.max(0,Number(goal.done||0)-1)}));
-   const remove=action('Удалить',()=>{if(confirm('Удалить цель «'+g.title+'»?'))update(next=>{next.goals=next.goals.filter(x=>x.id!==g.id)})});
-   li.querySelectorAll(':scope > .item-actions').forEach(x=>x.remove());li.append(actions(lower,remove));
- });
 }
 function renderBudgets(){
  const list=$('budget-breakdown');list.replaceChildren();
