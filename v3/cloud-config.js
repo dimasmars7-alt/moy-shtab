@@ -2,7 +2,7 @@
 // Never paste a service_role key here. The project used for work content must remain separate.
 export const lifeCloudConfig=Object.freeze({
   url:"https://gqdxuqlzcgkzswjgjjnn.supabase.co",
-  publishableKey:""
+  publishableKey:"sb_publishable_DZMJriOejYV1EbcbC6j2Dw_xBeYGqq0"
 });
 export function lifeCloudConfigured(){
   return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(lifeCloudConfig.url) &&
