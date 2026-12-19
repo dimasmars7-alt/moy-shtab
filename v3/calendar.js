@@ -13,14 +13,14 @@ function button(label,cls){const b=document.createElement('button');b.type='butt
 function render(){
  board.replaceChildren();
  const selected=input.value,focus=parse(selected),tasks=allTasks();
- $('calendar-period').textContent=focus.toLocaleDateString('ru-RU',{timeZone:'UTC',month:'long',year:'numeric'});
+ $('calendar-period').textContent=mode==='week'?dateLabel(startOfWeek(focus))+' – '+dateLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():focus.toLocaleDateString('ru-RU',{timeZone:'UTC',...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));
  if(mode==='day'){
    board.className='calendar-board calendar-day';
    const dayTasks=tasks.filter(t=>t.date===selected);
    if(!dayTasks.length){const p=document.createElement('p');p.className='helper';p.textContent='На выбранную дату пока нет задач.';board.append(p);return}
    for(const t of dayTasks){const el=document.createElement('div');el.className='calendar-event';el.append(
-     document.createTextNode((t.time?t.time+' · ':'')+t.title),
+     document.createTextNode((t.time?t.time+' · ':'Без времени · ')+t.title+(t.duration?' · '+t.duration+' мин':'')),
      document.createTextNode(t.done?' ✓':'')
    );board.append(el)}
    return;
@@ -44,20 +44,18 @@ function render(){
 buttons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()}));
 $('calendar-prev').addEventListener('click',()=>{
  const d=parse(input.value);
- if(mode==='month')d.setUTCMonth(d.getUTCMonth()-1);
+ if(mode==='month')d.setUTCMonth(d.getUTCMonth()-1,1);
  else d.setUTCDate(d.getUTCDate()-(mode==='week'?7:1));
  input.value=key(d);input.dispatchEvent(new Event('change'))
 });
 $('calendar-next').addEventListener('click',()=>{
  const d=parse(input.value);
- if(mode==='month')d.setUTCMonth(d.getUTCMonth()+1);
+ if(mode==='month')d.setUTCMonth(d.getUTCMonth()+1,1);
  else d.setUTCDate(d.getUTCDate()+(mode==='week'?7:1));
  input.value=key(d);input.dispatchEvent(new Event('change'))
 });
 $('calendar-add-task').addEventListener('click',()=>{
- window.lifeApp.openPage('tasks');
- $('task-date').value=input.value;
- $('task-title').focus();
+ window.lifeApp.newTask(input.value);
 });
 input.addEventListener('change',render);
 document.addEventListener('life-data-change',render);
