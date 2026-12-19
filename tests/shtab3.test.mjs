@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {Script} from 'node:vm';
-const html=readFileSync(new URL('../v3/index.html',import.meta.url),'utf8');
+const file=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+const html=file('v3/index.html');
 const inline=html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(inline,'v3 inline script exists');
 new Script(inline[1]);
@@ -9,14 +11,31 @@ const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(ids.length,new Set(ids).size,'no duplicate HTML IDs');
 for(const page of ['home','calendar','tasks','goals','finance','habits','homeProjects','purchases','settings'])
   assert.match(html,new RegExp('id="page-'+page+'"'));
-for(const feature of ['calendar-board','cloud-login-form','telegram-preference-form','transaction-form'])
+for(const feature of ['calendar-board','cloud-login-form','telegram-preference-form','transaction-form','budget-form','budget-breakdown','event-form','event-date','event-list'])
   assert.ok(ids.includes(feature),feature+' exists');
 assert.match(html,/life-data-change/);
 assert.match(html,/window\.lifeApp=\{/);
-const sql=readFileSync(new URL('../v3/supabase/migrations/202612190001_life_shtab.sql',import.meta.url),'utf8');
+assert.match(html,/\.\/enhancements\.js/);
+const scripts=['calendar.js','cloud-ui.js','telegram-ui.js','enhancements.js'];
+for(const name of scripts){
+  const source=file('v3/'+name);
+  for(const match of source.matchAll(/\$\('([^']+)'\)/g)){
+    assert.ok(ids.includes(match[1]),name+' references missing element #'+match[1]);
+  }
+}
+const sw=file('v3/sw.js');
+for(const name of scripts)assert.ok(sw.includes(name),'SW caches '+name);
+const sql=file('v3/supabase/migrations/202612190001_life_shtab.sql');
 assert.match(sql,/enable row level security/i);
 assert.match(sql,/REVISION_CONFLICT/);
 assert.match(sql,/life_telegram_links/);
-const v2=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert.match(v2,/МОЙ ШТАБ 2\.0/);
-console.log('МОЙ ШТАБ 3.0: structural checks OK; 2.0 index unchanged');
+const root=file('index.html');
+assert.match(root,/МОЙ ШТАБ 3\.0/);
+assert.match(root,/\.\/v3\//,'root redirects to v3');
+const legacy=file('index-v2.html');
+assert.match(legacy,/МОЙ ШТАБ 2\.0/);
+const manifest=JSON.parse(file('v3/manifest.json'));
+assert.match(manifest.name,/3\.0/);
+for(const asset of ['index.html','calendar.js','enhancements.js','cloud-ui.js','telegram-ui.js','manifest.json','sw.js'])
+  assert.ok(existsSync(new URL('../v3/'+asset,import.meta.url)),asset+' exists');
+console.log('МОЙ ШТАБ 3.0: release structure, script references and legacy snapshot validated');
