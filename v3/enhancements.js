@@ -1,0 +1,98 @@
+// Progressive enhancements for the standalone personal planner.
+// No v2 data is loaded. Changes flow through the single state writer.
+const $=id=>document.getElementById(id);
+function state(){const s=window.lifeApp.getState();s.events=Array.isArray(s.events)?s.events:[];s.budgets=s.budgets&&typeof s.budgets==='object'?s.budgets:{};return s}
+function update(fn){const s=state();fn(s);window.lifeApp.replaceState(s)}
+function money(n){return Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'}
+function el(tag,text){const e=document.createElement(tag);e.textContent=String(text);return e}
+function action(text,fn){const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b}
+function actions(...items){const holder=document.createElement('span');holder.className='item-actions';items.forEach(item=>holder.append(item));return holder}
+function renderEvents(){
+ const d=$('calendar-date').value;
+ const list=$('event-list');list.replaceChildren();
+ const events=state().events.filter(e=>e&&e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ if(!events.length){const li=el('li','На выбранную дату нет событий');li.className='sub';list.append(li)}
+ for(const event of events){
+   const li=document.createElement('li');
+   const label=el('span',(event.time?event.time+' · ':'')+event.title);
+   li.append(label,actions(action('Удалить',()=>{
+     if(confirm('Удалить событие «'+event.title+'»?'))update(s=>{s.events=s.events.filter(x=>x.id!==event.id)})
+   })));
+   list.append(li);
+ }
+}
+function renderHomeEvents(){
+ const list=$('home-events');const events=state().events.filter(e=>e?.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time)).slice(0,3);
+ // The base renderer fills this block with upcoming tasks. Add actual events after them.
+ for(const e of events){const li=el('li','📅 '+e.date+(e.time?' · '+e.time:'')+' · '+e.title);list.append(li)}
+}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function appendActionToList(id,records,key,label){
+ const list=$(id);if(!list)return;
+ const items=[...list.children];
+ records.forEach((rec,index)=>{
+   const li=items[index];if(!li)return;
+   li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';
+   const del=action('Удалить',()=>{
+     if(!confirm('Удалить '+label+'?'))return;
+     update(s=>{s[key]=s[key].filter(x=>x.id!==rec.id)})
+   });
+   li.append(actions(del));
+ });
+}
+function renderDeleteButtons(){
+ const s=state();
+ const sortedTasks=s.tasks.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.time||'').localeCompare(b.time||''));
+ appendActionToList('all-tasks',sortedTasks,'tasks','задачу');
+ appendActionToList('transactions',s.transactions.slice().reverse(),'transactions','операцию');
+ appendActionToList('purchases',s.purchases,'purchases','покупку');
+ appendActionToList('habits-list',s.habits,'habits','привычку');
+ const goals=[...$('goals-list').children];
+ s.goals.forEach((g,i)=>{
+   const li=goals[i];if(!li)return;
+   const lower=action('− Этап',()=>update(next=>{const goal=next.goals.find(x=>x.id===g.id);if(goal)goal.done=Math.max(0,Number(goal.done||0)-1)}));
+   const remove=action('Удалить',()=>{if(confirm('Удалить цель «'+g.title+'»?'))update(next=>{next.goals=next.goals.filter(x=>x.id!==g.id)})});
+   li.append(actions(lower,remove));
+ });
+}
+function renderBudgets(){
+ const list=$('budget-breakdown');list.replaceChildren();
+ const s=state(),month=today().slice(0,7);
+ const expense=s.transactions.filter(t=>t.type==='expense'&&String(t.date||'').slice(0,7)===month);
+ const total=expense.reduce((n,t)=>n+Number(t.amount||0),0);
+ const totalEl=el('p','За '+month+' подтверждено расходов: '+money(total));totalEl.style.margin='0 0 15px';list.append(totalEl);
+ const categories=Object.keys(s.budgets).sort();
+ if(!categories.length){list.append(el('p','Установи лимит для первой категории — здесь появится прогресс расходов.'));return}
+ for(const category of categories){
+   const limit=Number(s.budgets[category]||0);
+   const spent=expense.filter(t=>t.category===category).reduce((n,t)=>n+Number(t.amount||0),0);
+   const pct=limit>0?Math.round(spent/limit*100):0;
+   const wrap=document.createElement('div');wrap.style.marginBottom='14px';
+   const head=document.createElement('div');head.className='row';
+   head.append(el('strong',category),el('span',money(spent)+' / '+money(limit)));
+   wrap.append(head);
+   const track=document.createElement('div');track.className='progress'+(spent>limit?' over-budget':'');
+   track.style.marginTop='8px';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(pct,100))+'%';track.append(fill);wrap.append(track);
+   wrap.append(el('p',spent<=limit?'Остаток: '+money(limit-spent):'Перерасход: '+money(spent-limit)));
+   list.append(wrap);
+ }
+}
+function render(){
+ renderEvents();renderHomeEvents();renderDeleteButtons();renderBudgets();
+}
+$('event-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const title=$('event-title').value.trim(),date=$('event-date').value,time=$('event-time').value;
+ if(!title||!date){alert('Укажи название и дату события');return}
+ update(s=>{s.events.push({id:crypto.randomUUID?.()||String(Date.now()),title,date,time})});
+ $('event-title').value='';$('event-time').value='';
+});
+$('calendar-date').addEventListener('change',()=>{$('event-date').value=$('calendar-date').value;render()});
+$('budget-form').addEventListener('submit',e=>{
+ e.preventDefault();const category=$('budget-category').value,amount=Number($('budget-amount').value);
+ if(!Number.isFinite(amount)||amount<0||amount>1_000_000_000){alert('Неправильный лимит');return}
+ update(s=>{s.budgets[category]=amount});$('budget-amount').value='';
+});
+document.addEventListener('life-data-change',render);
+$('event-date').value=$('calendar-date').value||today();
+render();
