@@ -55,7 +55,7 @@ create table if not exists public.life_telegram_links (
   chat_id bigint unique,
   link_code_hash text unique,
   link_code_expires_at timestamptz,
-  timezone text not null default 'Europe/Berlin',
+  timezone text not null default 'Europe/Moscow',
   morning_time time not null default '09:00',
   evening_time time not null default '21:00',
   morning_enabled boolean not null default false,
