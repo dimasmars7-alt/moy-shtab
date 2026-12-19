@@ -87,7 +87,7 @@ $('event-form').addEventListener('submit',e=>{
  update(s=>{s.events.push({id:crypto.randomUUID?.()||String(Date.now()),title,date,time})});
  $('event-title').value='';$('event-time').value='';
 });
-$('calendar-date').addEventListener('change',()=>{$('event-date').value=$('calendar-date').value;renderEvents()});
+$('calendar-date').addEventListener('change',()=>{$('event-date').value=$('calendar-date').value;render()});
 $('budget-form').addEventListener('submit',e=>{
  e.preventDefault();const category=$('budget-category').value,amount=Number($('budget-amount').value);
  if(!Number.isFinite(amount)||amount<0||amount>1_000_000_000){alert('Неправильный лимит');return}
