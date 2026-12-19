@@ -2,9 +2,9 @@ name: МОЙ ШТАБ 3.0 — проверки до публикации
 on:
   push:
     branches: [feature/moy-shtab-3]
-    paths: ['v3/**', 'tests/shtab3.test.mjs', '.github/workflows/shtab3-ci.yml']
+    paths: ['v3/**', 'tests/shtab3*.mjs', '.github/workflows/shtab3-ci.yml']
   pull_request:
-    paths: ['v3/**', 'tests/shtab3.test.mjs', '.github/workflows/shtab3-ci.yml']
+    paths: ['v3/**', 'tests/shtab3*.mjs', '.github/workflows/shtab3-ci.yml']
 permissions:
   contents: read
 jobs:
@@ -17,9 +17,24 @@ jobs:
           node-version: '22'
       - run: |
           node --check v3/calendar.js
+          node --check v3/enhancements.js
+          node --check sw.js
           node --check v3/cloud.js
           node --check v3/cloud-config.js
           node --check v3/cloud-ui.js
           node --check v3/telegram-ui.js
           node --check v3/sw.js
           node tests/shtab3.test.mjs
+  browser:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm init -y >/dev/null
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - run: node tests/shtab3.browser.mjs
