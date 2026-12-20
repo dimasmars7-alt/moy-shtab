@@ -13,7 +13,7 @@ function writePlan(plan,month=selectedMonth){const s=getData();s.monthlyPlans=s.
 function metric(label,value,cls=''){const box=element('div',undefined,'finance-plan-metric');box.append(element('span',label),element('strong',value,cls));return box}
 function renderRows(id,items,kind){
  const list=$(id);list.replaceChildren();
- if(!items.length){list.append(element('li',kind==='income'?'Плановых доходов пока нет':'Обязательные расходы пока не добавлены','mini'));return}
+ if(!items.length){list.append(window.shtabEmptyState('finance',kind==='income'?'План доходов пока пуст':'Расходы пока не добавлены',kind==='income'?'Добавь ожидаемый доход, чтобы видеть месяц яснее.':'Запиши постоянные платежи и освободи внимание для остального.',true));return}
  items.forEach(item=>{
    const row=element('div',undefined,'finance-plan-row'),label=element('span',item.name,'finance-plan-label'),value=element('span',money(item.amount),'finance-plan-value'),actions=element('span',undefined,'item-actions'),del=element('button','Удалить');
    del.type='button';del.setAttribute('aria-label','Удалить строку «'+item.name+'»');

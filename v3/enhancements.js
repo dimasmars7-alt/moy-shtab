@@ -20,7 +20,7 @@ function renderEvents(){
  const d=$('calendar-date').value;
  const list=$('event-list');list.replaceChildren();
  const events=state().events.filter(e=>e&&e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
- if(!events.length){const li=el('li','На выбранную дату нет событий');li.className='sub';list.append(li)}
+ if(!events.length){list.append(window.shtabEmptyState("calendar","На сегодня пока нет событий","Свободное время тоже часть хорошего плана.",true))}
  for(const event of events){
    const li=document.createElement('li');
    const label=el('div',event.title);label.className='cut';
@@ -35,7 +35,7 @@ function renderEvents(){
 function renderHomeEvents(){
  const list=$('home-events'),s=state();list.replaceChildren();
  const upcoming=[...s.events.map(e=>({...e,kind:'Событие'})),...s.tasks.filter(t=>!t.done&&t.date>today()).map(t=>({...t,kind:'Задача'}))].filter(e=>e?.date&&e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'99:99').localeCompare(b.time||'99:99')).slice(0,5);
- if(!upcoming.length){const li=el('li','Нет ближайших событий');li.className='sub';list.append(li);return}
+ if(!upcoming.length){list.append(window.shtabEmptyState("calendar","Впереди пока свободно","Запланируй важное или оставь место для отдыха.",true));return}
  for(const e of upcoming){const li=document.createElement('li');li.append(el('strong',e.title));const caption=el('div',e.date.split('-').reverse().join('.')+(e.time?' · '+e.time:'')+' · '+e.kind);caption.className='sub';li.append(caption);list.append(li)}
 }
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -65,7 +65,7 @@ function renderBudgets(){
  const total=expense.reduce((n,t)=>n+Number(t.amount||0),0);
  const totalEl=el('p','За '+month+' подтверждено расходов: '+money(total));totalEl.style.margin='0 0 15px';list.append(totalEl);
  const categories=Object.keys(s.budgets).sort();
- if(!categories.length){list.append(el('p','Установи лимит для первой категории — здесь появится прогресс расходов.'));return}
+ if(!categories.length){list.append(window.shtabEmptyState("finance","Бюджет можно настроить постепенно","Задай первый лимит и смотри на расходы без сюрпризов."));return}
  for(const category of categories){
    const limit=Number(s.budgets[category]||0);
    const spent=expense.filter(t=>t.category===category).reduce((n,t)=>n+Number(t.amount||0),0);

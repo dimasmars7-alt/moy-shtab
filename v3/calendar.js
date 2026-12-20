@@ -32,7 +32,7 @@ function itemClasses(t){return 'calendar-event '+t.kind+'-kind'+(t.done?' done-k
 function recordLabel(t){return (t.time?t.time+' · ':'')+t.title+(t.done?' ✓':'')}
 function recordButton(t){const b=button(recordLabel(t),itemClasses(t),()=>openRecord(t));b.title=t.title+' · '+(t.kind==='task'?'Задача':'Событие')+(t.category?' · '+t.category:'');return b}
 function renderAgenda(all){const selected=input.value,records=all.filter(t=>t.date===selected),agenda=$('calendar-agenda');agenda.replaceChildren();$('calendar-day-title').textContent=dateTitle(parse(selected));const tasks=records.filter(t=>t.kind==='task'),events=records.filter(t=>t.kind==='event'),mins=records.filter(t=>!t.done).reduce((n,t)=>n+duration(t),0);$('calendar-day-summary').textContent=tasks.filter(t=>t.done).length+' из '+tasks.length+' задач выполнено · Событий: '+events.length+(mins?' · Запланировано '+Math.floor(mins/60)+' ч '+mins%60+' мин':'');
- if(!records.length){agenda.append(node('p','На выбранный день нет записей.','helper'));return}
+ if(!records.length){agenda.append(window.shtabEmptyState('calendar','День пока свободен','Можно запланировать главное или оставить время себе.'));return}
  for(const t of records){const row=node('div',undefined,'agenda-item'),line=node('span',t.time||'Без времени','agenda-time'),b=button(t.title,itemClasses(t),()=>openRecord(t));let details=[t.kind==='task'?'Задача':'Событие',t.category,duration(t)?duration(t)+' мин':null].filter(Boolean).join(' · ');if(t.done)details+=' · выполнено';b.append(node('small',details));row.append(line,b);agenda.append(row)}
 }
 function monthView(focus,records){
