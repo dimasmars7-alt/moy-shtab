@@ -1,5 +1,95 @@
 /* Custom, keyboard-friendly select menus and time pickers for МОЙ ШТАБ 3.0. */
 (() => {
+/* Pair start and optional end time while retaining the stored duration field for compatibility. */
+  const minutes = value => {
+    const match = /^(\d{2}):(\d{2})$/.exec(value || "");
+    return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+  };
+  const timeAt = value => {
+    const normalized = ((value % 1440) + 1440) % 1440;
+    return String(Math.floor(normalized / 60)).padStart(2, "0") + ":" + String(normalized % 60).padStart(2, "0");
+  };
+  const addRange = prefix => {
+    const start = document.getElementById(prefix + "-time");
+    const duration = document.getElementById(prefix + "-duration");
+    if (!start || !duration) return null;
+    const startLabel = start.closest("label");
+    const durationLabel = duration.closest("label");
+    const form = start.form;
+    if (!startLabel || !durationLabel || !form) return null;
+
+    duration.min = "1";
+    duration.step = "1";
+    durationLabel.hidden = true;
+    const row = document.createElement("div");
+    row.className = "time-range-row";
+    const endLabel = document.createElement("label");
+    endLabel.append(document.createTextNode("Конец (необязательно)"));
+    const end = document.createElement("input");
+    end.type = "text";
+    end.inputMode = "numeric";
+    end.autocomplete = "off";
+    end.placeholder = "--:--";
+    end.id = prefix + "-end-time";
+    end.dataset.timePicker = "";
+    end.setAttribute("aria-label", "Время окончания");
+    endLabel.append(end);
+    startLabel.parentNode.insertBefore(row, durationLabel);
+    row.append(startLabel, endLabel);
+
+    const syncDuration = (showError = false) => {
+      const startMinute = minutes(start.value);
+      const endMinute = minutes(end.value);
+      end.setCustomValidity("");
+      if (!end.value) {
+        if (end.dataset.rangeTouched === "true") duration.value = "";
+        return true;
+      }
+      if (startMinute === null) end.setCustomValidity("Сначала укажи время начала.");
+      else if (endMinute <= startMinute) end.setCustomValidity("Время окончания должно быть позже времени начала.");
+      else {
+        duration.value = String(endMinute - startMinute);
+        return true;
+      }
+      if (showError) end.reportValidity();
+      return false;
+    };
+    end.addEventListener("input", () => { end.dataset.rangeTouched = "true"; syncDuration(); });
+    start.addEventListener("input", () => syncDuration());
+    form.addEventListener("submit", event => { if (!syncDuration(true)) event.preventDefault(); }, true);
+    return { start, end, duration };
+  };
+  const eventRange = addRange("event");
+  const taskRange = addRange("task");
+  const restoreRange = range => {
+    if (!range) return;
+    const startMinute = minutes(range.start.value);
+    const length = Number(range.duration.value) || 0;
+    range.end.value = startMinute !== null && length > 0 && length < 1440 ? timeAt(startMinute + length) : "";
+    range.end.dataset.rangeTouched = "";
+    range.end.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  if (eventRange) document.addEventListener("shtab-event-edit", event => {
+    setTimeout(() => {
+      const record = window.lifeApp?.getState?.().events?.find(item => String(item.id) === String(event.detail?.id));
+      if (record) {
+        eventRange.start.value = record.time || "";
+        eventRange.duration.value = record.duration || "";
+        restoreRange(eventRange);
+      }
+    }, 0);
+  });
+  if (taskRange) {
+    const heading = document.getElementById("task-form-heading");
+    if (heading) new MutationObserver(() => {
+      if (!heading.textContent.includes("Редактировать")) return;
+      setTimeout(() => restoreRange(taskRange), 0);
+    }).observe(heading, { childList: true, characterData: true, subtree: true });
+  }
+  const timeRangeStyle = document.createElement("style");
+  timeRangeStyle.textContent = ".time-range-row{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}.time-range-row label{min-width:0}.time-range-row input{min-width:0}@media(max-width:500px){.time-range-row{gap:8px}.time-range-row label{font-size:12px}}";
+  document.head.append(timeRangeStyle);
+
   const closeAll = (except) => document.querySelectorAll(".custom-select-wrap.is-open,.time-picker-wrap.is-open,.date-picker-wrap.is-open").forEach((wrap) => {
     if (wrap !== except) close(wrap);
   });
