@@ -69,13 +69,15 @@
     range.end.dataset.rangeTouched = "";
     range.end.dispatchEvent(new Event("input", { bubbles: true }));
   };
-  if (taskRange) {
-    const heading = document.getElementById("task-form-heading");
-    if (heading) new MutationObserver(() => {
+  const watchEditingHeading = (id, range) => {
+    const heading = document.getElementById(id);
+    if (heading && range) new MutationObserver(() => {
       if (!heading.textContent.includes("Редактировать")) return;
-      setTimeout(() => restoreRange(taskRange), 0);
+      setTimeout(() => restoreRange(range), 0);
     }).observe(heading, { childList: true, characterData: true, subtree: true });
-  }
+  };
+  watchEditingHeading("event-form-heading", eventRange);
+  watchEditingHeading("task-form-heading", taskRange);
   const timeRangeStyle = document.createElement("style");
   timeRangeStyle.textContent = ".time-range-row{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}.time-range-row label{min-width:0}.time-range-row input{min-width:0}@media(max-width:500px){.time-range-row{gap:8px}.time-range-row label{font-size:12px}}";
   document.head.append(timeRangeStyle);
