@@ -672,3 +672,5 @@ li.empty-state{min-height:144px;padding:20px 22px}
 /* Lists have their own card background; keep empty hero cards above that rule. */
 .list li.empty-state{min-height:144px;padding:20px 22px;border:1px solid #31515c;border-radius:17px;background-color:#081923;background-image:linear-gradient(90deg,rgba(8,25,35,.97) 0%,rgba(8,25,35,.87) 48%,rgba(8,25,35,.33) 100%),url('./empty-hero.png');background-size:cover;background-position:center 55%;color:#fff}
 @media(max-width:650px){.list li.empty-state{min-height:145px;padding:17px 15px;background-position:60% center}}
+/* Approved mountain wordmark in the app header. */
+.brand{gap:0}.brand-logo{display:block;width:176px;height:40px;flex:none;color:var(--fg)}@media(max-width:650px){.brand-logo{width:160px;height:36px}}
