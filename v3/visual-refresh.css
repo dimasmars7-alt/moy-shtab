@@ -289,3 +289,6 @@ header .pill{min-height:38px;padding:7px 12px;background:var(--surface);border-c
 
 .time-picker-panel{left:0;right:auto}
 .time-picker-wrap.opens-left .time-picker-panel{left:auto;right:0}
+
+/* Keep the time selector above adjacent dashboard cards while it is open. */
+.task-editor:has(.time-picker-wrap.is-open),.calendar-editor:has(.time-picker-wrap.is-open){position:relative;z-index:100}
