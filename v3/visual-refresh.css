@@ -674,3 +674,38 @@ li.empty-state{min-height:144px;padding:20px 22px}
 @media(max-width:650px){.list li.empty-state{min-height:145px;padding:17px 15px;background-position:60% center}}
 /* Approved mountain wordmark in the app header. */
 .brand{gap:0}.brand-logo{display:block;width:176px;height:40px;flex:none;color:var(--fg)}@media(max-width:650px){.brand-logo{width:160px;height:36px}}
+
+
+/* Time selection: one generous grid at a time; mobile uses a bottom sheet. */
+.time-picker-panel{width:min(360px,calc(100vw - 32px));padding:16px}
+.time-picker-heading{align-items:center;margin:0 2px 8px}
+.time-picker-heading strong{font-size:16px}
+.time-picker-heading span{font-size:12px}
+.time-picker-large-preview{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px;color:var(--muted);font-size:28px;font-weight:750;font-variant-numeric:tabular-nums}
+.time-picker-preview-part{min-width:66px;min-height:56px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--fg);font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}
+.time-picker-preview-part[aria-current="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
+.time-picker-unit-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.time-picker-unit{min-height:42px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--fg);font-weight:650}
+.time-picker-unit[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.time-picker-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:300px;overflow:auto;overscroll-behavior:contain;padding:2px;scrollbar-color:var(--line) transparent}
+.time-picker-option{min-height:44px;border:1px solid var(--border);border-radius:11px;font-size:16px}
+.time-picker-presets{margin:12px 0 0}
+.time-picker-preset{min-height:38px;font-size:12px}
+.time-picker-footer{margin-top:12px;padding-top:12px}
+.time-picker-exact{min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--fg);font-weight:600}
+@media(max-width:650px){
+  .time-picker-wrap.is-open{position:static;z-index:110}
+  .time-picker-wrap.is-open::before{content:"";position:fixed;inset:0;z-index:109;background:rgba(7,18,26,.42)}
+  .time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{
+    position:fixed;z-index:110;left:0;right:0;top:auto;bottom:0;width:100%;max-height:min(86dvh,760px);overflow:auto;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;
+    box-shadow:0 -16px 42px rgba(0,0,0,.2)
+  }
+  .time-picker-options{max-height:min(32dvh,300px)}
+  .time-picker-option{min-height:48px}
+}
+@media(max-width:380px){
+  .time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{padding-left:14px;padding-right:14px}
+  .time-picker-options{gap:5px}
+  .time-picker-unit{font-size:13px}
+}
