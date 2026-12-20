@@ -99,6 +99,16 @@ try{
   assert.ok(moreLayout.children.every(button=>button.left>=button.parentLeft-1&&button.right<=button.parentRight+1),'More menu labels fit inside the panel');
 
   await page.evaluate(()=>window.lifeApp.openPage('calendar'));
+  const filterBox=await page.locator('#calendar-filter').evaluate(el=>{const a=el.closest('.custom-select-wrap').getBoundingClientRect(),b=document.getElementById('calendar-add-event').getBoundingClientRect();return {filterRight:a.right,buttonLeft:b.left,buttonRight:b.right,viewport:document.documentElement.clientWidth}});
+  assert.ok(filterBox.filterRight<=filterBox.buttonLeft+1&&filterBox.buttonRight<=filterBox.viewport+1,'event shortcut sits beside the filter without overflowing');
+  await page.locator('#calendar-date').evaluate(el=>{el.value='2026-12-29';el.dispatchEvent(new Event('change',{bubbles:true}))});
+  await page.locator('[data-calendar-mode="week"]').evaluate(button=>button.click());
+  assert.match(await page.locator('#calendar-period').innerText(),/2027/,'week range crossing a year shows the ending year');
+  await page.locator('[data-calendar-mode="day"]').evaluate(button=>button.click());
+  await page.locator('.calendar-timetable .time-header button').click();
+  assert.equal(await page.locator('#calendar-day-overlay').getAttribute('hidden'),null,'selected day opens on mobile');
+  await page.locator('#calendar-day-close').click();
+  assert.notEqual(await page.locator('#calendar-day-overlay').getAttribute('hidden'),null,'selected day sheet can be closed explicitly');
   for(const mode of ['day','week','month','year']){
     await page.locator('[data-calendar-mode="'+mode+'"]').evaluate(button=>button.click());
     const calendarLayout=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));

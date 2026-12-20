@@ -3,10 +3,10 @@ const $=id=>document.getElementById(id);
 const input=$('calendar-date'),board=$('calendar-board'),scroller=board.parentElement,buttons=[...document.querySelectorAll('[data-calendar-mode]')];
 const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const detail=document.querySelector('#page-calendar .calendar-detail'),detailHome=detail?.parentElement,detailAfter=detail?.nextSibling;
-const dayOverlay=document.createElement('div');dayOverlay.className='calendar-day-overlay';dayOverlay.hidden=true;dayOverlay.setAttribute('role','dialog');dayOverlay.setAttribute('aria-modal','true');dayOverlay.setAttribute('aria-labelledby','calendar-day-title');
+const dayOverlay=document.createElement('div');dayOverlay.className='calendar-day-overlay';dayOverlay.id='calendar-day-overlay';dayOverlay.hidden=true;dayOverlay.setAttribute('role','dialog');dayOverlay.setAttribute('aria-modal','true');dayOverlay.setAttribute('aria-labelledby','calendar-day-title');
 document.body.append(dayOverlay);
-function closeDate(){if(dayOverlay.hidden)return;dayOverlay.hidden=true;if(detail&&detailHome)detailHome.insertBefore(detail,detailAfter?.parentNode===detailHome?detailAfter:null);document.body.classList.remove('calendar-day-modal-open');const opener=dayOverlay._opener;if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true});dayOverlay._opener=null}
-function showDate(opener){if(!detail)return;dayOverlay._opener=opener||document.activeElement;dayOverlay.append(detail);dayOverlay.hidden=false;document.body.classList.add('calendar-day-modal-open');requestAnimationFrame(()=>{const summary=detail.querySelector('#calendar-day-summary');if(summary){summary.tabIndex=-1;summary.focus({preventScroll:true})}})}
+function closeDate(){if(dayOverlay.hidden)return;dayOverlay.hidden=true;closeDayButton.hidden=true;if(detail&&detailHome)detailHome.insertBefore(detail,detailAfter?.parentNode===detailHome?detailAfter:null);document.body.classList.remove('calendar-day-modal-open');const opener=dayOverlay._opener;if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true});dayOverlay._opener=null}
+function showDate(opener){if(!detail)return;dayOverlay._opener=opener||document.activeElement;dayOverlay.append(detail);closeDayButton.hidden=false;dayOverlay.hidden=false;document.body.classList.add('calendar-day-modal-open');requestAnimationFrame(()=>{const summary=detail.querySelector('#calendar-day-summary');if(summary){summary.tabIndex=-1;summary.focus({preventScroll:true})}})}
 dayOverlay.addEventListener('click',e=>{if(e.target===dayOverlay)closeDate()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dayOverlay.hidden){e.preventDefault();closeDate()}});
 let mode=window.matchMedia('(max-width:760px)').matches?'day':'month';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -16,6 +16,7 @@ function shift(d,n){const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x}
 function startOfWeek(d){return shift(d,-(d.getUTCDay()+6)%7)}
 const fmt=(d,options)=>d.toLocaleDateString('ru-RU',{timeZone:'UTC',...options});
 const dayLabel=d=>fmt(d,{day:'numeric',month:'short'});
+function weekLabel(focus){const first=startOfWeek(focus),last=shift(first,6),crossesYear=first.getUTCFullYear()!==last.getUTCFullYear();const start=fmt(first,{day:'numeric',month:'short',...(crossesYear?{year:'numeric'}:{})}),end=fmt(last,{day:'numeric',month:'short',year:'numeric'});return start+' – '+end}
 const dateTitle=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const timeOfMinute=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 function timeToMinutes(value){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value||''))return null;const [h,m]=value.split(':').map(Number);return h*60+m}
@@ -23,6 +24,7 @@ function duration(t){const n=Number(t.duration);return Number.isFinite(n)&&n>0?M
 function allRecords(){const s=window.lifeApp.getState(),extra=typeof window.shtabCalendarRecords==='function'?window.shtabCalendarRecords(s):[];return [...s.tasks.map(t=>({...t,kind:'task'})),...s.events.map(e=>({...e,kind:'event'})),...extra].filter(t=>t?.date).sort((a,b)=>a.date.localeCompare(b.date)||(timeToMinutes(a.time)??1441)-(timeToMinutes(b.time)??1441)||a.title.localeCompare(b.title))}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n}
 function button(label,cls,fn){const b=node('button',label,cls);b.type='button';if(fn)b.addEventListener('click',fn);return b}
+const closeDayButton=button('×','calendar-day-close',closeDate);closeDayButton.id='calendar-day-close';closeDayButton.setAttribute('aria-label','Закрыть выбранный день');closeDayButton.hidden=true;detail?.append(closeDayButton);
 function select(date){if(input.value!==date){input.value=date;input.dispatchEvent(new Event('change'))}else render()}
 function openDate(date,opener){mode='day';select(date);if(window.matchMedia('(max-width:760px)').matches)showDate(opener);else requestAnimationFrame(()=>detail?.scrollIntoView({behavior:'smooth',block:'start'}))}
 function newEvent(date,time=''){select(date);const dateField=$('event-date'),timeField=$('event-time');if(dateField){dateField.value=date;dateField.dispatchEvent(new Event('input',{bubbles:true}));dateField.dispatchEvent(new Event('change',{bubbles:true}))}if(timeField){timeField.value=time;timeField.dispatchEvent(new Event('input',{bubbles:true}));timeField.dispatchEvent(new Event('change',{bubbles:true}))}document.dispatchEvent(new CustomEvent('shtab-event-new',{detail:{date,time}}))}
@@ -127,7 +129,7 @@ function render(){
  board.replaceChildren();scroller.classList.remove('time-scroll');board.style.removeProperty('--days');
  const mobileWeek=mode==='week'&&window.matchMedia('(max-width:760px)').matches;$('page-calendar').classList.toggle('calendar-wide',mode==='week'&&!mobileWeek);
  const focus=parse(input.value),all=allRecords(),filter=$('calendar-filter').value,records=filter==='all'?all:all.filter(t=>t.kind===filter);
- $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?dayLabel(startOfWeek(focus))+' – '+dayLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
+ $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?weekLabel(focus):fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));$('calendar-today').textContent=mode==='day'||mode==='week'?'Сейчас':'Сегодня';
  if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else if(mobileWeek)weekAgendaView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const now=new Date(),nowMinute=now.getHours()*60+now.getMinutes(),todayInRange=today()>=first&&today()<=last;const minute=todayInRange?Math.max(0,nowMinute-60):times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
  renderAgenda(all);updateCurrentTimeMarker();
