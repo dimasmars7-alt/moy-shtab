@@ -27,7 +27,7 @@ function parseTask(text,timezone){
  const raw=String(text||'').trim();
  if(/ежедневно|каждый день|каждую неделю|еженедельно|каждый месяц|ежемесячно|раз в месяц|каждого месяца/i.test(raw))
    return {repeatUnsupported:true};
- const timeMatch=raw.match(/\b(?:в|к)\s*(\d{1,2})[:.](\d{2})\b/i);
+ const timeMatch=raw.match(/(?:в|к)\s*(\d{1,2})[:.](\d{2})\b/i);
  const time=timeMatch&&Number(timeMatch[1])<24&&Number(timeMatch[2])<60
    ?String(Number(timeMatch[1])).padStart(2,'0')+':'+timeMatch[2]:'';
  let title=raw
@@ -36,7 +36,7 @@ function parseTask(text,timezone){
    .replace(/сегодня|завтра|послезавтра/ig,' ')
    .replace(/\b20\d{2}-\d{2}-\d{2}\b/g,' ')
    .replace(/\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b/g,' ')
-   .replace(/\b(?:в|к)\s*\d{1,2}[:.]\d{2}\b/ig,' ')
+   .replace(/(?:в|к)\s*\d{1,2}[:.]\d{2}\b/ig,' ')
    .replace(/\s+/g,' ').replace(/^[\s,.;:—-]+|[\s,.;:—-]+$/g,'').slice(0,140);
  if(!title)title=raw.slice(0,140);
  const lower=raw.toLowerCase();
