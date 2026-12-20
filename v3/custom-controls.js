@@ -122,7 +122,7 @@
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Выбор времени");
     const selected = (value) => {
-      const match = /^(\\d{1,2}):(\\d{2})$/.exec(value || "");
+      const match = /^(\d{1,2}):(\d{2})$/.exec(value || "");
       return match ? { h: Number(match[1]), m: Number(match[2]) } : { h: 9, m: 0 };
     };
     const write = (hour, minute) => {
@@ -222,8 +222,8 @@
     wrap.append(trigger, panel);
     input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); if (wrap.classList.contains("is-open")) paint(); });
     input.addEventListener("blur", () => {
-      const digits = input.value.replace(/\\D/g, "");
-      if (/^\\d{3,4}$/.test(digits)) input.value = digits.padStart(4, "0").slice(0, 2) + ":" + digits.slice(-2);
+      const digits = input.value.replace(/\D/g, "");
+      if (/^\d{3,4}$/.test(digits)) input.value = digits.padStart(4, "0").slice(0, 2) + ":" + digits.slice(-2);
       if (!validTime(input.value)) input.setAttribute("aria-invalid", "true");
       else if (input.value) {
         const [h, m] = input.value.split(":");
