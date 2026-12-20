@@ -99,7 +99,7 @@ try{
   assert.ok(moreLayout.children.every(button=>button.left>=button.parentLeft-1&&button.right<=button.parentRight+1),'More menu labels fit inside the panel');
 
   await page.evaluate(()=>window.lifeApp.openPage('calendar'));
-  const filterBox=await page.locator('#calendar-filter').evaluate(el=>{const a=el.getBoundingClientRect(),b=document.getElementById('calendar-add-event').getBoundingClientRect();return {filterRight:a.right,buttonLeft:b.left,buttonRight:b.right,viewport:document.documentElement.clientWidth}});
+  const filterBox=await page.locator('#calendar-filter').evaluate(el=>{const a=el.closest('.custom-select-wrap').getBoundingClientRect(),b=document.getElementById('calendar-add-event').getBoundingClientRect();return {filterRight:a.right,buttonLeft:b.left,buttonRight:b.right,viewport:document.documentElement.clientWidth}});
   assert.ok(filterBox.filterRight<=filterBox.buttonLeft+1&&filterBox.buttonRight<=filterBox.viewport+1,'event shortcut sits beside the filter without overflowing');
   await page.locator('#calendar-date').evaluate(el=>{el.value='2026-12-29';el.dispatchEvent(new Event('change',{bubbles:true}))});
   await page.locator('[data-calendar-mode="week"]').evaluate(button=>button.click());
