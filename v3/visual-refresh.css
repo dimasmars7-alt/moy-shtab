@@ -912,3 +912,14 @@ li.empty-state{min-height:144px;padding:20px 22px}
  .time-picker-choice{min-height:35px;font-size:12px}
  .time-picker-unit-panel{padding:5px}
 }
+
+/* In the routine dialog, expand the form for the time picker instead of covering controls. */
+.routine-modal .time-picker-wrap.is-open{
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:start
+}
+.routine-modal .time-picker-wrap.is-open .time-picker-panel{
+  position:relative;inset:auto;grid-column:1;width:100%;max-height:none;overflow:visible;
+  margin-top:8px;border-radius:13px;box-shadow:none;background:var(--surface)
+}
+.routine-modal .time-picker-wrap.is-open .time-picker-input{grid-row:1}
+.routine-modal .time-picker-wrap.is-open .time-picker-trigger{grid-row:1}
