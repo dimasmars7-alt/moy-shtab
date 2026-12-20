@@ -39,6 +39,8 @@ try{
   await page.locator('#task-title').fill('Проверить изменённую задачу');
   await page.locator('#task-time').fill('11:15');
   await page.locator('#task-form button[type=submit]').click();
+  await page.locator('#nav button[data-page="calendar"]').click();
+  await page.locator('[data-calendar-mode="day"]').click();
   assert.match(await page.locator('#calendar-list').innerText(),/Проверить изменённую задачу/);
   await page.locator('#calendar-list button').filter({hasText:'Удалить'}).click();
   assert.doesNotMatch(await page.locator('#calendar-list').innerText(),/Проверить изменённую задачу/);
