@@ -1005,3 +1005,12 @@ main{position:relative}
 .calendar-menu-trigger{flex:0 0 36px;min-width:36px;min-height:38px;border:1px solid var(--border);border-radius:9px;background:var(--button);color:var(--fg);font-size:22px;line-height:1}
 .agenda-item{min-width:0}
 .agenda-item>.calendar-event{min-width:0}
+
+
+/* Saved planner improvements. */
+.improvement-inbox .helper{max-width:760px}
+.improvement-list{margin-top:12px}
+.improvement-item{display:grid;gap:8px}
+.improvement-item-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}
+.improvement-item .item-actions{margin-left:0;flex-wrap:wrap}
+.improvement-empty{color:var(--muted)}
