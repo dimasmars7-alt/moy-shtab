@@ -389,6 +389,10 @@ body.modal-open{overflow:hidden}
 }
 
 
+/* Desktop keeps the full section list visible; only phones use the compact drawer. */
+.mobile-more-panel{display:contents}
+.mobile-more-button{display:none}
+
 /* Mobile navigation: keep frequent pages within thumb reach. */
 @media(max-width:760px){
   aside{position:relative;top:auto;height:auto;padding:10px 12px 8px;gap:0;border-right:0;border-bottom:1px solid var(--border);z-index:10}
@@ -399,7 +403,7 @@ body.modal-open{overflow:hidden}
     border-top:1px solid var(--border);background:var(--side);box-shadow:0 -10px 30px rgba(0,0,0,.2);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:visible
   }
-  #nav.nav>button[data-page]{
+  #nav.nav>button[data-page],#nav.nav>.mobile-more-button{
     width:100%;min-width:0;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;
     gap:4px;padding:5px 2px;border:1px solid transparent;border-radius:11px;font-size:10px;line-height:1.1;
     white-space:nowrap;text-align:center;transform:none
