@@ -25,7 +25,7 @@ function parseDate(text,timezone){
 }
 function parseTask(text,timezone){
  const raw=String(text||'').trim();
- if(/\b(ежедневно|каждый день|каждую неделю|еженедельно|каждый месяц|ежемесячно|раз в месяц|каждого месяца)\b/i.test(raw))
+ if(/ежедневно|каждый день|каждую неделю|еженедельно|каждый месяц|ежемесячно|раз в месяц|каждого месяца/i.test(raw))
    return {repeatUnsupported:true};
  const timeMatch=raw.match(/\b(?:в|к)\s*(\d{1,2})[:.](\d{2})\b/i);
  const time=timeMatch&&Number(timeMatch[1])<24&&Number(timeMatch[2])<60
@@ -33,7 +33,7 @@ function parseTask(text,timezone){
  let title=raw
    .replace(/^\s*(?:добавь|запиши|создай|поставь)\s+(?:(?:мне|пожалуйста)\s+)*(?:(?:задачу|дело|напоминание)\s*)?[:—-]?\s*/i,'')
    .replace(/^\s*напомни\s+(?:мне\s+)?/i,'')
-   .replace(/\b(?:сегодня|завтра|послезавтра)\b/ig,' ')
+   .replace(/сегодня|завтра|послезавтра/ig,' ')
    .replace(/\b20\d{2}-\d{2}-\d{2}\b/g,' ')
    .replace(/\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b/g,' ')
    .replace(/\b(?:в|к)\s*\d{1,2}[:.]\d{2}\b/ig,' ')
@@ -41,15 +41,15 @@ function parseTask(text,timezone){
  if(!title)title=raw.slice(0,140);
  const lower=raw.toLowerCase();
  let category='Личное';
- if(/\b(дом|квартир|убор|магазин|кот|корм)\w*/.test(lower))category='Дом';
- else if(/\b(машин|автомоб|масл|шины|сервис)\w*/.test(lower))category='Автомобиль';
- else if(/\b(здоров|врач|лекар|анализ|трениров|зал)\w*/.test(lower))category='Здоровье';
- else if(/\b(оплат|зарплат|финанс|банк|сч[её]т|коммунал)\w*/.test(lower))category='Финансы';
- else if(/\b(отдых|гулять|кино|игр|поездк)\w*/.test(lower))category='Отдых';
- else if(/\b(уч[её]б|изуч|книг|курс|развити)\w*/.test(lower))category='Развитие';
- else if(/\b(работ|смен|обед|встреч)\w*/.test(lower))category='Работа';
- else if(/\b(отнош|семь|родител|партн[её]р|позвонить)\w*/.test(lower))category='Отношения';
- return {title,date:parseDate(raw,timezone),time,category,priority:/\b(срочно|важно|приоритет)\b/i.test(raw)?'high':'normal',
+ if(/(дом|квартир|убор|магазин|кот|корм)/.test(lower))category='Дом';
+ else if(/(машин|автомоб|масл|шин|сервис)/.test(lower))category='Автомобиль';
+ else if(/(здоров|врач|лекар|анализ|трениров|зал)/.test(lower))category='Здоровье';
+ else if(/(оплат|зарплат|финанс|банк|сч[её]т|коммунал)/.test(lower))category='Финансы';
+ else if(/(отдых|гулять|кино|игр|поездк)/.test(lower))category='Отдых';
+ else if(/(уч[её]б|изуч|книг|курс|развити)/.test(lower))category='Развитие';
+ else if(/(работ|смен|обед|встреч)/.test(lower))category='Работа';
+ else if(/(отнош|семь|родител|партн[её]р|позвонить)/.test(lower))category='Отношения';
+ return {title,date:parseDate(raw,timezone),time,category,priority:/срочно|важно|приоритет/i.test(raw)?'high':'normal',
    duration:0,goalId:'',note:'',done:false,id:crypto.randomUUID()};
 }
 async function answerCallback(callbackId,text){
