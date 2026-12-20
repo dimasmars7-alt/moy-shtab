@@ -27,7 +27,13 @@ for(const name of scripts){
   }
 }
 const personalLife=file('v3/personal-life.js');
-assert.match(personalLife,/validTime=/,'recurring schedule validates the selected time');
+const scheduleTimePattern=personalLife.match(/validTime=(\\/[^/]+\\/)\\.test\\(start\\)/)?.[1];
+assert.ok(scheduleTimePattern,'recurring schedule validates the selected time');
+const scheduleTime=new RegExp(scheduleTimePattern.slice(1,-1));
+assert.equal(scheduleTime.test('09:30'),true,'valid time is accepted');
+assert.equal(scheduleTime.test('23:59'),true,'latest valid time is accepted');
+assert.equal(scheduleTime.test('29:70'),false,'invalid time is rejected');
+assert.equal(scheduleTime.test('9:30'),false,'time must use two-digit hours');
 assert.match(personalLife,/!validTime/,'invalid time is rejected before saving');
 const sw=file('v3/sw.js');
 for(const name of scripts)assert.ok(sw.includes(name),'SW caches '+name);
