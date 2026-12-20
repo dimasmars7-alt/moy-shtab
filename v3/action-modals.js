@@ -74,7 +74,10 @@
       if (event.target === overlay) modal.close(true);
     });
     form.addEventListener("reset", () => {
-      if (submitting.has(form)) modal.close(false);
+      if (submitting.has(form)) {
+        submitting.delete(form);
+        modal.close(false);
+      }
     }, true);
     mounted.set(form.id, modal);
     return modal;
@@ -139,12 +142,11 @@
   const purchasesList = $("purchases-list")?.closest(".card");
   headingAction(purchasesList, "+ Покупка", purchase);
 
+  const budgetForm = $("budget-form");
+  const budgetCard = budgetForm?.closest(".card");
+  const budgetHeader = budgetCard?.querySelector(":scope > .row");
   const budget = mountForm("budget-form", "Лимит расходов");
-  const budgetCard = $("budget-form")?.parentElement;
-  if (budgetCard) {
-    const header = budgetCard.querySelector(":scope > .row");
-    addAction(header, "+ Лимит", budget);
-  }
+  addAction(budgetHeader, "+ Лимит", budget);
 
   [
     ["plan-income-form", "Плановый доход"],
@@ -152,15 +154,15 @@
     ["plan-savings-form", "План накоплений"]
   ].forEach(([id, title]) => {
     const form = $(id);
-    const modal = mountForm(id, title);
     const column = form?.closest(".finance-plan-column");
     const header = column?.querySelector(":scope > h3");
+    const modal = mountForm(id, title);
     if (header) {
       const row = document.createElement("div");
       row.className = "row";
       header.before(row);
       row.append(header);
-      addAction(row, "Изменить", modal);
+      addAction(row, "+ Добавить", modal);
     }
   });
 
