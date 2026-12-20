@@ -34,7 +34,9 @@ try{
   await page.locator('#task-title').fill('Проверить новый штаб');
   await page.locator('#task-time').fill('10:00');
   await page.locator('#task-end-time').fill('10:30');
+  assert.equal(await page.locator('#task-duration').inputValue(),'30','end time sets task duration before save');
   await page.locator('#task-form button[type=submit]').click();
+  assert.ok(await page.evaluate(()=>window.lifeApp.getState().tasks.some(task=>task.title==='Проверить новый штаб')),'task submit stores the record');
   assert.match(await page.locator('#all-tasks').innerText(),/30 мин/,'task duration follows the selected end time');
   assert.match(await page.locator('#all-tasks').innerText(),/Проверить новый штаб/);
   await page.locator('#nav button[data-page="calendar"]').click();
