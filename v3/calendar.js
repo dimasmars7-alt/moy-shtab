@@ -41,11 +41,11 @@ function storedAction(t,label){
  }
  const list=t.kind==='event'?'#event-list':t.kind==='schedule'?'#routine-list':null;if(!list)return;
  if(t.kind==='event')select(t.date);
- const attr=t.kind==='event'?'eventId':'routineId',item=[...document.querySelectorAll(list+' li')].find(x=>x.dataset[attr]===String(t.id??t.sourceId));const action=[...(item?.querySelectorAll('button')||[])].find(x=>x.textContent.trim()===label);action?.click()
+ const attr=t.kind==='event'?'eventId':'routineId',item=[...document.querySelectorAll(list+' li')].find(x=>x.dataset[attr]===String(t.kind==='event'?t.id:t.sourceId));const action=[...(item?.querySelectorAll('button')||[])].find(x=>x.textContent.trim()===label);action?.click()
 }
 function showActionMenu(t,x,y,anchor){
  actionMenu.replaceChildren();const options=[];
- if(t.kind==='task')options.push(t.done?'Отметить выполненной':'Вернуть в задачи');
+ if(t.kind==='task')options.push(t.done?'Вернуть в задачи':'Отметить выполненной');
  options.push('Изменить');if(['task','event','schedule'].includes(t.kind))options.push('Удалить');
  for(const label of options){const item=button(label,'calendar-context-action',()=>{closeActionMenu();if(label==='Изменить')openRecord(t);else storedAction(t,label)});item.setAttribute('role','menuitem');actionMenu.append(item)}
  actionMenu.hidden=false;const r=actionMenu.getBoundingClientRect(),left=Math.max(8,Math.min(x,innerWidth-r.width-8)),top=Math.max(8,Math.min(y,innerHeight-r.height-90));actionMenu.style.left=left+'px';actionMenu.style.top=top+'px';anchor?.setAttribute('aria-expanded','true')
