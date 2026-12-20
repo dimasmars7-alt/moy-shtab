@@ -4,9 +4,9 @@ const input=$('calendar-date'),board=$('calendar-board'),scroller=board.parentEl
 const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const detail=document.querySelector('#page-calendar .calendar-detail'),detailHome=detail?.parentElement,detailAfter=detail?.nextSibling;
 const dayOverlay=document.createElement('div');dayOverlay.className='calendar-day-overlay';dayOverlay.hidden=true;dayOverlay.setAttribute('role','dialog');dayOverlay.setAttribute('aria-modal','true');dayOverlay.setAttribute('aria-labelledby','calendar-day-title');
-const dayClose=button('×','modal-close',closeDate);dayClose.setAttribute('aria-label','Закрыть окно');dayClose.title='Закрыть';detail?.querySelector('.row')?.append(dayClose);document.body.append(dayOverlay);
+document.body.append(dayOverlay);
 function closeDate(){if(dayOverlay.hidden)return;dayOverlay.hidden=true;if(detail&&detailHome)detailHome.insertBefore(detail,detailAfter?.parentNode===detailHome?detailAfter:null);document.body.classList.remove('calendar-day-modal-open');const opener=dayOverlay._opener;if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true});dayOverlay._opener=null}
-function showDate(opener){if(!detail)return;dayOverlay._opener=opener||document.activeElement;dayOverlay.append(detail);dayOverlay.hidden=false;document.body.classList.add('calendar-day-modal-open');requestAnimationFrame(()=>dayClose.focus({preventScroll:true}))}
+function showDate(opener){if(!detail)return;dayOverlay._opener=opener||document.activeElement;dayOverlay.append(detail);dayOverlay.hidden=false;document.body.classList.add('calendar-day-modal-open');requestAnimationFrame(()=>{const summary=detail.querySelector('#calendar-day-summary');if(summary){summary.tabIndex=-1;summary.focus({preventScroll:true})}})}
 dayOverlay.addEventListener('click',e=>{if(e.target===dayOverlay)closeDate()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dayOverlay.hidden){e.preventDefault();closeDate()}});
 let mode=window.matchMedia('(max-width:760px)').matches?'day':'month';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
