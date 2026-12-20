@@ -99,11 +99,16 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.lifeApp.openPage('tasks'));
   await page.locator('#new-task').click();
-  assert.equal(await page.locator('#nav').evaluate(el=>getComputedStyle(el).visibility),'hidden','bottom navigation stays out of the way while an action form is open');
+  assert.equal(await page.locator('#nav').evaluate(el=>getComputedStyle(el).visibility),'visible','bottom navigation stays available while an action form is open');
   await page.locator('#task-time').locator('xpath=..').locator('.time-picker-trigger').click();
   assert.equal(await page.locator('.app-modal .time-picker-wrap.is-open .time-picker-panel').evaluate(el=>getComputedStyle(el).zIndex),'1202','time picker sits above the phone navigation');
-  await page.keyboard.press('Escape');
-  assert.notEqual(await page.locator('#nav').evaluate(el=>getComputedStyle(el).visibility),'hidden','bottom navigation returns after the form closes');
+  await page.locator('#nav button[data-page="calendar"]').click();
+  assert.equal(await page.locator('.app-modal:not([hidden])').count(),0,'tapping a bottom tab closes the open action form');
+  assert.equal(await page.locator('#nav button[data-page="calendar"]').getAttribute('aria-current'),'page','tapping a bottom tab still navigates to that section');
+  await page.evaluate(()=>window.lifeApp.openPage('tasks'));
+  await page.locator('#new-task').click();
+  await page.locator('.app-modal:not([hidden])').evaluate(overlay=>overlay.click());
+  assert.equal(await page.locator('.app-modal:not([hidden])').count(),0,'tapping the empty area outside the form closes it');
   const mobilePages=['home','calendar','tasks','goals','finance','habits','homeProjects','personal','purchases','settings'];
   for(const key of mobilePages){
     await page.evaluate((name)=>{window.lifeApp.openPage(name);window.scrollTo(0,0)},key);
