@@ -69,16 +69,6 @@
     range.end.dataset.rangeTouched = "";
     range.end.dispatchEvent(new Event("input", { bubbles: true }));
   };
-  if (eventRange) document.addEventListener("shtab-event-edit", event => {
-    setTimeout(() => {
-      const record = window.lifeApp?.getState?.().events?.find(item => String(item.id) === String(event.detail?.id));
-      if (record) {
-        eventRange.start.value = record.time || "";
-        eventRange.duration.value = record.duration || "";
-        restoreRange(eventRange);
-      }
-    }, 0);
-  });
   if (taskRange) {
     const heading = document.getElementById("task-form-heading");
     if (heading) new MutationObserver(() => {
