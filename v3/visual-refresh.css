@@ -955,3 +955,17 @@ li.empty-state{min-height:144px;padding:20px 22px}
   #routine-modal .time-picker-values{gap:4px}
   #routine-modal .time-picker-choice,#routine-modal .time-picker-preset{min-height:38px}
 }
+
+
+/* Time selection as a clear half-hour list. */
+#routine-modal .time-picker-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:300px;overflow-y:auto;
+  overscroll-behavior:contain;padding:2px;scrollbar-color:var(--line) transparent
+}
+#routine-modal .time-picker-choice{
+  min-height:42px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;
+  background:var(--field);color:var(--fg);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums
+}
+#routine-modal .time-picker-choice:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+#routine-modal .time-picker-choice[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
+@media(max-width:520px){#routine-modal .time-picker-list{max-height:260px;gap:5px}#routine-modal .time-picker-choice{min-height:40px}}
