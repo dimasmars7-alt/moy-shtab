@@ -70,7 +70,6 @@
     return out;
   };
   window.shtabEditPersonalRecord=function(record){window.lifeApp.openPage('personal');if(record.kind==='schedule')editRoutine(record.sourceId);else {const person=ensure(state()).closePeople.find(x=>String(x.id)===String(record.sourceId));if(!person)return;const d=(person.dates||[]).find(x=>String(x.id)===String(record.dateId));if(d){$('date-person').value=String(person.id);$('date-title').value=d.title;$('date-value').value=d.date;$('date-yearly').checked=!!d.yearly;$('relationship-date-form').dataset.edit=String(d.id);$('date-submit').textContent='Сохранить изменения';$('relationship-date-form').scrollIntoView({behavior:'smooth',block:'start'})}else editPerson(person.id)}};
-  document.getElementById('nav')?.addEventListener('click',event=>{const button=event.target.closest('button[data-page]');if(button&&window.lifeApp)window.lifeApp.openPage(button.dataset.page)},{capture:true});
   document.addEventListener('life-data-change',render);
   $('person-name').value='';$('routine-start-date').value=today();render();document.dispatchEvent(new Event('life-data-change'));
 })();
