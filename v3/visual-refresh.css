@@ -592,3 +592,8 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 /* Keep planned and measured task duration easy to compare at a glance. */
 .task-time-comparison{color:var(--pill);font-weight:680;font-variant-numeric:tabular-nums}
 .task-timer-status.is-over-plan{color:var(--warning);font-weight:700}
+
+
+/* Quick reschedule action for unfinished tasks. */
+.task-move-tomorrow{border-color:color-mix(in srgb,var(--accent) 34%,var(--border))!important;color:var(--accent)!important;font-weight:650}
+@media(max-width:650px){.task-move-tomorrow{min-height:38px!important}}
