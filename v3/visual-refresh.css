@@ -621,3 +621,8 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 
 /* Put the active dropdown above following cards in the same section. */
 .card.has-open-popup{position:relative;z-index:90}
+
+/* Finance plan actions align the same way across all three columns. */
+.finance-plan-column>.row{display:grid;grid-template-columns:minmax(0,1fr);justify-content:start;align-items:start;gap:8px}
+.finance-plan-column>.row h3{margin:0}
+.finance-plan-column>.row .btn{justify-self:start}
