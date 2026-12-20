@@ -34,7 +34,9 @@ try{
   await page.locator('#task-title').fill('Проверить новый штаб');
   await page.locator('#task-time').fill('10:00');
   await page.locator('#task-end-time').fill('10:30');
+  assert.equal(await page.locator('#task-duration').inputValue(),'30','end time sets task duration before save');
   await page.locator('#task-form button[type=submit]').click();
+  assert.ok(await page.evaluate(()=>window.lifeApp.getState().tasks.some(task=>task.title==='Проверить новый штаб')),'task submit stores the record');
   assert.match(await page.locator('#all-tasks').innerText(),/30 мин/,'task duration follows the selected end time');
   assert.match(await page.locator('#all-tasks').innerText(),/Проверить новый штаб/);
   await page.locator('#nav button[data-page="calendar"]').click();
@@ -95,6 +97,13 @@ try{
   assert.deepEqual(failures,[],'no runtime errors in browser');
   // Mobile layout: every section stays within the viewport and the home header does not overlap.
   await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>window.lifeApp.openPage('tasks'));
+  await page.locator('#new-task').click();
+  assert.equal(await page.locator('#nav').evaluate(el=>getComputedStyle(el).visibility),'hidden','bottom navigation stays out of the way while an action form is open');
+  await page.locator('#task-time').locator('xpath=..').locator('.time-picker-trigger').click();
+  assert.equal(await page.locator('.app-modal .time-picker-wrap.is-open .time-picker-panel').evaluate(el=>getComputedStyle(el).zIndex),'1202','time picker sits above the phone navigation');
+  await page.keyboard.press('Escape');
+  assert.notEqual(await page.locator('#nav').evaluate(el=>getComputedStyle(el).visibility),'hidden','bottom navigation returns after the form closes');
   const mobilePages=['home','calendar','tasks','goals','finance','habits','homeProjects','personal','purchases','settings'];
   for(const key of mobilePages){
     await page.evaluate((name)=>{window.lifeApp.openPage(name);window.scrollTo(0,0)},key);
