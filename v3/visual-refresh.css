@@ -923,3 +923,35 @@ li.empty-state{min-height:144px;padding:20px 22px}
 }
 .routine-modal .time-picker-wrap.is-open .time-picker-input{grid-row:1}
 .routine-modal .time-picker-wrap.is-open .time-picker-trigger{grid-row:1}
+
+
+/* Routine time chooser: keep it in the form flow and style the current picker markup. */
+#routine-modal form:has(.time-picker-wrap.is-open) label:has(.time-picker-wrap.is-open){grid-column:1/-1}
+#routine-modal .time-picker-wrap.is-open{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px;z-index:2}
+#routine-modal .time-picker-wrap.is-open .time-picker-panel{
+  position:static!important;inset:auto!important;display:grid;grid-column:1;width:100%;max-height:none;overflow:visible;
+  margin:0;padding:14px;border-radius:13px;box-shadow:none;background:var(--surface)
+}
+#routine-modal .time-picker-heading{margin-bottom:8px}
+#routine-modal .time-picker-large-preview{display:grid;place-items:center;margin:0 0 12px;color:var(--accent);font-size:25px;font-weight:780;font-variant-numeric:tabular-nums}
+#routine-modal .time-picker-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+#routine-modal .time-picker-unit-panel{min-width:0;padding:10px;border:1px solid var(--border);border-radius:11px;background:var(--card)}
+#routine-modal .time-picker-unit-title{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--muted)}
+#routine-modal .time-picker-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#routine-modal .time-picker-values.is-minutes{grid-template-columns:repeat(3,minmax(0,1fr))}
+#routine-modal .time-picker-choice,#routine-modal .time-picker-preset{
+  display:grid;place-items:center;min-width:0;min-height:40px;padding:6px 4px;border:1px solid var(--border);
+  border-radius:9px;background:var(--field);color:var(--fg);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums
+}
+#routine-modal .time-picker-choice:hover,#routine-modal .time-picker-preset:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+#routine-modal .time-picker-choice[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
+#routine-modal .time-picker-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 0}
+#routine-modal .time-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+#routine-modal .time-picker-exact{min-height:38px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--button);color:var(--fg)}
+#routine-modal .time-picker-footer .btn{min-height:38px}
+@media(max-width:520px){
+  #routine-modal .time-picker-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  #routine-modal .time-picker-unit-panel{padding:8px}
+  #routine-modal .time-picker-values{gap:4px}
+  #routine-modal .time-picker-choice,#routine-modal .time-picker-preset{min-height:38px}
+}
