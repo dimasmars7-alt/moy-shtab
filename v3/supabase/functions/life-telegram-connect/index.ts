@@ -30,7 +30,7 @@ Deno.serve(async(req)=>{
     return json({tasks:(rows||[]).map(row=>({id:String(row.id),task:row.task_payload}))});
   }
   if(action==='taskInboxAck'){
-    const ids=Array.isArray(body.ids)?body.ids.slice(0,50).map(String).filter(id=>/^\\d+$/.test(id)):[];
+    const ids=Array.isArray(body.ids)?body.ids.slice(0,50).map(String).filter(id=>/^\d+$/.test(id)):[];
     if(!ids.length)return json({acknowledged:0});
     const rows=await database('life_telegram_task_inbox?user_id=eq.'+encodeURIComponent(user.id)+
       '&imported_at=is.null&id=in.('+ids.join(',')+')',{method:'PATCH',
