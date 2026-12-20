@@ -103,7 +103,6 @@ try{
   await page.locator('#task-time').locator('xpath=..').locator('.time-picker-trigger').click();
   assert.equal(await page.locator('.app-modal .time-picker-wrap.is-open .time-picker-panel').evaluate(el=>getComputedStyle(el).zIndex),'1202','time picker sits above the phone navigation');
   await page.keyboard.press('Escape');
-  await page.locator('.app-modal:not([hidden]) .modal-close').last().click();
   assert.notEqual(await page.locator('#nav').evaluate(el=>getComputedStyle(el).visibility),'hidden','bottom navigation returns after the form closes');
   const mobilePages=['home','calendar','tasks','goals','finance','habits','homeProjects','personal','purchases','settings'];
   for(const key of mobilePages){
