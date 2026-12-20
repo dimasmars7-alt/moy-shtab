@@ -168,6 +168,19 @@
       }
     }
 
+    if (active) {
+      const currentTask = current.tasks.find((item) => String(item.id) === String(active.taskId));
+      if (currentTask) {
+        dock.hidden = false;
+        dockTitle.textContent = currentTask.title;
+        dockClock.textContent = clock(elapsed(currentTask));
+        dockPause.setAttribute("aria-label", "Поставить на паузу: " + currentTask.title);
+        dockFinish.setAttribute("aria-label", "Отметить выполненной: " + currentTask.title);
+      }
+    } else {
+      dock.hidden = true;
+    }
+
     document.querySelectorAll(".task-item[data-task-id]").forEach((item) => {
       const task = current.tasks.find((entry) => String(entry.id) === item.dataset.taskId);
       if (!task || task.done) {
@@ -213,6 +226,43 @@
   toast.setAttribute("aria-live", "polite");
   toast.hidden = true;
   document.body.append(toast);
+
+  const dock = document.createElement("section");
+  dock.id = "task-timer-dock";
+  dock.className = "task-timer-dock";
+  dock.setAttribute("aria-label", "Активный таймер задачи");
+  dock.hidden = true;
+  const dockInfo = document.createElement("div");
+  dockInfo.className = "task-timer-dock-info";
+  const dockCaption = document.createElement("span");
+  dockCaption.className = "task-timer-dock-caption";
+  dockCaption.textContent = "СЕЙЧАС В РАБОТЕ";
+  const dockTitle = document.createElement("strong");
+  dockTitle.className = "task-timer-dock-title";
+  dockInfo.append(dockCaption, dockTitle);
+  const dockActions = document.createElement("div");
+  dockActions.className = "task-timer-dock-actions";
+  const dockClock = document.createElement("span");
+  dockClock.className = "task-timer-dock-clock";
+  dockClock.setAttribute("aria-live", "off");
+  const dockPause = document.createElement("button");
+  dockPause.type = "button";
+  dockPause.className = "btn task-timer-dock-pause";
+  dockPause.textContent = "Ⅱ Пауза";
+  dockPause.setAttribute("aria-label", "Поставить активную задачу на паузу");
+  dockPause.addEventListener("click", () => stopActive(false));
+  const dockFinish = document.createElement("button");
+  dockFinish.type = "button";
+  dockFinish.className = "btn task-timer-dock-finish";
+  dockFinish.textContent = "✓ Готово";
+  dockFinish.setAttribute("aria-label", "Завершить активную задачу");
+  dockFinish.addEventListener("click", () => {
+    const id = active?.taskId;
+    if (id) finishTask(id);
+  });
+  dockActions.append(dockClock, dockPause, dockFinish);
+  dock.append(dockInfo, dockActions);
+  document.body.append(dock);
 
   document.addEventListener("life-data-change", refresh);
   document.addEventListener("visibilitychange", refresh);
