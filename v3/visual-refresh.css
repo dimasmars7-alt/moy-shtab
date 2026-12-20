@@ -733,7 +733,7 @@ li.empty-state{min-height:144px;padding:20px 22px}
 }
 
 /* Clock face time picker: a separate 24-hour dial, then a minute dial. */
-.time-picker-panel{width:min(360px,calc(100vw - 32px));padding:16px}
+.time-picker-panel{width:min(360px,calc(100vw - 32px));max-height:min(48vh,390px);overflow:auto;padding:16px}
 .time-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 6px}
 .time-picker-heading strong{font-size:17px}
 .time-picker-heading span{color:var(--muted);font-size:12px;text-align:right}
