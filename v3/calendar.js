@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const input=$('calendar-date'),board=$('calendar-board'),scroller=board.parentElement,buttons=[...document.querySelectorAll('[data-calendar-mode]')];
 const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-let mode='month';
+let mode=window.matchMedia('(max-width:760px)').matches?'week':'month';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function parse(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))s=today();const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))}
 function key(d){return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
@@ -18,6 +18,7 @@ function allRecords(){const s=window.lifeApp.getState();return [...s.tasks.map(t
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n}
 function button(label,cls,fn){const b=node('button',label,cls);b.type='button';if(fn)b.addEventListener('click',fn);return b}
 function select(date){if(input.value!==date){input.value=date;input.dispatchEvent(new Event('change'))}else render()}
+function openDate(date){mode='day';select(date);requestAnimationFrame(()=>document.querySelector('#page-calendar .calendar-detail').scrollIntoView({behavior:'smooth',block:'start'}))}
 function newEvent(date,time=''){select(date);document.dispatchEvent(new CustomEvent('shtab-event-new',{detail:{date,time}}))}
 function openRecord(t){if(t.kind==='task'){window.lifeApp.editTask(t.id)}else{select(t.date);document.dispatchEvent(new CustomEvent('shtab-event-edit',{detail:{id:t.id}}))}}
 function itemClasses(t){return 'calendar-event '+t.kind+'-kind'+(t.done?' done-kind':'')}
@@ -34,7 +35,7 @@ function monthView(focus,records){
  const firstOfMonth=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth(),1)),offset=(firstOfMonth.getUTCDay()+6)%7,days=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth()+1,0)).getUTCDate(),cellCount=Math.ceil((offset+days)/7)*7;
  for(let i=0;i<cellCount;i++){
   const d=shift(first,i),s=key(d),items=records.filter(t=>t.date===s);
-  const cell=button(undefined,'calendar-cell',()=>select(s));
+  const cell=button(undefined,'calendar-cell',()=>openDate(s));
   cell.setAttribute('aria-label',dateTitle(d)+', записей: '+items.length);cell.setAttribute('aria-pressed',String(s===input.value));
   if(s===input.value)cell.classList.add('calendar-selected');
   if(s===today())cell.classList.add('calendar-today');
@@ -52,6 +53,32 @@ function yearView(focus,records){
    for(let i=0;i<(first.getUTCDay()+6)%7;i++)mini.append(node('span',''));
    for(let d=1;d<=days;d++){const date=prefix+'-'+String(d).padStart(2,'0');const n=node('span',d,'mini-date'+(monthRecords.some(t=>t.date===date)?' has-items':'')+(today()===date?' is-today':''));mini.append(n)}
    month.append(mini,node('small','Записей: '+monthRecords.length));board.append(month);
+ }
+}
+function weekAgendaView(focus,records){
+ board.className='calendar-board calendar-week-agenda';
+ const first=startOfWeek(focus);
+ for(let i=0;i<7;i++){
+  const d=shift(first,i),date=key(d),items=records.filter(t=>t.date===date),card=node('article',undefined,'week-agenda-day'+(date===today()?' is-today':'')+(date===input.value?' is-selected':''));
+  const tasks=items.filter(t=>t.kind==='task').length,events=items.length-tasks;
+  const summary=items.length?tasks+' задач · '+events+' событий':'Свободно';
+  const head=button(undefined,'week-agenda-head',()=>openDate(date));
+  head.append(node('span',fmt(d,{weekday:'long'}),'week-agenda-weekday'),node('strong',d.getUTCDate(),'week-agenda-date'),node('span',summary,'week-agenda-count'));
+  if(date===today())head.append(node('span','Сегодня','week-agenda-today'));
+  card.append(head);
+  if(items.length){
+   const preview=node('div',undefined,'week-agenda-preview');
+   for(const t of items.slice(0,2)){
+    const line=button(undefined,'week-agenda-record '+itemClasses(t),()=>openDate(date));
+    if(t.time)line.append(node('span',t.time,'week-agenda-time'));
+    line.append(node('span',t.title+(t.done?' ✓':''),'week-agenda-title'));
+    preview.append(line);
+   }
+   if(items.length>2)preview.append(button('Ещё '+(items.length-2)+' записи','week-agenda-more',()=>openDate(date)));
+   card.append(preview);
+  }
+  const add=button('+ Задача','btn week-agenda-add',()=>{select(date);$('calendar-add-task').click()});
+  card.append(add);board.append(card);
  }
 }
 // Greedy interval lanes keep simultaneous items readable instead of covering one another.
@@ -83,11 +110,11 @@ function render(){
  if(!input.value)input.value=today();
  const previousScroll=scroller.scrollTop,previousLeft=scroller.scrollLeft,wasTimeline=scroller.classList.contains('time-scroll');
  board.replaceChildren();scroller.classList.remove('time-scroll');board.style.removeProperty('--days');
- $('page-calendar').classList.toggle('calendar-wide',mode==='week');
+ const mobileWeek=mode==='week'&&window.matchMedia('(max-width:760px)').matches;$('page-calendar').classList.toggle('calendar-wide',mode==='week'&&!mobileWeek);
  const focus=parse(input.value),all=allRecords(),filter=$('calendar-filter').value,records=filter==='all'?all:all.filter(t=>t.kind===filter);
  $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?dayLabel(startOfWeek(focus))+' – '+dayLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));
- if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const minute=times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
+ if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else if(mobileWeek)weekAgendaView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const minute=times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
  renderAgenda(all);
 }
 buttons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()}));
