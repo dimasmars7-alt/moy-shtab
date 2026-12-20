@@ -995,3 +995,22 @@ main{position:relative}
   .time-picker-wrap.is-open::before{z-index:1201}
   .time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{z-index:1202}
 }
+
+
+/* Calendar records offer quick actions by a long press or the day agenda menu. */
+.calendar-context-menu{position:fixed;z-index:1400;display:grid;gap:4px;min-width:176px;max-width:min(240px,calc(100vw - 16px));padding:6px;border:1px solid var(--border);border-radius:13px;background:var(--card);box-shadow:0 12px 32px #0005}
+.calendar-context-menu[hidden]{display:none}
+.calendar-context-action{min-height:42px;padding:8px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:var(--fg)}
+.calendar-context-action:hover,.calendar-context-action:focus-visible{background:var(--button)}
+.calendar-menu-trigger{flex:0 0 36px;min-width:36px;min-height:38px;border:1px solid var(--border);border-radius:9px;background:var(--button);color:var(--fg);font-size:22px;line-height:1}
+.agenda-item{min-width:0}
+.agenda-item>.calendar-event{min-width:0}
+
+
+/* Saved planner improvements. */
+.improvement-inbox .helper{max-width:760px}
+.improvement-list{margin-top:12px}
+.improvement-item{display:grid;gap:8px}
+.improvement-item-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg)}
+.improvement-item .item-actions{margin-left:0;flex-wrap:wrap}
+.improvement-empty{color:var(--muted)}

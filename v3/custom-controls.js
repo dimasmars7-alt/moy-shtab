@@ -9,8 +9,8 @@
     const normalized = ((value % 1440) + 1440) % 1440;
     return String(Math.floor(normalized / 60)).padStart(2, "0") + ":" + String(normalized % 60).padStart(2, "0");
   };
-  const addRange = prefix => {
-    const start = document.getElementById(prefix + "-time");
+  const addRange = (prefix, startId = prefix + "-time") => {
+    const start = document.getElementById(startId);
     const duration = document.getElementById(prefix + "-duration");
     if (!start || !duration) return null;
     const startLabel = start.closest("label");
@@ -55,12 +55,15 @@
       return false;
     };
     end.addEventListener("input", () => { end.dataset.rangeTouched = "true"; syncDuration(); });
+    end.addEventListener("change", () => { end.dataset.rangeTouched = "true"; syncDuration(); });
     start.addEventListener("input", () => syncDuration());
+    start.addEventListener("change", () => syncDuration());
     form.addEventListener("submit", event => { if (!syncDuration(true)) event.preventDefault(); }, true);
     return { start, end, duration };
   };
   const eventRange = addRange("event");
   const taskRange = addRange("task");
+  const routineRange = addRange("routine", "routine-start");
   const restoreRange = range => {
     if (!range) return;
     const startMinute = minutes(range.start.value);
@@ -72,12 +75,13 @@
   const watchEditingHeading = (id, range) => {
     const heading = document.getElementById(id);
     if (heading && range) new MutationObserver(() => {
-      if (!heading.textContent.includes("Редактировать")) return;
+      if (!heading.textContent.includes("Редактировать") && !heading.textContent.includes("Изменить")) return;
       setTimeout(() => restoreRange(range), 0);
     }).observe(heading, { childList: true, characterData: true, subtree: true });
   };
   watchEditingHeading("event-form-heading", eventRange);
   watchEditingHeading("task-form-heading", taskRange);
+  watchEditingHeading("routine-form-heading", routineRange);
   const timeRangeStyle = document.createElement("style");
   timeRangeStyle.textContent = ".time-range-row{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}.time-range-row label{min-width:0}.time-range-row input{min-width:0}@media(max-width:500px){.time-range-row{gap:8px}.time-range-row label{font-size:12px}}";
   document.head.append(timeRangeStyle);
