@@ -863,3 +863,14 @@ li.empty-state{min-height:144px;padding:20px 22px}
   #page-calendar>.calendar-routine>.routine-list-card>.row .helper{margin-top:4px}
   #page-calendar>.calendar-routine>.routine-list-card>.list{margin-top:0}
 }
+
+/* Calendar sidebar actions share the same teal primary button treatment. */
+#page-calendar>.calendar-detail #calendar-add-task,
+#page-calendar>.calendar-detail #calendar-add-event-day,
+#page-calendar>.calendar-routine #routine-open{
+  background:linear-gradient(115deg,var(--accent2),var(--accent));color:#09242a;border:0;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--accent2) 18%,transparent)
+}
+:root[data-theme="light"] #page-calendar>.calendar-detail #calendar-add-task,
+:root[data-theme="light"] #page-calendar>.calendar-detail #calendar-add-event-day,
+:root[data-theme="light"] #page-calendar>.calendar-routine #routine-open{color:#fff}
