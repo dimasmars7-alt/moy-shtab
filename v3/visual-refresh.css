@@ -668,3 +668,7 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 .empty-state-home .empty-state-art{background-position:100% 100%}
 li.empty-state{min-height:144px;padding:20px 22px}
 @media(max-width:650px){.empty-state{grid-template-columns:minmax(0,1fr) 44px;gap:7px 10px;min-height:166px;padding:18px 16px;background-position:60% center}.empty-state-kicker{font-size:9px;letter-spacing:.11em}.empty-state-copy{gap:6px;max-width:calc(100% - 4px)}.empty-state-copy strong{font-size:20px;line-height:1.2}.empty-state-copy>span{font-size:13px;line-height:1.42}.empty-state-art{width:42px;height:42px;border-radius:12px}li.empty-state{min-height:145px;padding:17px 15px}}
+
+/* Lists have their own card background; keep empty hero cards above that rule. */
+.list li.empty-state{min-height:144px;padding:20px 22px;border:1px solid #31515c;border-radius:17px;background-color:#081923;background-image:linear-gradient(90deg,rgba(8,25,35,.97) 0%,rgba(8,25,35,.87) 48%,rgba(8,25,35,.33) 100%),url('./empty-hero.png');background-size:cover;background-position:center 55%;color:#fff}
+@media(max-width:650px){.list li.empty-state{min-height:145px;padding:17px 15px;background-position:60% center}}
