@@ -107,11 +107,18 @@ function timelineView(focus,records){
  for(const d of dates){const list=node('div',undefined,'time-unscheduled');for(const t of records.filter(t=>t.date===key(d)&&timeToMinutes(t.time)===null))list.append(recordButton(t));board.append(list)}
  const rail=node('div',undefined,'time-rail');for(let h=0;h<24;h++){const label=node('div',timeOfMinute(h*60),'time-hour');label.style.top=h*48+'px';rail.append(label)}board.append(rail);
  for(const d of dates){
-  const date=key(d),lane=node('div',undefined,'time-lane'+(date===input.value?' selected-lane':''));
+  const date=key(d),lane=node('div',undefined,'time-lane'+(date===input.value?' selected-lane':''));lane.dataset.date=date;
   for(let h=0;h<24;h++){const time=timeOfMinute(h*60),slot=button(undefined,'time-hour',()=>newEvent(date,time));slot.style.top=h*48+'px';slot.setAttribute('aria-label','Создать событие '+dateTitle(d)+' '+time);slot.append(node('span','+','slot-plus'));lane.append(slot)}
   for(const b of layout(records.filter(t=>t.date===date&&timeToMinutes(t.time)!==null))){const t=b.t,n=button(undefined,itemClasses(t)+' time-block',()=>openRecord(t));let subtitle=t.time+(duration(t)?' · '+duration(t)+' мин':'');n.append(node('small',subtitle),node('strong',t.title+(t.done?' ✓':'')));n.title=recordLabel(t)+(duration(t)?' · '+duration(t)+' мин':' · Без оценки длительности');n.style.top=b.start*.8+'px';n.style.height=Math.max(18,((Math.min(1440,b.end)-b.start)*.8)-2)+'px';n.style.left='calc('+b.lane/b.lanes*100+'% + 2px)';n.style.width='calc('+100/b.lanes+'% - 4px)';lane.append(n)}
+  if(date===today()){const marker=node('div',undefined,'calendar-now-marker');marker.setAttribute('role','note');marker.append(node('span','00:00','calendar-now-label'));lane.append(marker)}
   board.append(lane);
  }
+}
+function updateCurrentTimeMarker(){
+ const current=today(),lane=[...board.querySelectorAll('.time-lane')].find(item=>item.dataset.date===current),marker=board.querySelector('.calendar-now-marker');
+ if(Boolean(lane)!==Boolean(marker)){render();return}
+ if(!lane||!marker)return;
+ const now=new Date(),minute=now.getHours()*60+now.getMinutes();marker.style.top=(minute*.8)+'px';marker.setAttribute('aria-label','Текущее время '+timeOfMinute(minute));marker.querySelector('.calendar-now-label').textContent=timeOfMinute(minute);
 }
 function render(){
  if(!input.value)input.value=today();
@@ -121,8 +128,8 @@ function render(){
  const focus=parse(input.value),all=allRecords(),filter=$('calendar-filter').value,records=filter==='all'?all:all.filter(t=>t.kind===filter);
  $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?dayLabel(startOfWeek(focus))+' – '+dayLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));
- if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else if(mobileWeek)weekAgendaView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const minute=times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
- renderAgenda(all);
+ if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else if(mobileWeek)weekAgendaView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const now=new Date(),nowMinute=now.getHours()*60+now.getMinutes(),todayInRange=today()>=first&&today()<=last;const minute=todayInRange?Math.max(0,nowMinute-60):times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
+ renderAgenda(all);updateCurrentTimeMarker();
 }
 buttons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()}));
 function move(amount){const d=parse(input.value);if(mode==='year')d.setUTCFullYear(d.getUTCFullYear()+amount,0,1);else if(mode==='month')d.setUTCMonth(d.getUTCMonth()+amount,1);else d.setUTCDate(d.getUTCDate()+amount*(mode==='week'?7:1));select(key(d))}
@@ -130,4 +137,4 @@ $('calendar-prev').addEventListener('click',()=>move(-1));$('calendar-next').add
 $('calendar-today').addEventListener('click',()=>select(today()));$('calendar-filter').addEventListener('change',render);
 $('calendar-add-task').addEventListener('click',()=>window.lifeApp.newTask(input.value));
 $('calendar-add-event').addEventListener('click',()=>newEvent(input.value));
-input.addEventListener('change',render);document.addEventListener('life-data-change',render);render();
+input.addEventListener('change',render);document.addEventListener('life-data-change',render);render();setInterval(updateCurrentTimeMarker,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCurrentTimeMarker()});
