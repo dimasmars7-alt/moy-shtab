@@ -731,3 +731,36 @@ li.empty-state{min-height:144px;padding:20px 22px}
   #page-settings .settings-data-actions .btn{width:100%}
   #page-settings .settings-danger-zone{margin-top:18px;padding:13px}
 }
+
+/* Clock face time picker: a separate 24-hour dial, then a minute dial. */
+.time-picker-panel{width:min(360px,calc(100vw - 32px));padding:16px}
+.time-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 6px}
+.time-picker-heading strong{font-size:17px}
+.time-picker-heading span{color:var(--muted);font-size:12px;text-align:right}
+.time-picker-large-preview{display:flex;align-items:center;justify-content:center;gap:7px;margin:4px 0 8px;color:var(--muted);font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}
+.time-picker-preview-part{min-width:58px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--fg);font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}
+.time-picker-preview-part[aria-current="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
+.time-picker-dial{position:relative;width:min(270px,74vw);aspect-ratio:1;margin:8px auto 10px;border-radius:50%;background:color-mix(in srgb,var(--accent) 5%,var(--surface));touch-action:manipulation}
+.time-picker-dial::before{content:"";position:absolute;inset:7%;border:1px solid var(--border);border-radius:50%;pointer-events:none}
+.time-picker-inner-ring{position:absolute;left:27%;top:27%;width:46%;height:46%;border:1px dashed color-mix(in srgb,var(--border) 80%,transparent);border-radius:50%;pointer-events:none}
+.time-picker-dial-number{position:absolute;z-index:2;display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;transform:translate(-50%,-50%);border:1px solid transparent;border-radius:50%;background:transparent;color:var(--fg);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.time-picker-dial-number:hover{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:var(--accent)}
+.time-picker-dial-number[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:800}
+.time-picker-dial-center{position:absolute;z-index:1;left:50%;top:50%;display:grid;place-items:center;width:44px;height:44px;transform:translate(-50%,-50%);border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--accent);font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}
+.time-picker-tick{position:absolute;left:50%;top:50%;width:2px;height:5px;transform:translate(-50%,-50%);border-radius:2px;background:var(--muted);opacity:.45}
+.time-picker-tick.is-major{width:3px;height:8px;opacity:.8}
+.time-picker-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:4px 0 0}
+.time-picker-preset{min-height:36px;padding:5px 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--fg);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.time-picker-preset:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.time-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.time-picker-exact{min-height:40px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--fg);font-size:13px;font-weight:600}
+.time-picker-footer .btn{min-height:40px;padding:7px 14px}
+@media(max-width:650px){
+ .time-picker-wrap.is-open{position:static;z-index:110}
+ .time-picker-wrap.is-open::before{content:"";position:fixed;inset:0;z-index:109;background:rgba(7,18,26,.42)}
+ .time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{position:fixed;z-index:110;left:0;right:0;top:auto;bottom:0;width:100%;max-height:min(82dvh,620px);overflow:auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -16px 42px rgba(0,0,0,.2)}
+ .time-picker-dial{width:min(250px,70vw);margin:7px auto 9px}
+ .time-picker-dial-number{width:42px;height:42px;min-height:42px;font-size:14px}
+ .time-picker-preset{min-height:40px}
+}
+@media(max-width:380px){.time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{padding-left:12px;padding-right:12px}.time-picker-dial{width:min(230px,70vw)}.time-picker-dial-number{width:38px;height:38px;min-height:38px}.time-picker-heading span{font-size:11px}}
