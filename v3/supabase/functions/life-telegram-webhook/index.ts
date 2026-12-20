@@ -26,6 +26,45 @@ async function sendToday(chatId){
    (lines.length?lines.join('\n'):'На сегодня открытых задач нет.')+extra;
  await sendTelegram(chatId,body);
 }
+
+function weekRange(timezone){
+ const date=localDate(timezone).split('-').map(Number);
+ const start=new Date(Date.UTC(date[0],date[1]-1,date[2]));
+ start.setUTCDate(start.getUTCDate()-((start.getUTCDay()+6)%7));
+ const days=[];
+ for(let i=0;i<7;i++){
+   const current=new Date(start);
+   current.setUTCDate(start.getUTCDate()+i);
+   days.push(current.toISOString().slice(0,10));
+ }
+ return days;
+}
+async function sendWeek(chatId){
+ const links=await database('life_telegram_links?chat_id=eq.'+encodeURIComponent(chatId)+'&select=user_id,timezone&limit=1');
+ const link=links?.[0];
+ if(!link){
+   await sendTelegram(chatId,'Сначала привяжи Telegram в «МОЙ ШТАБ 3.0» → Настройки → Telegram.');
+   return;
+ }
+ const days=weekRange(link.timezone||'UTC');
+ const states=await database('life_states?user_id=eq.'+encodeURIComponent(link.user_id)+'&select=payload&limit=1');
+ const tasks=(Array.isArray(states?.[0]?.payload?.tasks)?states[0].payload.tasks:[])
+   .filter(task=>task&&task.date>=days[0]&&task.date<=days[6]);
+ const totalDone=tasks.filter(task=>task.done).length;
+ const totalOpen=tasks.length-totalDone;
+ const shortDays=['пн','вт','ср','чт','пт','сб','вс'];
+ const lines=days.map((date,index)=>{
+   const items=tasks.filter(task=>task.date===date);
+   if(!items.length)return null;
+   const done=items.filter(task=>task.done).length;
+   return shortDays[index]+' '+date.slice(8,10)+'.'+date.slice(5,7)+' — '+items.length+
+     ' задач(и), выполнено '+done;
+ }).filter(Boolean);
+ await sendTelegram(chatId,'🗓 МОЙ ШТАБ 3.0 · Неделя '+days[0].slice(8,10)+'.'+days[0].slice(5,7)+'–'+
+   days[6].slice(8,10)+'.'+days[6].slice(5,7)+'\nВсего: '+tasks.length+
+   ' · выполнено '+totalDone+' · осталось '+totalOpen+'\n\n'+
+   (lines.length?lines.join('\n'):'На этой неделе задач нет.'));
+}
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
@@ -55,7 +94,7 @@ Deno.serve(async(req)=>{
    }
    const match=text.match(/^\/start(?:@\w+)?\s+([0-9a-f]{48})$/i);
    if(!match){
-     await sendTelegram(chatId,'Привет! Открой «МОЙ ШТАБ 3.0» → Настройки → Telegram и нажми «Привязать Telegram».\n\nКоманды: /today и /help.');
+     await sendTelegram(chatId,'Привет! Открой «МОЙ ШТАБ 3.0» → Настройки → Telegram и нажми «Привязать Telegram».\n\nКоманды: /today, /week и /help.');
      return json({ok:true});
    }
    const digest=await hashCode(match[1]);
@@ -75,7 +114,7 @@ Deno.serve(async(req)=>{
      await sendTelegram(chatId,'Не удалось завершить привязку. Попробуй создать новый код.');
      return json({ok:true});
    }
-   await sendTelegram(chatId,'✅ Telegram подключён к МОЙ ШТАБ 3.0! Теперь открой настройки планера и включи утренний план или вечерние итоги.\n\nНапиши /today, чтобы посмотреть задачи на сегодня.');
+   await sendTelegram(chatId,'✅ Telegram подключён к МОЙ ШТАБ 3.0! Теперь открой настройки планера и включи утренний план или вечерние итоги.\n\nНапиши /today для плана на сегодня или /week для обзора недели.');
    return json({ok:true});
  }catch(e){
    // Do not leak private data, chat IDs, or secrets in webhook responses.
