@@ -25,6 +25,10 @@ try{
   const failures=[];page.on('pageerror',err=>failures.push(err.message));page.on('dialog',dialog=>dialog.accept());
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
   assert.match(page.url(),/\/v3\//,'root opens clean-slate app');
+  assert.equal(await page.locator('.holiday-garland').count(),1,'holiday garland is present');
+  assert.ok(await page.locator('.holiday-snowflake').count()>=9,'gentle snow is present');
+  assert.equal(await page.locator('.holiday-snow').evaluate(el=>getComputedStyle(el).pointerEvents),'none','snow never blocks planner controls');
+  assert.notEqual(await page.locator('#page-title').evaluate(el=>getComputedStyle(el,'::after').content),'none','tree decor appears beside the title');
   await page.locator('#nav button[data-page="tasks"]').click();
   await page.locator('#new-task').click();
   await page.locator('#task-title').fill('Проверить новый штаб');
