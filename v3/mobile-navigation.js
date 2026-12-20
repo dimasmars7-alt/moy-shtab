@@ -2,6 +2,109 @@
   const nav = document.getElementById("nav");
   if (!nav) return;
 
+  const mobileBarStyle = document.createElement("style");
+  mobileBarStyle.textContent = `
+    @media (max-width: 760px) {
+      body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+      main:has(#page-home:not(.hidden)) > header {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      main:has(#page-home:not(.hidden)) > header > div:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      main:has(#page-home:not(.hidden)) > header h1 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.2;
+      }
+      main:has(#page-home:not(.hidden)) > header #subtitle { display: none; }
+      main:has(#page-home:not(.hidden)) > header .top-actions {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      main:has(#page-home:not(.hidden)) > header #today-label {
+        padding: 4px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      main:has(#page-home:not(.hidden)) > header #quick-add {
+        min-height: 36px;
+        padding: 6px 9px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      aside {
+        position: fixed;
+        z-index: 1000;
+        inset: auto 0 0;
+        display: block;
+        padding: 7px 8px max(7px, env(safe-area-inset-bottom));
+        border-right: 0;
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -8px 24px #00000018;
+      }
+      aside > .brand { display: none; }
+      #nav {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 2px;
+        overflow: visible;
+      }
+      #nav > button[data-page],
+      #nav > .mobile-more-button {
+        display: flex;
+        min-width: 0;
+        min-height: 56px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 5px 2px;
+        text-align: center;
+        white-space: normal;
+        font-size: 11px;
+      }
+      #nav > button[data-page="calendar"] { order: 1; }
+      #nav > button[data-page="tasks"] { order: 2; }
+      #nav > button[data-page="home"] { order: 3; }
+      #nav > button[data-page="goals"] { order: 4; }
+      #nav > .mobile-more-button { order: 5; }
+      #nav > .mobile-more-panel {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 8px);
+        display: grid;
+        width: min(260px, calc(100vw - 16px));
+        max-height: min(60vh, 420px);
+        overflow-y: auto;
+        padding: 7px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--side);
+        box-shadow: 0 12px 30px #00000030;
+      }
+      #nav > .mobile-more-panel[hidden] { display: none; }
+      #nav > .mobile-more-panel button {
+        display: flex;
+        min-height: 44px;
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 9px 11px;
+        text-align: left;
+        font-size: 14px;
+      }
+    }
+  `;
+  document.head.append(mobileBarStyle);
+
   const shortLabels = { home: "Главная", calendar: "Календарь", tasks: "День", goals: "Цели" };
   const pageButtons = Array.from(nav.querySelectorAll(":scope > button[data-page]"));
   pageButtons.forEach((button) => {
