@@ -819,3 +819,20 @@ li.empty-state{min-height:144px;padding:20px 22px}
   #page-calendar>.calendar-detail h2{margin-bottom:7px}
   #page-calendar>.calendar-detail hr{margin:9px 0}
 }
+
+
+/* Keep weekly routine inside the calendar sidebar. */
+@media(min-width:761px){
+  #page-calendar{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)!important;align-items:start}
+  #page-calendar>.calendar-main{grid-column:1!important;grid-row:1 / span 2!important}
+  #page-calendar>.calendar-detail{grid-column:2!important;grid-row:1!important}
+  #page-calendar>.calendar-routine{grid-column:2!important;grid-row:2!important;align-self:start;padding:14px!important}
+  #page-calendar>.calendar-editor{grid-column:1 / -1!important;grid-row:3!important}
+  #page-calendar>.calendar-routine>.row{align-items:flex-start}
+  #page-calendar>.calendar-routine>.row>div{min-width:0}
+  #page-calendar>.calendar-routine .helper{font-size:12px;line-height:1.4}
+  #page-calendar>.calendar-routine .routine-list-card{padding:12px!important}
+}
+@media(max-width:760px){
+  #page-calendar{grid-template-columns:minmax(0,1fr)!important}
+}
