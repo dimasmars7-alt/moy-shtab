@@ -23,10 +23,52 @@ function parseDate(text,timezone){
  }
  return date;
 }
+function nextWeekdayDate(weekday,timezone){
+ const base=localDate(timezone);
+ const d=new Date(base+'T12:00:00Z');
+ const delta=(Number(weekday)-d.getUTCDay()+7)%7;
+ d.setUTCDate(d.getUTCDate()+delta);
+ return d.toISOString().slice(0,10);
+}
+function nextMonthlyDate(day,timezone){
+ const base=localDate(timezone);
+ const [year,month]=base.split('-').map(Number);
+ const make=(y,m)=>{
+   const last=new Date(Date.UTC(y,m,0)).getUTCDate();
+   return new Date(Date.UTC(y,m-1,Math.min(day,last),12)).toISOString().slice(0,10);
+ };
+ let candidate=make(year,month);
+ if(candidate<base){const nextMonth=month===12?1:month+1;candidate=make(year+(month===12?1:0),nextMonth)}
+ return candidate;
+}
+function parseRecurrence(text){
+ const raw=String(text||'');
+ if(/ежедневно|каждый день/i.test(raw))return {type:'daily',interval:1};
+ const dayPatterns=[
+   {pattern:/понедельн/i,day:1},{pattern:/вторник/i,day:2},
+   {pattern:/сред[ауеы]/i,day:3},{pattern:/четверг/i,day:4},
+   {pattern:/пятниц/i,day:5},{pattern:/суббот/i,day:6},
+   {pattern:/воскресень/i,day:0}
+ ];
+ const weekly=/еженедельно|каждую неделю|кажд(?:ый|ую|ое)\s+(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|по\s+(?:понедельникам|вторникам|средам|четвергам|пятницам|субботам|воскресеньям)/i.test(raw);
+ if(weekly){
+   const match=dayPatterns.find(x=>x.pattern.test(raw));
+   return {type:'weekly',interval:1,...(match?{weekday:match.day}:{})};
+ }
+ if(/ежемесячно|каждый месяц|каждого месяца|раз в месяц/i.test(raw)){
+   const dayMatch=raw.match(/(?:^|\s)(3[01]|[12]\d|[1-9])\s*(?:числа|число|-го)(?=\s|[,.;]|$)/i);
+   const dateMatch=raw.match(/(?:^|\s)(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?=\s|$|[,;])/);
+   const day=dayMatch?Number(dayMatch[1]):dateMatch?Number(dateMatch[1]):0;
+   return day>=1&&day<=31?{type:'monthly',interval:1,dayOfMonth:day}:{needsDay:true};
+ }
+ if(/ежеднев|кажд\w*\s+день|еженед|кажд\w*\s+недел|ежемесяч|кажд\w*\s+месяц|раз в месяц/i.test(raw))return {unsupported:true};
+ return null;
+}
 function parseTask(text,timezone){
  const raw=String(text||'').trim();
- if(/ежедневно|каждый день|каждую неделю|еженедельно|каждый месяц|ежемесячно|раз в месяц|каждого месяца/i.test(raw))
-   return {repeatUnsupported:true};
+ const recurrence=parseRecurrence(raw);
+ if(recurrence?.unsupported)return {repeatUnsupported:true};
+ if(recurrence?.needsDay)return {repeatNeedsDay:true};
  const timeMatch=raw.match(/(?:в|к)\s*(\d{1,2})[:.](\d{2})\b/i);
  const time=timeMatch&&Number(timeMatch[1])<24&&Number(timeMatch[2])<60
    ?String(Number(timeMatch[1])).padStart(2,'0')+':'+timeMatch[2]:'';
@@ -34,6 +76,9 @@ function parseTask(text,timezone){
    .replace(/^\s*(?:добавь|запиши|создай|поставь)\s+(?:(?:мне|пожалуйста)\s+)*(?:(?:задачу|дело|напоминание)\s*)?[:—-]?\s*/i,'')
    .replace(/^\s*напомни\s+(?:мне\s+)?/i,'')
    .replace(/послезавтра|сегодня|завтра/ig,' ')
+   .replace(/ежедневно|каждый день|каждую неделю|еженедельно|каждый месяц|ежемесячно|раз в месяц|каждого месяца/ig,' ')
+   .replace(/кажд(?:ый|ую|ое)\s+(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|по\s+(?:понедельникам|вторникам|средам|четвергам|пятницам|субботам|воскресеньям)/ig,' ')
+   .replace(/(?:3[01]|[12]\d|[1-9])\s*(?:числа|число|-го)/ig,' ')
    .replace(/\b20\d{2}-\d{2}-\d{2}\b/g,' ')
    .replace(/\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b/g,' ')
    .replace(/(?:в|к)\s*\d{1,2}[:.]\d{2}\b/ig,' ')
@@ -49,8 +94,12 @@ function parseTask(text,timezone){
  else if(/(уч[её]б|изуч|книг|курс|развити)/.test(lower))category='Развитие';
  else if(/(работ|смен|обед|встреч)/.test(lower))category='Работа';
  else if(/(отнош|семь|родител|партн[её]р|позвонить)/.test(lower))category='Отношения';
- return {title,date:parseDate(raw,timezone),time,category,priority:/срочно|важно|приоритет/i.test(raw)?'high':'normal',
-   duration:0,goalId:'',note:'',done:false,id:crypto.randomUUID()};
+ const id=crypto.randomUUID();
+ let taskDate=parseDate(raw,timezone);
+ if(recurrence?.type==='weekly'&&Number.isInteger(recurrence.weekday))taskDate=nextWeekdayDate(recurrence.weekday,timezone);
+ if(recurrence?.type==='monthly')taskDate=nextMonthlyDate(recurrence.dayOfMonth,timezone);
+ return {title,date:taskDate,time,category,priority:/срочно|важно|приоритет/i.test(raw)?'high':'normal',
+   duration:0,goalId:'',note:'',done:false,id,recurrence:recurrence||undefined,recurrenceSeriesId:recurrence?id:undefined};
 }
 async function answerCallback(callbackId,text){
  const response=await fetch('https://api.telegram.org/bot'+env('TELEGRAM_BOT_TOKEN')+'/answerCallbackQuery',{
@@ -60,10 +109,21 @@ async function answerCallback(callbackId,text){
  const result=await response.json().catch(()=>({ok:false}));
  if(!response.ok||!result.ok)throw Error('Telegram callback error '+response.status);
 }
+function recurrenceLabel(rule){
+ if(!rule)return '';
+ if(rule.type==='daily')return 'Повтор: каждый день';
+ if(rule.type==='weekly'){
+   const names=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+   return 'Повтор: '+(Number.isInteger(rule.weekday)?'каждую '+names[rule.weekday]:'каждую неделю');
+ }
+ if(rule.type==='monthly')return 'Повтор: '+rule.dayOfMonth+' числа каждого месяца';
+ return '';
+}
 function formatTask(task){
  const date=String(task.date||'').split('-').reverse().join('.');
  return '«'+task.title+'»\n'+date+(task.time?' · '+task.time:'')+' · '+task.category+
-   (task.priority==='high'?' · высокий приоритет':'');
+   (task.priority==='high'?' · высокий приоритет':'')+
+   (task.recurrence?'\n🔁 '+recurrenceLabel(task.recurrence):'');
 }
 async function sendToday(chatId){
  const links=await database('life_telegram_links?chat_id=eq.'+encodeURIComponent(chatId)+'&select=user_id,timezone&limit=1');
@@ -186,7 +246,7 @@ Deno.serve(async(req)=>{
    if(/^\/today(?:@\w+)?$/i.test(text)){await sendToday(chatId);return json({ok:true})}
    if(/^\/week(?:@\w+)?$/i.test(text)){await sendWeek(chatId);return json({ok:true})}
    if(/^\/help(?:@\w+)?$/i.test(text)){
-     await sendTelegram(chatId,'Команды МОЙ ШТАБ 3.0:\n/today — задачи на сегодня\n/week — обзор недели\n/help — помощь\n/stop — отключить Telegram.\n\nЧтобы добавить задачу, напиши её обычным сообщением. Сохранение — после подтверждения. Пока поддерживаются разовые задачи; приложение заберёт их после облачной синхронизации.');
+     await sendTelegram(chatId,'Команды МОЙ ШТАБ 3.0:\n/today — задачи на сегодня\n/week — обзор недели\n/help — помощь\n/stop — отключить Telegram.\n\nНапиши задачу обычным сообщением и подтверди добавление. Поддерживаются повторы: «каждый день», «каждую неделю», «каждый вторник» или «5 числа каждого месяца». Следующий повтор появится после отметки текущей задачи выполненной.');
      return json({ok:true});
    }
    if(text.startsWith('/')){
@@ -200,7 +260,11 @@ Deno.serve(async(req)=>{
    if(!link){await sendTelegram(chatId,'Сначала привяжи бота в приложении: Настройки → Telegram → Привязать Telegram.');return json({ok:true})}
    const task=parseTask(text,link.timezone||'Europe/Moscow');
    if(task.repeatUnsupported){
-     await sendTelegram(chatId,'Пока я добавляю разовые задачи. Повторы вроде «каждый день» или «5 числа каждого месяца» ещё не подключены.');
+     await sendTelegram(chatId,'Не понял правило повтора. Поддерживаются: «каждый день», «каждую неделю», «каждый вторник» и «5 числа каждого месяца».');
+     return json({ok:true});
+   }
+   if(task.repeatNeedsDay){
+     await sendTelegram(chatId,'Для ежемесячной задачи укажи число, например: «Оплатить квартиру 5 числа каждого месяца».');
      return json({ok:true});
    }
    const drafts=await database('life_telegram_task_drafts?select=id',{
