@@ -19,8 +19,9 @@
     const s=ensure(state()),list=$('routine-list');list.replaceChildren();
     if(!s.routineBlocks.length){list.append(window.shtabEmptyState('calendar','Задай опорные часы дня','Например: работа 09:00–18:00, обед 13:00–14:00, дорога. Это займёт время в календаре, но не станет рабочей задачей.'));return}
     s.routineBlocks.forEach(item=>{
-      const li=document.createElement('li'),row=escText('article',undefined,'personal-row'),main=escText('div',undefined,'personal-row-main');
-      main.append(escText('strong',item.title),escText('span',(item.startTime||'')+' · '+(Number(item.duration)||0)+' мин · '+(item.days||[]).map(d=>dayNames[d]).join(', '),'personal-meta'));
+      const li=document.createElement('li'),row=escText('article',undefined,'personal-row'),main=escText('div',undefined,'personal-row-main');li.dataset.routineId=String(item.id);
+      const startMinutes=Number((item.startTime||'').slice(0,2))*60+Number((item.startTime||'').slice(3,5)),endMinutes=startMinutes+(Number(item.duration)||0),endTime=Number.isFinite(endMinutes)?String(Math.floor(endMinutes/60)%24).padStart(2,'0')+':'+String(endMinutes%60).padStart(2,'0'):'';
+      main.append(escText('strong',item.title),escText('span',(item.startTime||'')+(endTime?'–'+endTime:'')+' · '+(item.days||[]).map(d=>dayNames[d]).join(', '),'personal-meta'));
       if(item.category)main.append(escText('span',item.category,'personal-chip'));
       if(item.note)main.append(escText('p',item.note,'personal-meta'));
       const actions=escText('div',undefined,'item-actions'),edit=escText('button','Изменить'),del=escText('button','Удалить');
