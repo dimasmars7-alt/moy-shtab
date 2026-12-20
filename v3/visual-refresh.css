@@ -836,3 +836,19 @@ li.empty-state{min-height:144px;padding:20px 22px}
 @media(max-width:760px){
   #page-calendar{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Visually join the day and routine panels into one sidebar. */
+@media(min-width:761px){
+  #page-calendar>.calendar-detail{
+    margin-bottom:-18px;border-radius:18px 18px 0 0;border-bottom-color:transparent;box-shadow:none
+  }
+  #page-calendar>.calendar-routine{
+    margin-top:-18px;border-radius:0 0 18px 18px;border-top-color:transparent;box-shadow:var(--shadow)
+  }
+}
+@media(max-width:760px){
+  #page-calendar>.calendar-detail,#page-calendar>.calendar-routine{
+    margin:0;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)
+  }
+}
