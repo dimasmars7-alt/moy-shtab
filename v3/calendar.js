@@ -47,7 +47,7 @@ function showActionMenu(t,x,y,anchor){
  actionMenu.replaceChildren();const options=[];
  if(t.kind==='task')options.push(t.done?'Вернуть в задачи':'Отметить выполненной');
  options.push('Изменить');if(['task','event','schedule'].includes(t.kind))options.push('Удалить');
- for(const label of options){const item=button(label,'calendar-context-action',()=>{closeActionMenu();if(label==='Изменить')openRecord(t);else storedAction(t,label)});item.setAttribute('role','menuitem');actionMenu.append(item)}
+ for(const label of options){const item=button(label,'calendar-context-action',()=>{closeActionMenu();if(label==='Изменить')storedAction(t,t.kind==='schedule'?'Изменить':'Править');else storedAction(t,label)});item.setAttribute('role','menuitem');actionMenu.append(item)}
  actionMenu.hidden=false;const r=actionMenu.getBoundingClientRect(),left=Math.max(8,Math.min(x,innerWidth-r.width-8)),top=Math.max(8,Math.min(y,innerHeight-r.height-90));actionMenu.style.left=left+'px';actionMenu.style.top=top+'px';anchor?.setAttribute('aria-expanded','true')
 }
 function attachRecordMenu(el,t){
@@ -56,12 +56,12 @@ function attachRecordMenu(el,t){
  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;startX=e.clientX;startY=e.clientY;suppress=false;stop();timer=setTimeout(()=>{timer=null;suppress=true;showActionMenu(t,e.clientX,e.clientY,el)},520)});
  el.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-startX)>9||Math.abs(e.clientY-startY)>9)stop()});
  el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('pointerleave',stop);
- el.addEventListener('contextmenu',e=>{e.preventDefault();suppress=true;showActionMenu(t,e.clientX,e.clientY,el)});
+ el.addEventListener('contextmenu',e=>{e.preventDefault();suppress=matchMedia('(pointer:coarse)').matches;showActionMenu(t,e.clientX,e.clientY,el)});
  el.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false}},true);
 }
 document.addEventListener('pointerdown',e=>{if(!actionMenu.hidden&&!actionMenu.contains(e.target)&&!e.target.closest('.calendar-menu-trigger'))closeActionMenu()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!actionMenu.hidden)closeActionMenu()});
-function recordButton(t){const b=button(recordLabel(t),itemClasses(t),()=>openRecord(t));b.title=t.title+' · '+(t.kind==='task'?'Задача':t.kind==='schedule'?'Распорядок':t.kind==='relationship'?'Важная дата':'Событие')+(t.category?' · '+t.category:'');attachRecordMenu(b,t);return b}
+function recordButton(t){const b=button(recordLabel(t),itemClasses(t),()=>openRecord(t));b.title=t.title+' · '+(t.kind==='task'?'Задача':t.kind==='schedule'?'Распорядок':t.kind==='relationship'?'Важная дата':'Событие')+(t.category?' · '+t.category:'')+' · удерживай для действий';attachRecordMenu(b,t);return b}
 function renderAgenda(all){const selected=input.value,records=all.filter(t=>t.date===selected),agenda=$('calendar-agenda');agenda.replaceChildren();$('calendar-day-title').textContent=dateTitle(parse(selected));const tasks=records.filter(t=>t.kind==='task'),events=records.filter(t=>t.kind==='event'),mins=records.filter(t=>!t.done).reduce((n,t)=>n+duration(t),0);$('calendar-day-summary').textContent=tasks.filter(t=>t.done).length+' из '+tasks.length+' задач выполнено · Событий: '+events.length+(mins?' · Запланировано '+Math.floor(mins/60)+' ч '+mins%60+' мин':'');
  if(!records.length){agenda.append(window.shtabEmptyState('calendar','Освободи место для важного','Выбери, чему дать время сегодня — делу, отдыху или встрече.'));return}
  for(const t of records){const row=node('div',undefined,'agenda-item'),line=node('span',t.time||'Без времени','agenda-time'),b=button(t.title,itemClasses(t),()=>openRecord(t)),more=button('⋯','calendar-menu-trigger',()=>{const r=more.getBoundingClientRect();showActionMenu(t,r.left,r.bottom,more)});more.setAttribute('aria-label','Действия с записью '+t.title);more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');let details=[t.kind==='task'?'Задача':t.kind==='schedule'?'Распорядок':t.kind==='relationship'?'Важная дата':'Событие',t.category,duration(t)?duration(t)+' мин':null].filter(Boolean).join(' · ');if(t.done)details+=' · выполнено';b.append(node('small',details));row.append(line,b,more);attachRecordMenu(b,t);agenda.append(row)}
