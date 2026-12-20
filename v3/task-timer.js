@@ -81,6 +81,73 @@
     target.textContent = "Фокус сегодня · " + formatFocus(recorded + running);
   }
 
+  function startOfWeek(ms) {
+    const date = new Date(ms);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (date.getDay() + 6) % 7);
+    return date;
+  }
+
+  function updateWeekSummary(current) {
+    const chart = document.getElementById("home-week-chart");
+    if (!chart) return;
+    const weekStart = startOfWeek(Date.now());
+    const today = dateKey(Date.now());
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + index);
+      return { key: dateKey(date.getTime()), date, focus: 0, tasks: 0 };
+    });
+    const byDate = new Map(days.map((day) => [day.key, day]));
+    current.tasks.forEach((task) => {
+      const daily = task.trackedByDay && typeof task.trackedByDay === "object" ? task.trackedByDay : {};
+      days.forEach((day) => { day.focus += Math.max(0, Number(daily[day.key]) || 0); });
+      if (task.done) {
+        const completedOn = task.completedOn || task.date || "";
+        const day = byDate.get(completedOn);
+        if (day) day.tasks += 1;
+      }
+    });
+    if (active) {
+      const day = byDate.get(today);
+      if (day) day.focus += secondsOnDay(active.startedAt, Date.now(), today);
+    }
+    const totalFocus = days.reduce((sum, day) => sum + day.focus, 0);
+    const totalTasks = days.reduce((sum, day) => sum + day.tasks, 0);
+    const range = document.getElementById("home-week-range");
+    const focus = document.getElementById("home-week-total");
+    const completed = document.getElementById("home-week-completed");
+    if (range) {
+      const first = days[0].date.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "");
+      const last = days[6].date.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }).replace(".", "");
+      range.textContent = first + " — " + last;
+    }
+    if (focus) focus.textContent = formatFocus(totalFocus);
+    if (completed) completed.textContent = "Выполнено задач · " + totalTasks;
+    const max = Math.max(1, ...days.map((day) => day.focus));
+    chart.replaceChildren();
+    const weekdays = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
+    days.forEach((day, index) => {
+      const column = document.createElement("div");
+      column.className = "home-week-day" + (day.key === today ? " is-today" : "");
+      column.setAttribute("aria-label", weekdays[index] + " " + day.date.getDate() + ": " + formatFocus(day.focus) + " фокуса, выполнено задач " + day.tasks);
+      const track = document.createElement("span");
+      track.className = "home-week-bar-track";
+      const bar = document.createElement("i");
+      bar.className = "home-week-bar";
+      bar.style.height = (day.focus ? Math.max(5, Math.round(day.focus / max * 100)) : 3) + "%";
+      track.append(bar);
+      const label = document.createElement("span");
+      label.className = "home-week-day-label";
+      label.textContent = weekdays[index];
+      const count = document.createElement("span");
+      count.className = "home-week-day-count";
+      count.textContent = String(day.tasks);
+      count.setAttribute("aria-hidden", "true");
+      column.append(track, label, count);
+      chart.append(column);
+    });
+  }
+
   function prepareAudio() {
     try {
       const Context = window.AudioContext || window.webkitAudioContext;
@@ -136,7 +203,10 @@
     const task = next?.tasks.find((item) => String(item.id) === String(previous.taskId));
     if (task) {
       recordSession(task, previous.startedAt, Date.now());
-      if (markDone) task.done = true;
+      if (markDone) {
+        task.done = true;
+        task.completedOn = dateKey(Date.now());
+      }
       saveState(next);
     } else {
       refresh();
@@ -171,6 +241,7 @@
       recordSession(task, startedAt, Date.now());
     }
     task.done = true;
+    task.completedOn = dateKey(Date.now());
     saveState(current);
   }
 
@@ -213,6 +284,7 @@
     }
 
     updateTodayFocus(current);
+    updateWeekSummary(current);
 
     if (active) {
       const currentTask = current.tasks.find((item) => String(item.id) === String(active.taskId));
