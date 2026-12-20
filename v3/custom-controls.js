@@ -256,7 +256,8 @@
     display.addEventListener("keydown",(e)=>{if((e.key==="ArrowDown"||e.key==="Enter")&&!wrap.classList.contains("is-open")){e.preventDefault();trigger.click();}else if(e.key==="Escape"&&wrap.classList.contains("is-open"))closePicker();});
     trigger.addEventListener("click",()=>{const opening=!wrap.classList.contains("is-open");closeAll(wrap);wrap.classList.toggle("is-open",opening);trigger.setAttribute("aria-expanded",String(opening));if(opening){render();const r=wrap.getBoundingClientRect();wrap.classList.toggle("opens-up",window.innerHeight-r.bottom<330&&r.top>330);}});
   };
-  document.querySelectorAll("input[type=date]").forEach(makeDatePicker);\n  document.querySelectorAll("select").forEach(makeSelect);
+  document.querySelectorAll("input[type=date]").forEach(makeDatePicker);
+  document.querySelectorAll("select").forEach(makeSelect);
   document.querySelectorAll("[data-time-picker]").forEach(makeTimePicker);
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".custom-select-wrap,.time-picker-wrap")) closeAll();
