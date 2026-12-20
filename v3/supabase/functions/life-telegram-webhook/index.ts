@@ -168,6 +168,7 @@ Deno.serve(async(req)=>{
      await sendTelegram(chatId,'Уведомления МОЙ ШТАБ 3.0 отключены. Для повторного подключения открой настройки приложения.');
      return json({ok:true});
    }
+   if(/^\/start(?:@\w+)?$/i.test(text)){await sendTelegram(chatId,'Привет! Привяжи Telegram в приложении через Настройки → Telegram. После подключения сможешь писать задачи обычным сообщением. Команды: /today, /week и /help.');return json({ok:true})}
    const match=text.match(/^\/start(?:@\w+)?\s+([0-9a-f]{48})$/i);
    if(match){
      const digest=await hashCode(match[1]);
