@@ -1036,7 +1036,7 @@ li.empty-state{min-height:144px;padding:20px 22px}
     padding:14px 14px calc(14px + env(safe-area-inset-bottom));
     border-radius:18px 18px 0 0;box-shadow:0 -12px 36px #0004
   }
-  .time-picker-wrap.is-open .time-picker-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:min(36dvh,320px)!important;max-height:min(36dvh,320px)!important;overflow-y:auto!important}
+  .time-picker-wrap.is-open .time-picker-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:min(36dvh,320px)!important;max-height:min(36dvh,320px)!important;overflow-y:auto!important;grid-auto-rows:minmax(44px,auto)!important;align-content:start!important}
   .time-picker-wrap.is-open .time-picker-choice{height:auto!important;min-height:44px!important;font-size:14px}
   .time-picker-footer{margin-top:10px;padding-top:10px}
 }
