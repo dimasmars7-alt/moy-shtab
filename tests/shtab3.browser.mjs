@@ -80,6 +80,7 @@ try{
     assert.ok(layout.scroll<=layout.viewport+1,key+': no horizontal page overflow');
     assert.ok(layout.cards.every(card=>card.left>=-1&&card.right<=layout.viewport+1),key+': cards stay within viewport');
   }
+  await page.evaluate(()=>{window.lifeApp.openPage('home');window.scrollTo(0,0)});
   const headerBoxes=await page.evaluate(()=>{
     const rect=(id)=>{const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
     return {title:rect('page-title'),date:rect('today-label'),action:rect('quick-add')};
