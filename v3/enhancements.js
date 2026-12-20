@@ -14,7 +14,7 @@ function resetEventForm(date=$('calendar-date').value||today(),time=''){
 function editEvent(id){
  const event=state().events.find(e=>e.id===id);if(!event)return;
  resetEventForm(event.date,event.time||'');editingEventId=id;$('event-form-heading').textContent='Редактировать событие';$('event-submit').textContent='Сохранить изменения';$('event-cancel').hidden=false;
- $('event-title').value=event.title;$('event-duration').value=event.duration||'';const endField=$('event-end-time'),startParts=(event.time||'').match(/^(\\d{2}):(\\d{2})$/),length=Number(event.duration)||0;if(endField){endField.dataset.rangeTouched='';if(startParts&&length>0&&length<1440){const total=(Number(startParts[1])*60+Number(startParts[2])+length)%1440;endField.value=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');endField.dispatchEvent(new Event('input',{bubbles:true}))}else endField.value=''}$('event-category').value=event.category||'Личное';if(!$('event-category').value)$('event-category').value='Личное';$('event-note').value=event.note||'';$('event-title').focus()
+ $('event-title').value=event.title;$('event-duration').value=event.duration||'';$('event-category').value=event.category||'Личное';if(!$('event-category').value)$('event-category').value='Личное';$('event-note').value=event.note||'';$('event-title').focus()
 }
 function renderEvents(){
  const d=$('calendar-date').value;
