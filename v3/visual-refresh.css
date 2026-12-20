@@ -286,3 +286,6 @@ header .pill{min-height:38px;padding:7px 12px;background:var(--surface);border-c
  .time-picker-option{min-height:29px}
  .time-picker-heading span{font-size:10px}
 }
+
+.time-picker-panel{left:0;right:auto}
+.time-picker-wrap.opens-left .time-picker-panel{left:auto;right:0}
