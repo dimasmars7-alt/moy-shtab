@@ -1037,7 +1037,7 @@ li.empty-state{min-height:144px;padding:20px 22px}
     border-radius:18px 18px 0 0;box-shadow:0 -12px 36px #0004
   }
   .time-picker-wrap.is-open .time-picker-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:min(36dvh,320px)}
-  .time-picker-wrap.is-open .time-picker-choice{min-height:44px!important;font-size:14px}
+  .time-picker-wrap.is-open .time-picker-choice{height:auto!important;min-height:44px!important;font-size:14px}
   .time-picker-footer{margin-top:10px;padding-top:10px}
 }
 @media(max-width:360px){
@@ -1045,5 +1045,5 @@ li.empty-state{min-height:144px;padding:20px 22px}
     padding-left:12px;padding-right:12px
   }
   .time-picker-wrap.is-open .time-picker-list{gap:5px}
-  .time-picker-wrap.is-open .time-picker-choice{min-height:42px!important;font-size:13px}
+  .time-picker-wrap.is-open .time-picker-choice{height:auto!important;min-height:42px!important;font-size:13px}
 }
