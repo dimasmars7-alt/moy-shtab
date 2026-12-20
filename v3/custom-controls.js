@@ -293,14 +293,43 @@
       const currentValue = String(time.h).padStart(2, "0") + ":" + String(time.m).padStart(2, "0");
       timeChoices.forEach(({ button, value }) => button.setAttribute("aria-pressed", String(value === currentValue)));
     };
-    input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); if (wrap.classList.contains("is-open")) paint(); });
+    input.addEventListener("input", () => {
+      input.removeAttribute("aria-invalid");
+      const raw = input.value;
+      const digits = raw.replace(/\D/g, "").slice(0, 4);
+      let formatted = digits;
+      if (raw.includes(":")) {
+        const [hours, minutes] = raw.split(":");
+        formatted = hours.replace(/\D/g, "").slice(0, 2) + ":" + (minutes || "").replace(/\D/g, "").slice(0, 2);
+      } else if (digits.length === 3) {
+        formatted = digits.slice(0, 1) + ":" + digits.slice(1);
+      } else if (digits.length === 4) {
+        formatted = digits.slice(0, 2) + ":" + digits.slice(2);
+      }
+      if (formatted !== raw) {
+        const before = input.value.slice(0, input.selectionStart ?? input.value.length).replace(/\D/g, "").length;
+        input.value = formatted;
+        const split = formatted.indexOf(":");
+        const hoursCount = split < 0 ? 99 : split;
+        const caret = before + (split >= 0 && before > hoursCount ? 1 : 0);
+        input.setSelectionRange(Math.min(caret, formatted.length), Math.min(caret, formatted.length));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (wrap.classList.contains("is-open")) paint();
+    });
     input.addEventListener("blur", () => {
-      const digits = input.value.replace(/\D/g, "");
-      if (/^\d{3,4}$/.test(digits)) input.value = digits.padStart(4, "0").slice(0, 2) + ":" + digits.slice(-2);
+      const raw = input.value.trim();
+      const digits = raw.replace(/\D/g, "");
+      if (/^\d{1,2}:?$/.test(raw)) input.value = digits.padStart(2, "0") + ":00";
+      else if (/^\d{3,4}$/.test(raw)) input.value = digits.padStart(4, "0").slice(0, 2) + ":" + digits.slice(-2);
+      else {
+        const parts = /^(\d{1,2}):(\d{0,2})$/.exec(raw);
+        if (parts) input.value = parts[1].padStart(2, "0") + ":" + (parts[2] || "00").padEnd(2, "0");
+      }
       if (!validTime(input.value)) input.setAttribute("aria-invalid", "true");
       else if (input.value) {
         const parts = input.value.split(":");
-        input.value = parts[0].padStart(2, "0") + ":" + parts[1];
+        input.value = parts[0].padStart(2, "0") + ":" + parts[1].padStart(2, "0");
       }
     });
     trigger.addEventListener("click", () => {
