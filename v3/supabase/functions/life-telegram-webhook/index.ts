@@ -11,7 +11,7 @@ function parseDate(text,timezone){
  else if(/завтра/i.test(text)){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);date=d.toISOString().slice(0,10)}
  const iso=text.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
  const short=text.match(/\b(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\b/);
- if(iso){const candidate=iso[1]+'-'+iso[2]+'-'+iso[3];if(!Number.isNaN(Date.parse(candidate+'T12:00:00Z')))date=candidate}
+ if(iso){const candidate=iso[1]+'-'+iso[2]+'-'+iso[3];const d=new Date(candidate+'T12:00:00Z');if(!Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===candidate)date=candidate}
  else if(short){
    let year=short[3]?Number(short[3]):Number(date.slice(0,4));if(year<100)year+=2000;
    const candidate=year+'-'+String(Number(short[2])).padStart(2,'0')+'-'+String(Number(short[1])).padStart(2,'0');
