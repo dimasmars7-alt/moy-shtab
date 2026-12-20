@@ -100,7 +100,7 @@ try{
   await page.evaluate(()=>window.lifeApp.openPage('tasks'));
   await page.locator('#new-task').click();
   assert.equal(await page.locator('#nav').evaluate(el=>getComputedStyle(el).visibility),'hidden','bottom navigation stays out of the way while an action form is open');
-  await page.locator('#task-time').click();
+  await page.locator('#task-time').locator('xpath=..').locator('.time-picker-trigger').click();
   assert.equal(await page.locator('.app-modal .time-picker-wrap.is-open .time-picker-panel').evaluate(el=>getComputedStyle(el).zIndex),'1202','time picker sits above the phone navigation');
   await page.locator('#task-time').click();
   await page.locator('.app-modal .modal-close').click();
