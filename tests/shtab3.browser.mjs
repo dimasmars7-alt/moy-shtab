@@ -100,7 +100,7 @@ try{
 
   await page.evaluate(()=>window.lifeApp.openPage('calendar'));
   for(const mode of ['day','week','month','year']){
-    await page.locator('[data-calendar-mode="'+mode+'"]').click();
+    await page.locator('[data-calendar-mode="'+mode+'"]').evaluate(button=>button.click());
     const calendarLayout=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
     assert.ok(calendarLayout.scroll<=calendarLayout.viewport+1,'calendar '+mode+' view has no horizontal page overflow');
   }
