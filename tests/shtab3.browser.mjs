@@ -33,7 +33,9 @@ try{
   await page.locator('#new-task').click();
   await page.locator('#task-title').fill('Проверить новый штаб');
   await page.locator('#task-time').fill('10:00');
+  await page.locator('#task-end-time').fill('10:30');
   await page.locator('#task-form button[type=submit]').click();
+  assert.match(await page.locator('#all-tasks').innerText(),/30 мин/,'task duration follows the selected end time');
   assert.match(await page.locator('#all-tasks').innerText(),/Проверить новый штаб/);
   await page.locator('#nav button[data-page="calendar"]').click();
   await page.locator('[data-calendar-mode="month"]').click();
@@ -42,6 +44,7 @@ try{
   await page.locator('#calendar-list button').filter({hasText:'Править'}).click();
   await page.locator('#task-title').fill('Проверить изменённую задачу');
   await page.locator('#task-time').fill('11:15');
+  await page.locator('#task-end-time').fill('12:00');
   await page.locator('#task-form button[type=submit]').click();
   await page.locator('#nav button[data-page="calendar"]').click();
   await page.locator('[data-calendar-mode="day"]').click();
@@ -51,15 +54,17 @@ try{
   await page.locator('#calendar-add-event').click();
   await page.locator('#event-title').fill('Тестовое событие');
   await page.locator('#event-time').fill('12:30');
-  await page.locator('#event-duration').fill('45');
+  await page.locator('#event-end-time').fill('13:15');
   await page.locator('#event-note').fill('Проверка календарной записи');
   await page.locator('#event-date').fill(await page.locator('#calendar-date').evaluate(el=>el.value));
   await page.locator('#event-form button[type=submit]').click();
   assert.match(await page.locator('#event-list').innerText(),/Тестовое событие.*12:30/s);
+  assert.match(await page.locator('#event-list').innerText(),/45 мин/,'event duration follows the selected end time');
+  assert.equal(await page.locator('#event-time').evaluate(el=>el.closest('.time-range-row')===document.querySelector('#event-end-time').closest('.time-range-row')),true,'start and end share one row');
   await page.locator('#event-list button').filter({hasText:'Править'}).click();
   await page.locator('#event-title').fill('Изменённое событие');
   await page.locator('#event-time').fill('13:45');
-  await page.locator('#event-duration').fill('60');
+  await page.locator('#event-end-time').fill('14:45');
   await page.locator('#event-form button[type=submit]').click();
   assert.match(await page.locator('#event-list').innerText(),/Изменённое событие.*13:45/s);
   await page.locator('#event-list button').filter({hasText:'Удалить'}).click();
