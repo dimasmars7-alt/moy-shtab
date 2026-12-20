@@ -294,25 +294,7 @@ header .pill{min-height:38px;padding:7px 12px;background:var(--surface);border-c
 .task-editor:has(.time-picker-wrap.is-open),.calendar-editor:has(.time-picker-wrap.is-open){position:relative;z-index:100}
 
 
-/* Shared checklist and empty-state styling for the 3.14 visual pass. */
-input[type="checkbox"]{
-  appearance:none;-webkit-appearance:none;
-  display:inline-grid;place-content:center;flex:0 0 18px;
-  width:18px;height:18px;margin:0;
-  border:1.5px solid var(--line);border-radius:6px;
-  background:var(--field);color:#082129;vertical-align:middle;
-  cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease
-}
-input[type="checkbox"]::before{
-  content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;
-  transform:rotate(-45deg) scale(0);transform-origin:center;transition:transform .14s ease
-}
-input[type="checkbox"]:checked{border-color:transparent;background:linear-gradient(135deg,var(--accent2),var(--accent))}
-input[type="checkbox"]:checked::before{transform:rotate(-45deg) scale(1)}
-:root[data-theme="light"] input[type="checkbox"]:checked{color:#fff}
-input[type="checkbox"]:hover{border-color:var(--accent)}
-input[type="checkbox"]:focus-visible{outline:0;box-shadow:0 0 0 4px var(--focus)}
-input[type="checkbox"]:disabled{opacity:.5;cursor:not-allowed}
+
 .list li{min-width:0;overflow-wrap:anywhere}
 .list label{min-height:38px;cursor:pointer}
 .list li:has(> label){transition:border-color .16s ease,background .16s ease}
@@ -537,6 +519,8 @@ input[type="checkbox"]:checked{border-color:var(--accent);background:var(--accen
 input[type="checkbox"]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
 input[type="checkbox"]:hover{border-color:var(--accent)}
 input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
+input[type="checkbox"]:focus-visible{outline:0;box-shadow:0 0 0 4px var(--focus)}
+:root[data-theme="light"] input[type="checkbox"]:checked{color:#fff}
 #page-home .home-done-section summary{list-style:none}
 #page-home .home-done-section summary::marker{content:""}
 #page-home .home-done-section summary::-webkit-details-marker{display:none}
