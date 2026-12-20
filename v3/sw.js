@@ -1,6 +1,6 @@
 // Static shell only. Never cache Supabase API or authenticated responses.
-const CACHE='moy-shtab-v3-shell-40';
-const ASSETS=['./','./index.html','./pwa-install.js?v=1.0.0','./pwa-updates.js?v=1.0.0','./updates.json','./mobile-navigation.js?v=1.0.0','./mobile-dropdowns.js?v=1.0.1','./task-timer.js?v=1.3.0','./control-polish.js?v=1.0.0','./custom-controls.js?v=3.13.0','./visual-refresh.css?v=3.30.0','./calendar.js?v=3.6.0','./enhancements.js?v=3.4.0','./finance-plan.js?v=3.4.0','./telegram-ui.js','./cloud.js','./cloud-ui.js','./cloud-config.js','./action-modals.js?v=3.16.1','./manifest.json','./icon.svg','./icon-192.svg','./icon-512.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const CACHE='moy-shtab-v3-shell-41';
+const ASSETS=['./','./index.html','./pwa-install.js?v=1.0.0','./pwa-updates.js?v=1.0.0','./updates.json','./mobile-navigation.js?v=1.0.0','./mobile-dropdowns.js?v=1.0.1','./task-timer.js?v=1.3.0','./control-polish.js?v=1.0.0','./custom-controls.js?v=3.14.0','./visual-refresh.css?v=3.31.0','./calendar.js?v=3.6.0','./enhancements.js?v=3.4.0','./finance-plan.js?v=3.4.0','./telegram-ui.js','./cloud.js','./cloud-ui.js','./cloud-config.js','./action-modals.js?v=3.16.1','./manifest.json','./icon.svg','./icon-192.svg','./icon-512.svg','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('moy-shtab-v3-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
