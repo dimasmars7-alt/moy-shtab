@@ -77,11 +77,15 @@ Deno.serve(async(req)=>{
    const chatId=String(message.chat.id);
    const text=String(message.text||'').trim();
    if(/^\/help(?:@\w+)?$/i.test(text)){
-     await sendTelegram(chatId,'Команды МОЙ ШТАБ 3.0:\n/today — задачи на сегодня\n/stop — отключить уведомления\n\nУтренние планы и вечерние итоги настраиваются в приложении → Настройки → Telegram.');
+     await sendTelegram(chatId,'Команды МОЙ ШТАБ 3.0:\n/today — задачи на сегодня\n/week — обзор недели\n/stop — отключить уведомления\n\nУтренние планы и вечерние итоги настраиваются в приложении → Настройки → Telegram.');
      return json({ok:true});
    }
    if(/^\/today(?:@\w+)?$/i.test(text)){
      await sendToday(chatId);
+     return json({ok:true});
+   }
+   if(/^\/week(?:@\w+)?$/i.test(text)){
+     await sendWeek(chatId);
      return json({ok:true});
    }
    if(/^\/stop(?:@\w+)?$/i.test(text)){
