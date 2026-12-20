@@ -62,11 +62,55 @@ try{
   assert.match(await page.locator('#cloud-status').innerText(),/Войди или зарегистрируйся|аккаунт|подключ/i);
   assert.match(await page.locator('#telegram-status').innerText(),/Supabase|аккаунт|подключ/i);
   assert.deepEqual(failures,[],'no runtime errors in browser');
-  // Mobile smoke: menu is horizontally scrollable and content remains usable.
+  // Mobile layout: every section stays within the viewport and the home header does not overlap.
   await page.setViewportSize({width:390,height:844});
-  await page.locator('#nav button[data-page="tasks"]').click();
-  assert.match(await page.locator('#all-tasks').innerText(),/Проверить новый штаб/);
-  console.log('Shtab 3.0 browser smoke: navigation, tasks, calendar events, finance, persistence, settings, mobile OK');
+  const mobilePages=['home','calendar','tasks','goals','finance','habits','homeProjects','personal','purchases','settings'];
+  for(const key of mobilePages){
+    await page.evaluate((name)=>{window.lifeApp.openPage(name);window.scrollTo(0,0)},key);
+    const layout=await page.evaluate(()=>{
+      const active=[...document.querySelectorAll('main section[id^="page-"]')].find(section=>!section.classList.contains('hidden'));
+      return {
+        id:active?.id,
+        viewport:document.documentElement.clientWidth,
+        scroll:document.documentElement.scrollWidth,
+        cards:[...active.querySelectorAll('.card')].map(card=>{const r=card.getBoundingClientRect();return {left:r.left,right:r.right}}),
+      };
+    });
+    assert.equal(layout.id,'page-'+key,key+': expected section is visible');
+    assert.ok(layout.scroll<=layout.viewport+1,key+': no horizontal page overflow');
+    assert.ok(layout.cards.every(card=>card.left>=-1&&card.right<=layout.viewport+1),key+': cards stay within viewport');
+  }
+  await page.evaluate(()=>{window.lifeApp.openPage('home');window.scrollTo(0,0)});
+  const headerBoxes=await page.evaluate(()=>{
+    const rect=(id)=>{const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
+    return {title:rect('page-title'),date:rect('today-label'),action:rect('quick-add')};
+  });
+  const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  assert.equal(overlaps(headerBoxes.title,headerBoxes.date),false,'home title and date do not overlap');
+  assert.equal(overlaps(headerBoxes.title,headerBoxes.action),false,'home title and quick-add do not overlap');
+  assert.equal(overlaps(headerBoxes.date,headerBoxes.action),false,'home date and quick-add do not overlap');
+
+  await page.locator('.mobile-more-button').click();
+  const moreLayout=await page.locator('.mobile-more-panel').evaluate(panel=>({
+    width:panel.clientWidth,scrollWidth:panel.scrollWidth,
+    children:[...panel.querySelectorAll('button')].map(button=>{const r=button.getBoundingClientRect();return {left:r.left,right:r.right,parentLeft:panel.getBoundingClientRect().left,parentRight:panel.getBoundingClientRect().right}})
+  }));
+  assert.ok(moreLayout.scrollWidth<=moreLayout.width+1,'More menu has no horizontal overflow');
+  assert.ok(moreLayout.children.every(button=>button.left>=button.parentLeft-1&&button.right<=button.parentRight+1),'More menu labels fit inside the panel');
+
+  await page.evaluate(()=>window.lifeApp.openPage('calendar'));
+  for(const mode of ['day','week','month','year']){
+    await page.locator('[data-calendar-mode="'+mode+'"]').evaluate(button=>button.click());
+    const calendarLayout=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+    assert.ok(calendarLayout.scroll<=calendarLayout.viewport+1,'calendar '+mode+' view has no horizontal page overflow');
+  }
+
+  await page.evaluate(()=>localStorage.setItem('moy-shtab-seen-release','3.59'));
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await page.locator('.app-update-dialog').isVisible(),true,'new release notification appears');
+  await page.getByRole('button',{name:'Позже'}).click();
+  assert.deepEqual(failures,[],'no runtime errors in browser');
+  console.log('Shtab 3.0 browser smoke: data flows, every section and calendar mode fit on mobile, update notice appears');
 }finally{
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));

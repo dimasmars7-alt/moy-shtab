@@ -7,33 +7,46 @@
     @media (max-width: 760px) {
       body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
       main:has(#page-home:not(.hidden)) > header {
-        flex-wrap: nowrap;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "copy action" "date action";
         align-items: center;
-        gap: 8px;
+        gap: 4px 10px;
         padding-bottom: 10px;
         margin-bottom: 14px;
       }
       main:has(#page-home:not(.hidden)) > header > div:first-child {
-        flex: 1 1 auto;
+        grid-area: copy;
         min-width: 0;
+        width: auto;
+        flex: none;
       }
       main:has(#page-home:not(.hidden)) > header h1 {
         margin: 0;
-        font-size: 19px;
+        font-size: 21px;
         line-height: 1.2;
+        white-space: nowrap;
       }
       main:has(#page-home:not(.hidden)) > header #subtitle { display: none; }
       main:has(#page-home:not(.hidden)) > header .top-actions {
-        flex: 0 0 auto;
-        flex-wrap: nowrap;
-        gap: 6px;
+        display: contents;
+        width: auto;
+        flex: none;
+        flex-wrap: initial;
       }
       main:has(#page-home:not(.hidden)) > header #today-label {
+        grid-area: date;
+        justify-self: start;
         padding: 4px 8px;
         font-size: 11px;
         white-space: nowrap;
       }
       main:has(#page-home:not(.hidden)) > header #quick-add {
+        grid-area: action;
+        justify-self: end;
+        flex: none;
+        width: auto;
+        min-width: 88px;
         min-height: 36px;
         padding: 6px 9px;
         font-size: 12px;
@@ -82,8 +95,10 @@
         right: 0;
         bottom: calc(100% + 8px);
         display: grid;
-        width: min(260px, calc(100vw - 16px));
+        width: min(280px, calc(100vw - 16px));
         max-height: min(60vh, 420px);
+        grid-template-columns: minmax(0, 1fr);
+        overflow-x: hidden;
         overflow-y: auto;
         padding: 7px;
         border: 1px solid var(--border);
@@ -92,13 +107,25 @@
         box-shadow: 0 12px 30px #00000030;
       }
       #nav > .mobile-more-panel[hidden] { display: none; }
+      #page-calendar .calendar-timetable.single-day {
+        grid-template-columns: 78px minmax(0, 1fr);
+        min-width: 280px;
+      }
+      #page-calendar .calendar-timetable.single-day .time-unscheduled {
+        white-space: nowrap;
+      }
       #nav > .mobile-more-panel button {
         display: flex;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
         min-height: 44px;
         flex-direction: row;
         justify-content: flex-start;
         padding: 9px 11px;
         text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
         font-size: 14px;
       }
     }
