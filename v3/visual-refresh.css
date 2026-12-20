@@ -618,3 +618,6 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
   .task-item>.item-actions{width:100%;margin-left:0;flex-wrap:wrap;justify-content:flex-start}
   .task-item>.task-timer-controls{width:100%;flex-basis:100%;margin-left:0}
 }
+
+/* Put the active dropdown above following cards in the same section. */
+.card.has-open-popup{position:relative;z-index:90}
