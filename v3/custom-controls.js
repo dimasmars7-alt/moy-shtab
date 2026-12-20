@@ -140,7 +140,9 @@
     const hint = document.createElement("span");
     hint.textContent = "Шаг 30 минут";
     heading.append(prompt, hint);
-    const current = document.createElement("div");
+    const current = document.createElement("button");
+    current.type = "button";
+    current.setAttribute("aria-label", "Подставить текущее время");
     current.className = "time-picker-current";
     current.setAttribute("role", "status");
     const currentLabel = document.createElement("span");
@@ -152,6 +154,13 @@
       const now = new Date();
       currentValue.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
     };
+    current.addEventListener("click", () => {
+      const now = new Date();
+      write(now.getHours(), now.getMinutes());
+      paint();
+      close(wrap);
+      trigger.focus();
+    });
     const preview = document.createElement("div");
     preview.className = "time-picker-large-preview";
     const previewValue = document.createElement("strong");
