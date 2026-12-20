@@ -497,8 +497,20 @@ body.modal-open{overflow:hidden}
   #page-calendar .calendar-detail{scroll-margin-top:10px}
 }
 
-/* Keep every task filter visible on a phone without a sideways scroll rail. */
+/* Compact phone pickers replace tab rails and keep every choice one tap away. */
+.mobile-tab-picker{display:none}
 @media(max-width:650px){
-  #task-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;overflow:visible;padding-bottom:0}
-  #task-filters button{width:100%;min-width:0;min-height:42px;padding:8px 7px;white-space:normal;line-height:1.2}
+  body{overflow-x:hidden}
+  .tabs{display:none!important}
+  .mobile-tab-picker{display:block;position:relative;width:min(100%,360px);margin:8px 0 12px}
+  .mobile-picker-trigger{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:2px 12px;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--field);color:var(--fg);text-align:left}
+  .mobile-picker-caption{grid-column:1;grid-row:1;color:var(--muted);font-size:10px;line-height:1.15}
+  .mobile-picker-value{grid-column:1;grid-row:2;font-size:14px;line-height:1.2}
+  .mobile-picker-arrow{grid-column:2;grid-row:1/3;color:var(--muted);font-size:19px}
+  .mobile-picker-menu{position:absolute;z-index:90;top:calc(100% + 6px);left:0;right:0;display:grid;gap:4px;max-height:min(50dvh,360px);overflow-y:auto;overscroll-behavior:contain;padding:7px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:0 16px 36px rgba(0,0,0,.24)}
+  .mobile-picker-menu[hidden]{display:none!important}
+  .mobile-picker-option{width:100%;min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:9px;background:var(--surface);color:var(--fg);text-align:left}
+  .mobile-picker-option[aria-selected="true"]{border-color:color-mix(in srgb,var(--accent) 38%,var(--border));background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-weight:700}
+  #task-filters{overflow:visible;padding-bottom:0}
+  #page-calendar:not(.calendar-wide) .calendar-scroll{overflow-x:hidden}
 }
