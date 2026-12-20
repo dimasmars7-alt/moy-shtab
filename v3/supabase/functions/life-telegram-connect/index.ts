@@ -24,6 +24,19 @@ Deno.serve(async(req)=>{
       body:{user_id:user.id,link_code_hash:hash,link_code_expires_at:new Date(Date.now()+10*60*1000).toISOString()}});
     return json({url:'https://t.me/'+username+'?start='+code,expiresInSeconds:600});
   }
+  if(action==='taskInbox'){
+    const rows=await database('life_telegram_task_inbox?user_id=eq.'+encodeURIComponent(user.id)+
+      '&imported_at=is.null&order=created_at.asc&limit=50&select=id,task_payload');
+    return json({tasks:(rows||[]).map(row=>({id:String(row.id),task:row.task_payload}))});
+  }
+  if(action==='taskInboxAck'){
+    const ids=Array.isArray(body.ids)?body.ids.slice(0,50).map(String).filter(id=>/^\d+$/.test(id)):[];
+    if(!ids.length)return json({acknowledged:0});
+    const rows=await database('life_telegram_task_inbox?user_id=eq.'+encodeURIComponent(user.id)+
+      '&imported_at=is.null&id=in.('+ids.join(',')+')',{method:'PATCH',
+        prefer:'return=representation',body:{imported_at:new Date().toISOString()}});
+    return json({acknowledged:Array.isArray(rows)?rows.length:0});
+  }
   if(action==='disconnect'){
     await database(filter,{method:'PATCH',body:{chat_id:null,link_code_hash:null,link_code_expires_at:null,
       morning_enabled:false,evening_enabled:false,task_reminders_enabled:false,updated_at:new Date().toISOString()}});
