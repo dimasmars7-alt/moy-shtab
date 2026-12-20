@@ -635,6 +635,7 @@ input[type="checkbox"]:focus-visible{outline:0;box-shadow:0 0 0 4px var(--focus)
 .calendar-now-marker{position:absolute;left:0;right:0;height:0;z-index:5;border-top:2px solid #e34f5d;pointer-events:none}
 .calendar-now-marker::before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#e34f5d}
 .calendar-now-label{position:absolute;left:5px;top:-14px;padding:2px 6px;border-radius:999px;background:#d83e4e;color:#fff;font-size:10px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 6px #0002}
+.week-agenda-now{display:inline-flex;align-items:center;margin-left:auto;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
 
 
 /* Rich, section-specific empty-state hero banners. */
