@@ -319,10 +319,18 @@
       toggle.setAttribute("aria-pressed", String(running));
       toggle.setAttribute("aria-label", (running ? "Поставить на паузу: " : "Запустить задачу: ") + task.title);
       finish.hidden = !running;
-      if (running) {
-        status.textContent = clock(total) + (Number(task.duration) > 0 ? " · план " + task.duration + " мин" : "");
+      const plannedMinutes = Math.max(0, Number(task.duration) || 0);
+      if (plannedMinutes > 0 && total > 0) {
+        const difference = Math.round(total / 60) - plannedMinutes;
+        const delta = difference > 0 ? "+" + difference + " мин" : difference < 0 ? "−" + Math.abs(difference) + " мин" : "в плане";
+        status.textContent = "Факт " + (running ? clock(total) : formatFocus(total)) + " · план " + plannedMinutes + " мин · " + delta;
+        status.classList.toggle("is-over-plan", difference > 0);
+      } else if (running) {
+        status.textContent = "Факт " + clock(total) + (plannedMinutes > 0 ? " · план " + plannedMinutes + " мин" : "");
+        status.classList.remove("is-over-plan");
       } else {
-        status.textContent = total > 0 ? "Учтено " + clock(total) : Number(task.duration) > 0 ? "План " + task.duration + " мин" : "";
+        status.textContent = total > 0 ? "Факт " + formatFocus(total) : plannedMinutes > 0 ? "План " + plannedMinutes + " мин" : "";
+        status.classList.remove("is-over-plan");
       }
     });
 
