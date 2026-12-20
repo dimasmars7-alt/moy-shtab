@@ -112,7 +112,7 @@ try{
   assert.notEqual(pickerLayout.maxHeight,'none','time list has a bounded mobile height');
   const expectedNow=await page.evaluate(()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')});
   await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-current').click());
-  assert.equal(await page.locator('#event-time').inputValue(),expectedNow,'Сейчас inserts the current time');
+  assert.equal(await page.locator('#event-time').evaluate(el=>el.value),expectedNow,'Сейчас inserts the current time');
   assert.equal(await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').classList.contains('is-open')),false,'current time selection closes the picker');
   await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-trigger').click());
   await page.evaluate(()=>document.body.click());
