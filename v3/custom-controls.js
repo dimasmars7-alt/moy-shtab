@@ -121,9 +121,10 @@
     panel.className = "time-picker-panel";
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Выбор времени");
-    const selected = (value) => {
-      const match = /^(\\d{1,2}):(\\d{2})$/.exec(value || "");
-      return match ? { h: Number(match[1]), m: Number(match[2]) } : { h: 9, m: 0 };
+    const selected = () => {
+      const parts = (input.value || "").split(":");
+      const h = Number(parts[0]), m = Number(parts[1]);
+      return Number.isInteger(h) && h >= 0 && h <= 23 && Number.isInteger(m) && m >= 0 && m <= 59 ? { h, m } : { h: 9, m: 0 };
     };
     const write = (hour, minute) => {
       input.value = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
@@ -134,25 +135,45 @@
     const heading = document.createElement("div");
     heading.className = "time-picker-heading";
     const prompt = document.createElement("strong");
+    prompt.textContent = "Выбери время";
     const hint = document.createElement("span");
+    hint.textContent = "Часы и минуты отдельно";
     heading.append(prompt, hint);
     const preview = document.createElement("div");
     preview.className = "time-picker-large-preview";
-    const hourPreview = document.createElement("button");
-    hourPreview.type = "button";
-    hourPreview.className = "time-picker-preview-part";
-    hourPreview.setAttribute("aria-label", "Перейти к выбору часов");
-    const separator = document.createElement("span");
-    separator.textContent = ":";
-    const minutePreview = document.createElement("button");
-    minutePreview.type = "button";
-    minutePreview.className = "time-picker-preview-part";
-    minutePreview.setAttribute("aria-label", "Перейти к выбору минут");
-    preview.append(hourPreview, separator, minutePreview);
-    const dial = document.createElement("div");
-    dial.className = "time-picker-dial";
-    dial.setAttribute("role", "group");
-    dial.setAttribute("aria-label", "Циферблат времени");
+    const previewValue = document.createElement("strong");
+    previewValue.className = "time-picker-preview-value";
+    preview.append(previewValue);
+    const columns = document.createElement("div");
+    columns.className = "time-picker-columns";
+    const makeColumn = (title, kind, values, count) => {
+      const section = document.createElement("section");
+      section.className = "time-picker-unit-panel";
+      const label = document.createElement("h3");
+      label.className = "time-picker-unit-title";
+      label.textContent = title;
+      const grid = document.createElement("div");
+      grid.className = "time-picker-values" + (kind === "minutes" ? " is-minutes" : "");
+      grid.setAttribute("role", "group");
+      grid.setAttribute("aria-label", title);
+      values.forEach((value) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "time-picker-choice";
+        button.textContent = String(value).padStart(2, "0");
+        button.addEventListener("click", () => {
+          const time = selected();
+          write(kind === "hours" ? value : time.h, kind === "minutes" ? value : time.m);
+          paint();
+        });
+        grid.append(button);
+      });
+      section.append(label, grid);
+      return { section, grid, values, kind };
+    };
+    const hourColumn = makeColumn("Часы", "hours", Array.from({ length: 24 }, (_, i) => i), 4);
+    const minuteColumn = makeColumn("Минуты · шаг 5", "minutes", Array.from({ length: 12 }, (_, i) => i * 5), 3);
+    columns.append(hourColumn.section, minuteColumn.section);
     const presets = document.createElement("div");
     presets.className = "time-picker-presets";
     [["09:00", "09:00"], ["12:00", "12:00"], ["18:00", "18:00"]].forEach(([value, label]) => {
@@ -161,9 +182,8 @@
       button.className = "time-picker-preset";
       button.textContent = label;
       button.addEventListener("click", () => {
-        const [h, m] = value.split(":").map(Number);
-        write(h, m);
-        activeUnit = "hours";
+        const parts = value.split(":").map(Number);
+        write(parts[0], parts[1]);
         paint();
       });
       presets.append(button);
@@ -173,7 +193,7 @@
     const exact = document.createElement("button");
     exact.type = "button";
     exact.className = "time-picker-exact";
-    exact.textContent = "Ввести вручную";
+    exact.textContent = "Ввести точнее";
     exact.addEventListener("click", () => { close(wrap); input.focus(); input.select(); });
     const done = document.createElement("button");
     done.type = "button";
@@ -181,88 +201,26 @@
     done.textContent = "Готово";
     done.addEventListener("click", () => { close(wrap); trigger.focus(); });
     footer.append(exact, done);
-    panel.append(heading, preview, dial, presets, footer);
+    panel.append(heading, preview, columns, presets, footer);
     wrap.append(trigger, panel);
-    let activeUnit = "hours";
-    const updatePreview = () => {
-      const time = selected(input.value);
-      hourPreview.textContent = String(time.h).padStart(2, "0");
-      minutePreview.textContent = String(time.m).padStart(2, "0");
-      hourPreview.setAttribute("aria-current", String(activeUnit === "hours"));
-      minutePreview.setAttribute("aria-current", String(activeUnit === "minutes"));
-      prompt.textContent = activeUnit === "hours" ? "Выбери час" : "Выбери минуты";
-      hint.textContent = activeUnit === "hours" ? "Шаг 1 из 2 · 24 часа" : "Шаг 2 из 2 · точные минуты — «Ввести вручную»";
-    };
-    const position = (button, value, total, radius) => {
-      const angle = (value / total) * Math.PI * 2;
-      button.style.left = (50 + Math.sin(angle) * radius) + "%";
-      button.style.top = (50 - Math.cos(angle) * radius) + "%";
-    };
-    const addDialButton = (value, label, ring, pressed) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "time-picker-dial-number";
-      button.textContent = label;
-      button.setAttribute("aria-label", (activeUnit === "hours" ? "Час " : "Минута ") + label);
-      button.setAttribute("aria-pressed", String(pressed));
-      position(button, ring.index, ring.total, ring.radius);
-      button.addEventListener("click", () => {
-        const time = selected(input.value);
-        if (activeUnit === "hours") {
-          write(value, time.m);
-          activeUnit = "minutes";
-        } else {
-          write(time.h, value);
-        }
-        paint();
-      });
-      dial.append(button);
-    };
     const paint = () => {
-      const time = selected(input.value);
-      updatePreview();
-      dial.replaceChildren();
-      if (activeUnit === "hours") {
-        const inner = document.createElement("span");
-        inner.className = "time-picker-inner-ring";
-        inner.setAttribute("aria-hidden", "true");
-        dial.append(inner);
-        for (let i = 0; i < 12; i++) {
-          const hour = i === 0 ? 12 : i;
-          addDialButton(hour, String(hour).padStart(2, "0"), { index: i, total: 12, radius: 40 }, time.h === hour);
-        }
-        for (let i = 0; i < 12; i++) {
-          const hour = i === 0 ? 0 : i + 12;
-          addDialButton(hour, String(hour).padStart(2, "0"), { index: i, total: 12, radius: 23 }, time.h === hour);
-        }
-      } else {
-        for (let i = 0; i < 60; i++) {
-          const tick = document.createElement("span");
-          tick.className = i % 5 === 0 ? "time-picker-tick is-major" : "time-picker-tick";
-          position(tick, i, 60, 45);
-          dial.append(tick);
-        }
-        for (let i = 0; i < 12; i++) {
-          const minute = i * 5;
-          addDialButton(minute, String(minute).padStart(2, "0"), { index: i, total: 12, radius: 35 }, time.m === minute);
-        }
-      }
-      const center = document.createElement("span");
-      center.className = "time-picker-dial-center";
-      center.textContent = activeUnit === "hours" ? String(time.h).padStart(2, "0") : String(time.m).padStart(2, "0");
-      center.setAttribute("aria-hidden", "true");
-      dial.append(center);
+      const time = selected();
+      previewValue.textContent = String(time.h).padStart(2, "0") + ":" + String(time.m).padStart(2, "0");
+      hourColumn.grid.querySelectorAll(".time-picker-choice").forEach((button, index) => {
+        button.setAttribute("aria-pressed", String(hourColumn.values[index] === time.h));
+      });
+      minuteColumn.grid.querySelectorAll(".time-picker-choice").forEach((button, index) => {
+        button.setAttribute("aria-pressed", String(minuteColumn.values[index] === time.m));
+      });
     };
-    hourPreview.addEventListener("click", () => { activeUnit = "hours"; paint(); });
-    minutePreview.addEventListener("click", () => { activeUnit = "minutes"; paint(); });
     input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); if (wrap.classList.contains("is-open")) paint(); });
     input.addEventListener("blur", () => {
-      const digits = input.value.replace(/\\D/g, "");
-      if (/^\\d{3,4}$/.test(digits)) input.value = digits.padStart(4, "0").slice(0, 2) + ":" + digits.slice(-2);
+      const digits = input.value.replace(/\D/g, "");
+      if (/^\d{3,4}$/.test(digits)) input.value = digits.padStart(4, "0").slice(0, 2) + ":" + digits.slice(-2);
       if (!validTime(input.value)) input.setAttribute("aria-invalid", "true");
       else if (input.value) {
-        const [h, m] = input.value.split(":");
-        input.value = h.padStart(2, "0") + ":" + m;
+        const parts = input.value.split(":");
+        input.value = parts[0].padStart(2, "0") + ":" + parts[1];
       }
     });
     trigger.addEventListener("click", () => {
@@ -272,10 +230,9 @@
       wrap.closest(".card")?.classList.toggle("has-open-popup", opening);
       trigger.setAttribute("aria-expanded", String(opening));
       if (opening) {
-        activeUnit = "hours";
         paint();
         const rect = wrap.getBoundingClientRect();
-        wrap.classList.toggle("opens-up", window.innerHeight - rect.bottom < 360 && rect.top > 360);
+        wrap.classList.toggle("opens-up", window.innerHeight - rect.bottom < 340 && rect.top > 340);
         wrap.classList.toggle("opens-left", window.innerWidth - rect.left < panel.offsetWidth + 12);
       }
     });
