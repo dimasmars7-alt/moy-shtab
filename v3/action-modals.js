@@ -167,7 +167,7 @@
   });
 
   function open(modal, source) {
-    if (modal) modal.open(source);
+    if (modal && typeof modal.open === "function") modal.open(source);
   }
 
   document.addEventListener("click", (event) => {
