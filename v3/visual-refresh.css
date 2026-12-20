@@ -723,3 +723,27 @@ li.empty-state{min-height:144px;padding:20px 22px}
   #page-homeProjects .row .btn{min-height:40px;padding-inline:10px;font-size:13px}
   .calendar-routine-grid{grid-template-columns:1fr;gap:12px}
 }
+
+
+/* Settings are grouped by purpose; destructive data action is visually separate. */
+#page-settings .settings-card{min-width:0}
+#page-settings .settings-intro{padding:18px 20px}
+#page-settings .settings-intro h2{margin:4px 0}
+#page-settings .settings-intro p{margin:6px 0 0}
+#page-settings .settings-appearance>label{display:block;margin:10px 0 6px;font-weight:650}
+#page-settings .settings-data-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#page-settings .settings-import-help{margin:8px 0 0}
+#page-settings .settings-danger-zone{margin-top:22px;padding:15px;border:1px solid color-mix(in srgb,var(--urgent) 32%,var(--border));border-radius:13px;background:color-mix(in srgb,var(--urgent) 5%,var(--surface))}
+#page-settings .settings-danger-zone strong{display:block;color:var(--fg)}
+#page-settings .settings-danger-zone .helper{margin:6px 0 10px}
+#page-settings .settings-danger-button{border-color:color-mix(in srgb,var(--urgent) 45%,var(--border));color:var(--urgent)}
+#telegram-preferences>label:has(input[type="checkbox"]){min-width:0}
+#telegram-preferences>label input[type="checkbox"]{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px;max-height:18px;flex:0 0 18px!important;padding:0!important}
+@media(max-width:760px){
+  #page-settings{gap:12px}
+  #page-settings .settings-intro{padding:15px}
+  #page-settings .settings-card{grid-column:span 12}
+  #page-settings .settings-data-actions{display:grid;grid-template-columns:1fr}
+  #page-settings .settings-data-actions .btn{width:100%}
+  #page-settings .settings-danger-zone{margin-top:18px;padding:13px}
+}
