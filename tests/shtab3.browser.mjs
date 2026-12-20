@@ -110,7 +110,13 @@ try{
   assert.equal(pickerLayout.columns,3,'mobile time choices use a tidy three-column grid');
   assert.equal(pickerLayout.overflowY,'auto','long time list scrolls inside its own panel');
   assert.notEqual(pickerLayout.maxHeight,'none','time list has a bounded mobile height');
-  await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-footer .btn').click());
+  const expectedNow=await page.evaluate(()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')});
+  await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-current').click());
+  assert.equal(await page.locator('#event-time').evaluate(el=>el.value),expectedNow,'Сейчас inserts the current time');
+  assert.equal(await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').classList.contains('is-open')),false,'current time selection closes the picker');
+  await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-trigger').click());
+  await page.evaluate(()=>document.body.click());
+  assert.equal(await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').classList.contains('is-open')),false,'clicking outside closes the time picker');
   await page.setViewportSize({width:390,height:844});
   const filterBox=await page.locator('#calendar-filter').evaluate(el=>{const a=el.closest('.custom-select-wrap').getBoundingClientRect(),b=document.getElementById('calendar-add-event').getBoundingClientRect();return {filterRight:a.right,buttonLeft:b.left,buttonRight:b.right,viewport:document.documentElement.clientWidth}});
   assert.ok(filterBox.filterRight<=filterBox.buttonLeft+1&&filterBox.buttonRight<=filterBox.viewport+1,'event shortcut sits beside the filter without overflowing');

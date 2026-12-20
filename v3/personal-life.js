@@ -63,6 +63,7 @@
   $('routine-open')?.addEventListener('click',openRoutine);
   $('routine-cancel').addEventListener('click',closeRoutine);
   $('routine-modal-close')?.addEventListener('click',closeRoutine);
+  $('routine-modal')?.addEventListener('click',event=>{if(event.target===$('routine-modal'))closeRoutine()});
   $('routine-modal')?.addEventListener('close',resetRoutine);
   $('person-form').addEventListener('submit',e=>{e.preventDefault();const name=$('person-name').value.trim();if(!name){formError($('person-form'),'Напиши имя, чтобы сохранить карточку.');return}const s=ensure(state()),edit=$('person-form').dataset.edit,fields={name,relation:$('person-relation').value.trim(),birthday:$('person-birthday').value,note:$('person-note').value.trim()};if(edit){const item=s.closePeople.find(x=>String(x.id)===edit);if(item)Object.assign(item,fields)}else s.closePeople.push({id:id(),...fields,dates:[]});resetPerson();save(s)});
   $('person-cancel').addEventListener('click',resetPerson);
