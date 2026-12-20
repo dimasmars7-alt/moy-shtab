@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const input=$('calendar-date'),board=$('calendar-board'),scroller=board.parentElement,buttons=[...document.querySelectorAll('[data-calendar-mode]')];
 const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-let mode=window.matchMedia('(max-width:760px)').matches?'week':'month';
+let mode=window.matchMedia('(max-width:760px)').matches?'day':'month';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function parse(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))s=today();const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))}
 function key(d){return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
