@@ -587,3 +587,8 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
   #page-home .home-week-chart{gap:4px}
   #page-home .home-week-bar-track{height:52px}
 }
+
+
+/* Keep planned and measured task duration easy to compare at a glance. */
+.task-time-comparison{color:var(--pill);font-weight:680;font-variant-numeric:tabular-nums}
+.task-timer-status.is-over-plan{color:var(--warning);font-weight:700}
