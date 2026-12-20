@@ -1,6 +1,6 @@
 // Static shell only. Never cache Supabase API or authenticated responses.
-const CACHE='moy-shtab-v3-shell-13';
-const ASSETS=['./','./index.html','./custom-controls.js?v=3.9.0','./visual-refresh.css?v=3.9.0','./calendar.js?v=3.3.0','./enhancements.js?v=3.4.0','./finance-plan.js?v=3.4.0','./telegram-ui.js','./cloud.js','./cloud-ui.js','./cloud-config.js','./manifest.json','./icon.svg'];
+const CACHE='moy-shtab-v3-shell-14';
+const ASSETS=['./','./index.html','./custom-controls.js?v=3.10.0','./visual-refresh.css?v=3.10.0','./calendar.js?v=3.3.0','./enhancements.js?v=3.4.0','./finance-plan.js?v=3.4.0','./telegram-ui.js','./cloud.js','./cloud-ui.js','./cloud-config.js','./manifest.json','./icon.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('moy-shtab-v3-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
