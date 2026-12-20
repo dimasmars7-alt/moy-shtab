@@ -636,3 +636,12 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 
 /* On phones, keep the global task shortcut only on the home screen. */
 @media(max-width:650px){#quick-add{display:none!important}main:has(#page-home:not(.hidden)) #quick-add{display:inline-flex!important;align-items:center;justify-content:center}}
+
+
+/* Give hour and minute choices distinct names and easier touch targets. */
+.time-picker-columns{align-items:start;gap:10px}
+.time-picker-column{padding:8px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.time-picker-column::before{display:block;grid-column:1/-1;margin:0 0 4px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em;content:"ЧАСЫ"}
+.time-picker-column[data-unit="minutes"]::before{content:"МИНУТЫ · ШАГ 5"}
+.time-picker-option{min-height:36px;font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:500px){.time-picker-columns{gap:8px}.time-picker-column{padding:7px}.time-picker-option{min-height:36px}}
