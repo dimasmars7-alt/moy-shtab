@@ -1,0 +1,222 @@
+(() => {
+  const storageKey = "moy-shtab-active-task-timer-v1";
+  let active = null;
+  let audio = null;
+  let toastTimer = 0;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+    if (saved && saved.taskId && Number.isFinite(saved.startedAt)) active = saved;
+  } catch {}
+
+  function persistActive() {
+    try {
+      if (active) localStorage.setItem(storageKey, JSON.stringify(active));
+      else localStorage.removeItem(storageKey);
+    } catch {}
+  }
+
+  function clock(seconds) {
+    const n = Math.max(0, Math.floor(Number(seconds) || 0));
+    const h = Math.floor(n / 3600);
+    const m = Math.floor(n % 3600 / 60);
+    const sec = n % 60;
+    return h ? String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0") : String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+  }
+
+  function app() {
+    return window.lifeApp;
+  }
+
+  function state() {
+    return app()?.getState();
+  }
+
+  function elapsed(task) {
+    const saved = Math.max(0, Number(task?.trackedSeconds) || 0);
+    return saved + (active?.taskId === String(task?.id) ? Math.max(0, Math.floor((Date.now() - active.startedAt) / 1000)) : 0);
+  }
+
+  function prepareAudio() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      if (!audio) audio = new Context();
+      audio.resume?.();
+    } catch {}
+  }
+
+  function notifyPlanReached(task) {
+    const toast = document.getElementById("task-timer-toast");
+    if (toast) {
+      toast.textContent = "Плановое время задачи «" + task.title + "» вышло. Таймер продолжает считать.";
+      toast.hidden = false;
+      toast.classList.add("is-visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("is-visible");
+        setTimeout(() => { toast.hidden = true; }, 250);
+      }, 5200);
+    }
+    try { navigator.vibrate?.([140, 70, 140]); } catch {}
+    try {
+      if (!audio || audio.state !== "running") return;
+      [0, 0.32].forEach((offset) => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 740;
+        gain.gain.setValueAtTime(0.0001, audio.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.08, audio.currentTime + offset + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + offset + 0.18);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(audio.currentTime + offset);
+        oscillator.stop(audio.currentTime + offset + 0.2);
+      });
+    } catch {}
+  }
+
+  function saveState(next) {
+    if (!app()) return;
+    app().replaceState(next);
+  }
+
+  function stopActive(markDone = false) {
+    if (!active) return;
+    const previous = active;
+    const seconds = Math.max(0, Math.floor((Date.now() - previous.startedAt) / 1000));
+    active = null;
+    persistActive();
+    const next = state();
+    const task = next?.tasks.find((item) => String(item.id) === String(previous.taskId));
+    if (task) {
+      task.trackedSeconds = (Number(task.trackedSeconds) || 0) + seconds;
+      if (markDone) task.done = true;
+      saveState(next);
+    } else {
+      refresh();
+    }
+  }
+
+  function startTask(id) {
+    const current = state();
+    const task = current?.tasks.find((item) => String(item.id) === String(id));
+    if (!task || task.done) return;
+    prepareAudio();
+    if (active?.taskId === String(id)) {
+      stopActive(false);
+      return;
+    }
+    if (active) stopActive(false);
+    const targetSeconds = Math.max(0, Number(task.duration) || 0) * 60;
+    const already = Math.max(0, Number(task.trackedSeconds) || 0);
+    active = { taskId: String(id), startedAt: Date.now(), alerted: Boolean(targetSeconds && already >= targetSeconds) };
+    persistActive();
+    refresh();
+  }
+
+  function finishTask(id) {
+    const current = state();
+    const task = current?.tasks.find((item) => String(item.id) === String(id));
+    if (!task) return;
+    if (active?.taskId === String(id)) {
+      const seconds = Math.max(0, Math.floor((Date.now() - active.startedAt) / 1000));
+      active = null;
+      persistActive();
+      task.trackedSeconds = (Number(task.trackedSeconds) || 0) + seconds;
+    }
+    task.done = true;
+    saveState(current);
+  }
+
+  function controlFor(task) {
+    const controls = document.createElement("div");
+    controls.className = "task-timer-controls";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "task-timer-toggle btn";
+    toggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      startTask(task.id);
+    });
+    const finish = document.createElement("button");
+    finish.type = "button";
+    finish.className = "task-timer-finish btn";
+    finish.textContent = "✓ Готово";
+    finish.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      finishTask(task.id);
+    });
+    const status = document.createElement("span");
+    status.className = "task-timer-status";
+    status.setAttribute("aria-live", "off");
+    controls.append(toggle, finish, status);
+    return controls;
+  }
+
+  function refresh() {
+    const current = state();
+    if (!current) return;
+    if (active) {
+      const activeTask = current.tasks.find((item) => String(item.id) === String(active.taskId));
+      if (!activeTask || activeTask.done) {
+        stopActive(false);
+        return;
+      }
+    }
+
+    document.querySelectorAll(".task-item[data-task-id]").forEach((item) => {
+      const task = current.tasks.find((entry) => String(entry.id) === item.dataset.taskId);
+      if (!task || task.done) {
+        item.querySelector(".task-timer-controls")?.remove();
+        return;
+      }
+      let controls = item.querySelector(".task-timer-controls");
+      if (!controls) {
+        controls = controlFor(task);
+        item.append(controls);
+      }
+      const running = active?.taskId === String(task.id);
+      const toggle = controls.querySelector(".task-timer-toggle");
+      const finish = controls.querySelector(".task-timer-finish");
+      const status = controls.querySelector(".task-timer-status");
+      const total = elapsed(task);
+      toggle.textContent = running ? "Ⅱ Пауза" : "▶ Старт";
+      toggle.setAttribute("aria-pressed", String(running));
+      toggle.setAttribute("aria-label", (running ? "Поставить на паузу: " : "Запустить задачу: ") + task.title);
+      finish.hidden = !running;
+      if (running) {
+        status.textContent = clock(total) + (Number(task.duration) > 0 ? " · план " + task.duration + " мин" : "");
+      } else {
+        status.textContent = total > 0 ? "Учтено " + clock(total) : Number(task.duration) > 0 ? "План " + task.duration + " мин" : "";
+      }
+    });
+
+    if (active) {
+      const task = current.tasks.find((item) => String(item.id) === String(active.taskId));
+      const planned = Math.max(0, Number(task?.duration) || 0) * 60;
+      if (task && planned && !active.alerted && elapsed(task) >= planned) {
+        active.alerted = true;
+        persistActive();
+        notifyPlanReached(task);
+      }
+    }
+  }
+
+  const toast = document.createElement("div");
+  toast.id = "task-timer-toast";
+  toast.className = "task-timer-toast";
+  toast.setAttribute("role", "status");
+  toast.setAttribute("aria-live", "polite");
+  toast.hidden = true;
+  document.body.append(toast);
+
+  document.addEventListener("life-data-change", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("focus", refresh);
+  setInterval(refresh, 1000);
+  refresh();
+})();
