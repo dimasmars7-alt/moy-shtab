@@ -103,7 +103,7 @@ try{
   await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-trigger').click());
   const pickerLayout=await page.locator('#event-time').evaluate(el=>{
     const panel=el.closest('.time-picker-wrap').querySelector('.time-picker-panel'),list=panel.querySelector('.time-picker-list'),choice=list.querySelector('.time-picker-choice'),p=panel.getBoundingClientRect();
-    return {position:getComputedStyle(panel).position,left:p.left,right:p.right,viewport:document.documentElement.clientWidth,columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,choiceHeight:choice.getBoundingClientRect().height,scrollHeight:list.scrollHeight,clientHeight:list.clientHeight};
+    return {position:getComputedStyle(panel).position,left:p.left,right:p.right,viewport:document.documentElement.clientWidth,columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,choiceHeight:choice.offsetHeight,scrollHeight:list.scrollHeight,clientHeight:list.clientHeight};
   });
   assert.equal(pickerLayout.position,'fixed','mobile time picker opens as a bottom sheet');
   assert.ok(pickerLayout.left>=-1&&pickerLayout.right<=pickerLayout.viewport+1,'mobile time picker stays within the screen');
