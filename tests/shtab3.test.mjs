@@ -27,7 +27,7 @@ for(const name of scripts){
   }
 }
 const personalLife=file('v3/personal-life.js');
-const scheduleTimePattern=personalLife.match(/validTime=(\\/[^/]+\\/)\\.test\\(start\\)/)?.[1];
+const scheduleTimePattern=personalLife.match(/validTime=(.+?)\\.test\\(start\\)/)?.[1];
 assert.ok(scheduleTimePattern,'recurring schedule validates the selected time');
 const scheduleTime=new RegExp(scheduleTimePattern.slice(1,-1));
 assert.equal(scheduleTime.test('09:30'),true,'valid time is accepted');
