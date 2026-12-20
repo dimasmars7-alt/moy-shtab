@@ -98,10 +98,11 @@
       if (!update || !update.version) return;
       const seen = localStorage.getItem(VERSION_KEY);
       if (seen === null) {
-        localStorage.setItem(VERSION_KEY, String(update.version));
-        return;
+        const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        if (!standalone) return;
+        localStorage.setItem(VERSION_KEY, "3.20");
       }
-      if (String(seen) !== String(update.version)) showUpdate(update);
+      if (String(localStorage.getItem(VERSION_KEY)) !== String(update.version)) showUpdate(update);
     } catch {}
   }
 
