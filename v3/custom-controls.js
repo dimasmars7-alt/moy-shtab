@@ -5,6 +5,7 @@
   });
   const close = (wrap) => {
     wrap.classList.remove("is-open", "opens-up", "opens-left");
+    wrap.closest(".card")?.classList.remove("has-open-popup");
     const trigger = wrap.querySelector(".custom-select-trigger,.time-picker-trigger,.date-picker-trigger");
     trigger?.setAttribute("aria-expanded", "false");
   };
@@ -62,6 +63,7 @@
       const opening = !wrap.classList.contains("is-open");
       closeAll(wrap);
       wrap.classList.toggle("is-open", opening);
+      wrap.closest(".card")?.classList.toggle("has-open-popup", opening);
       trigger.setAttribute("aria-expanded", String(opening));
       if (opening) {
         const rect = wrap.getBoundingClientRect();
@@ -201,6 +203,7 @@
       const opening = !wrap.classList.contains("is-open");
       closeAll(wrap);
       wrap.classList.toggle("is-open", opening);
+      wrap.closest(".card")?.classList.toggle("has-open-popup", opening);
       trigger.setAttribute("aria-expanded", String(opening));
       if (opening) {
         paint(); syncPreview();
@@ -271,7 +274,7 @@
       else display.setAttribute("aria-invalid","true");
     });
     display.addEventListener("keydown",(e)=>{if((e.key==="ArrowDown"||e.key==="Enter")&&!wrap.classList.contains("is-open")){e.preventDefault();trigger.click();}else if(e.key==="Escape"&&wrap.classList.contains("is-open"))closePicker();});
-    trigger.addEventListener("click",()=>{const opening=!wrap.classList.contains("is-open");closeAll(wrap);wrap.classList.toggle("is-open",opening);trigger.setAttribute("aria-expanded",String(opening));if(opening){render();const r=wrap.getBoundingClientRect();wrap.classList.toggle("opens-up",window.innerHeight-r.bottom<330&&r.top>330);}});
+    trigger.addEventListener("click",()=>{const opening=!wrap.classList.contains("is-open");closeAll(wrap);wrap.classList.toggle("is-open",opening);wrap.closest(".card")?.classList.toggle("has-open-popup",opening);trigger.setAttribute("aria-expanded",String(opening));if(opening){render();const r=wrap.getBoundingClientRect();wrap.classList.toggle("opens-up",window.innerHeight-r.bottom<330&&r.top>330);}});
   };
   document.querySelectorAll("input[type=date]").forEach(makeDatePicker);
   document.querySelectorAll("select").forEach(makeSelect);
