@@ -22,7 +22,7 @@ function renderEvents(){
  const events=state().events.filter(e=>e&&e.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
  if(!events.length){list.append(window.shtabEmptyState("calendar","Свободный день — твоя возможность","Дай время важному делу, отдыху или встрече. Выбери это сам.",true))}
  for(const event of events){
-   const li=document.createElement('li');
+   const li=document.createElement('li');li.dataset.eventId=String(event.id);
    const label=el('div',event.title);label.className='cut';
    const details=el('div',[event.time||'Без времени',event.category,Number(event.duration)>0?event.duration+' мин':null].filter(Boolean).join(' · '));details.className='sub';label.append(details);
    if(event.note){const note=el('div',event.note);note.className='sub';label.append(note)}
