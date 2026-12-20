@@ -53,6 +53,8 @@
       });
     };
     sync();
+    const nativeValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+    Object.defineProperty(select, "value", { configurable: true, get() { return nativeValue.get.call(this); }, set(value) { nativeValue.set.call(this, value); sync(); } });
     const observer = new MutationObserver(sync);
     observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled", "label", "value"] });
     select.addEventListener("change", sync);
@@ -242,6 +244,8 @@
     prev.addEventListener("click",()=>shift(-1)); next.addEventListener("click",()=>shift(1));
     todayBtn.addEventListener("click",()=>{const d=new Date();choose(iso(d.getFullYear(),d.getMonth(),d.getDate()));});
     updateDisplay();render();
+    const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(input, "value", { configurable: true, get() { return nativeValue.get.call(this); }, set(value) { nativeValue.set.call(this, value); display.value=fmt(value); const p=parts(value); if(p) shown=p; if(days.isConnected) render(); } });
     input.addEventListener("change",()=>{updateDisplay();shown=parts(input.value)||shown;render();});
     display.addEventListener("blur",()=>{
       const raw=display.value.trim(), m=/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{4})$/.exec(raw);
