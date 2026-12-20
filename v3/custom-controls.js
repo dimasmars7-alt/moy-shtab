@@ -144,49 +144,24 @@
     const previewValue = document.createElement("strong");
     previewValue.className = "time-picker-preview-value";
     preview.append(previewValue);
-    const columns = document.createElement("div");
-    columns.className = "time-picker-columns";
-    const makeColumn = (title, kind, values, count) => {
-      const section = document.createElement("section");
-      section.className = "time-picker-unit-panel";
-      const label = document.createElement("h3");
-      label.className = "time-picker-unit-title";
-      label.textContent = title;
-      const grid = document.createElement("div");
-      grid.className = "time-picker-values" + (kind === "minutes" ? " is-minutes" : "");
-      grid.setAttribute("role", "group");
-      grid.setAttribute("aria-label", title);
-      values.forEach((value) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "time-picker-choice";
-        button.textContent = String(value).padStart(2, "0");
-        button.addEventListener("click", () => {
-          const time = selected();
-          write(kind === "hours" ? value : time.h, kind === "minutes" ? value : time.m);
-          paint();
-        });
-        grid.append(button);
-      });
-      section.append(label, grid);
-      return { section, grid, values, kind };
-    };
-    const hourColumn = makeColumn("Часы", "hours", Array.from({ length: 24 }, (_, i) => i), 4);
-    const minuteColumn = makeColumn("Минуты · шаг 5", "minutes", Array.from({ length: 12 }, (_, i) => i * 5), 3);
-    columns.append(hourColumn.section, minuteColumn.section);
-    const presets = document.createElement("div");
-    presets.className = "time-picker-presets";
-    [["09:00", "09:00"], ["12:00", "12:00"], ["18:00", "18:00"]].forEach(([value, label]) => {
+    const choices = document.createElement("div");
+    choices.className = "time-picker-list";
+    choices.setAttribute("role", "group");
+    choices.setAttribute("aria-label", "Выберите время");
+    const timeChoices = Array.from({ length: 48 }, (_, index) => {
+      const hour = Math.floor(index / 2);
+      const minute = index % 2 ? 30 : 0;
+      const value = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "time-picker-preset";
-      button.textContent = label;
+      button.className = "time-picker-choice";
+      button.textContent = value;
       button.addEventListener("click", () => {
-        const parts = value.split(":").map(Number);
-        write(parts[0], parts[1]);
+        write(hour, minute);
         paint();
       });
-      presets.append(button);
+      choices.append(button);
+      return { button, value };
     });
     const footer = document.createElement("div");
     footer.className = "time-picker-footer";
@@ -201,17 +176,13 @@
     done.textContent = "Готово";
     done.addEventListener("click", () => { close(wrap); trigger.focus(); });
     footer.append(exact, done);
-    panel.append(heading, preview, columns, presets, footer);
+    panel.append(heading, preview, choices, footer);
     wrap.append(trigger, panel);
     const paint = () => {
       const time = selected();
       previewValue.textContent = String(time.h).padStart(2, "0") + ":" + String(time.m).padStart(2, "0");
-      hourColumn.grid.querySelectorAll(".time-picker-choice").forEach((button, index) => {
-        button.setAttribute("aria-pressed", String(hourColumn.values[index] === time.h));
-      });
-      minuteColumn.grid.querySelectorAll(".time-picker-choice").forEach((button, index) => {
-        button.setAttribute("aria-pressed", String(minuteColumn.values[index] === time.m));
-      });
+      const currentValue = String(time.h).padStart(2, "0") + ":" + String(time.m).padStart(2, "0");
+      timeChoices.forEach(({ button, value }) => button.setAttribute("aria-pressed", String(value === currentValue)));
     };
     input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); if (wrap.classList.contains("is-open")) paint(); });
     input.addEventListener("blur", () => {
