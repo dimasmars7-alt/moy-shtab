@@ -124,29 +124,32 @@
     const hours = document.createElement("div");
     const minutes = document.createElement("div");
     hours.className = minutes.className = "time-picker-column";
+    hours.dataset.unit = "hours";
+    minutes.dataset.unit = "minutes";
     hours.setAttribute("aria-label", "Часы");
-    minutes.setAttribute("aria-label", "Минуты");
+    minutes.setAttribute("aria-label", "Минуты, шаг 5 минут");
     const selected = (value) => {
       const match = /^(\d{1,2}):(\d{2})$/.exec(value || "");
       return match ? { h: Number(match[1]), m: Number(match[2]) } : { h: 9, m: 0 };
     };
     const paint = () => {
       const time = selected(input.value);
+      const hasValue = validTime(input.value);
       hours.replaceChildren();
       minutes.replaceChildren();
       for (let i = 0; i < 24; i++) {
         const button = document.createElement("button");
         button.type = "button"; button.textContent = String(i).padStart(2, "0");
         button.className = "time-picker-option";
-        button.setAttribute("aria-pressed", String(time.h === i));
+        button.setAttribute("aria-pressed", String(hasValue && time.h === i));
         button.addEventListener("click", () => { write(i, selected(input.value).m); paint(); });
         hours.append(button);
       }
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 60; i += 5) {
         const button = document.createElement("button");
         button.type = "button"; button.textContent = String(i).padStart(2, "0");
         button.className = "time-picker-option";
-        button.setAttribute("aria-pressed", String(time.m === i));
+        button.setAttribute("aria-pressed", String(hasValue && time.m === i));
         button.addEventListener("click", () => { write(selected(input.value).h, i); paint(); });
         minutes.append(button);
       }
@@ -158,6 +161,19 @@
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
     };
+    const heading = document.createElement("div");
+    heading.className = "time-picker-heading";
+    heading.innerHTML = '<strong>Выберите время</strong><span>Минуты — с шагом 5</span>';
+    const presets = document.createElement("div");
+    presets.className = "time-picker-presets";
+    [["09:00", "Утро"], ["12:00", "День"], ["18:00", "Вечер"]].forEach(([value, label]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "time-picker-preset";
+      button.textContent = label + " · " + value;
+      button.addEventListener("click", () => { const [h, m] = value.split(":").map(Number); write(h, m); paint(); syncPreview(); });
+      presets.append(button);
+    });
     columns.append(hours, minutes);
     const footer = document.createElement("div");
     footer.className = "time-picker-footer";
@@ -167,9 +183,9 @@
     done.type = "button"; done.className = "btn primary"; done.textContent = "Готово";
     done.addEventListener("click", () => { close(wrap); trigger.focus(); });
     footer.append(preview, done);
-    panel.append(columns, footer);
+    panel.append(heading, presets, columns, footer);
     wrap.append(trigger, panel);
-    const syncPreview = () => { preview.textContent = validTime(input.value) ? (input.value || "Время не выбрано") : "Введите время в формате ЧЧ:ММ"; };
+    const syncPreview = () => { preview.textContent = validTime(input.value) ? (input.value ? "Выбрано " + input.value : "Введите ЧЧ:ММ или выберите") : "Введите время в формате ЧЧ:ММ"; };
     input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); syncPreview(); });
     input.addEventListener("blur", () => {
       const digits = input.value.replace(/\D/g, "");
