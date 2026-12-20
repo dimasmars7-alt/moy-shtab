@@ -41,10 +41,10 @@ export async function hashCode(code){
   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',input));
   return Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
 }
-export async function sendTelegram(chatId,text){
+export async function sendTelegram(chatId,text,replyMarkup){
   const r=await fetch('https://api.telegram.org/bot'+env('TELEGRAM_BOT_TOKEN')+'/sendMessage',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({chat_id:chatId,text,disable_web_page_preview:true})
+    body:JSON.stringify({chat_id:chatId,text,disable_web_page_preview:true,...(replyMarkup?{reply_markup:replyMarkup}:{})})
   });
   const x=await r.json().catch(()=>({ok:false}));
   if(!r.ok||!x.ok)throw Error('Telegram delivery error '+r.status);
