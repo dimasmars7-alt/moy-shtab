@@ -44,6 +44,7 @@ try{
   await page.locator('#opening-balance').fill('10000');
   await page.locator('#balance-form button[type=submit]').click();
   assert.match(await page.locator('#balance').innerText(),/10\s*000/);
+  console.log('DEBUG finance buttons', await page.locator('#page-finance').evaluate(e=>Array.from(e.querySelectorAll('button')).map(b=>({text:b.innerText,display:getComputedStyle(b).display,rect:(()=>{const r=b.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()}))));
   await page.getByRole('button',{name:'+ Операция'}).click();
   await page.locator('#tx-amount').fill('500');
   await page.locator('#transaction-form button[type=submit]').click();
