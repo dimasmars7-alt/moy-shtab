@@ -38,6 +38,7 @@ try{
   await page.locator('#event-date').fill(await page.locator('#calendar-date').inputValue());
   await page.locator('#event-form button[type=submit]').click();
   assert.match(await page.locator('#event-list').innerText(),/Тестовое событие/);
+  await page.locator('.mobile-more-button').click();
   await page.locator('#nav button[data-page="finance"]').click();
   await page.getByRole('button',{name:'Изменить баланс'}).click();
   await page.locator('#opening-balance').fill('10000');
@@ -55,6 +56,7 @@ try{
   await page.reload({waitUntil:'networkidle'});
   await page.locator('#nav button[data-page="finance"]').click();
   assert.match(await page.locator('#balance').innerText(),/9\s*500/,'local persistence after reload');
+  await page.locator('.mobile-more-button').click();
   await page.locator('#nav button[data-page="settings"]').click();
   assert.match(await page.locator('#cloud-status').innerText(),/отдельный.*Supabase|настроен/i);
   assert.match(await page.locator('#telegram-status').innerText(),/Supabase|аккаунт|подключ/i);
