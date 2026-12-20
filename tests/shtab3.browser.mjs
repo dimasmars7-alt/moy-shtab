@@ -120,6 +120,20 @@ try{
 
   await page.evaluate(()=>window.lifeApp.openPage('calendar'));
   await page.setViewportSize({width:320,height:720});
+  await page.locator('#calendar-add-event').click();
+  const eventModalLayout=await page.locator('.app-modal:not([hidden]) .modal-panel').evaluate(panel=>{const r=panel.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,viewportWidth:document.documentElement.clientWidth,viewportHeight:document.documentElement.clientHeight}});
+  assert.ok(eventModalLayout.left>=-1&&eventModalLayout.right<=eventModalLayout.viewportWidth+1,'event form fits mobile width');
+  assert.ok(eventModalLayout.top>=-1&&eventModalLayout.bottom<=eventModalLayout.viewportHeight+1,'event form fits mobile height');
+  await page.locator('.app-modal:not([hidden])').evaluate(overlay=>overlay.click());
+  assert.equal(await page.locator('.app-modal:not([hidden])').count(),0,'event form closes when tapping outside on mobile');
+  await page.locator('#calendar-add-event').click();
+  await page.locator('#event-title').fill('Событие с телефона');
+  await page.locator('#event-date').fill(await page.locator('#calendar-date').evaluate(el=>el.value));
+  await page.locator('#event-time').fill('14:20');
+  await page.locator('#event-form button[type=submit]').click();
+  assert.match(await page.locator('#event-list').innerText(),/Событие с телефона.*14:20/s,'mobile event creation saves date and time');
+  await page.locator('#event-list button').filter({hasText:'Удалить'}).click();
+  assert.doesNotMatch(await page.locator('#event-list').innerText(),/Событие с телефона/,'mobile event deletion updates the calendar immediately');
   await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-trigger').click());
   const pickerLayout=await page.locator('#event-time').evaluate(el=>{
     const panel=el.closest('.time-picker-wrap').querySelector('.time-picker-panel'),list=panel.querySelector('.time-picker-list'),choice=list.querySelector('.time-picker-choice'),p=panel.getBoundingClientRect();
