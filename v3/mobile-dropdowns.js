@@ -28,6 +28,7 @@
     menu.className = "mobile-picker-menu";
     menu.id = "mobile-tab-menu-" + index;
     menu.setAttribute("role", "listbox");
+    menu.hidden = true;
     menu.setAttribute("aria-label", caption.textContent);
 
     const options = choices.map((choice) => {
