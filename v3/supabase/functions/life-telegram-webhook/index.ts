@@ -179,13 +179,13 @@ Deno.serve(async(req)=>{
        method:'PATCH',prefer:'return=representation',body:{chat_id:chatId,link_code_hash:null,link_code_expires_at:null,updated_at:new Date().toISOString()}
      });
      if(!updated?.length){await sendTelegram(chatId,'Не удалось завершить привязку. Попробуй создать новый код.');return json({ok:true})}
-     await sendTelegram(chatId,'✅ Telegram подключён к МОЙ ШТАБ 3.0! Напиши задачу обычным сообщением, чтобы добавить её в приложение.\\n\\n/today — план на сегодня · /week — обзор недели.');
+     await sendTelegram(chatId,'✅ Telegram подключён к МОЙ ШТАБ 3.0! Напиши задачу обычным сообщением, чтобы добавить её в приложение.\n\n/today — план на сегодня · /week — обзор недели.');
      return json({ok:true});
    }
-   if(/^\\/today(?:@\\w+)?$/i.test(text)){await sendToday(chatId);return json({ok:true})}
-   if(/^\\/week(?:@\\w+)?$/i.test(text)){await sendWeek(chatId);return json({ok:true})}
-   if(/^\\/help(?:@\\w+)?$/i.test(text)){
-     await sendTelegram(chatId,'Команды МОЙ ШТАБ 3.0:\\n/today — задачи на сегодня\\n/week — обзор недели\\n/help — помощь\\n/stop — отключить Telegram.\\n\\nЧтобы добавить задачу, напиши её обычным сообщением. Сохранение — после подтверждения. Пока поддерживаются разовые задачи; приложение заберёт их после облачной синхронизации.');
+   if(/^\/today(?:@\w+)?$/i.test(text)){await sendToday(chatId);return json({ok:true})}
+   if(/^\/week(?:@\w+)?$/i.test(text)){await sendWeek(chatId);return json({ok:true})}
+   if(/^\/help(?:@\w+)?$/i.test(text)){
+     await sendTelegram(chatId,'Команды МОЙ ШТАБ 3.0:\n/today — задачи на сегодня\n/week — обзор недели\n/help — помощь\n/stop — отключить Telegram.\n\nЧтобы добавить задачу, напиши её обычным сообщением. Сохранение — после подтверждения. Пока поддерживаются разовые задачи; приложение заберёт их после облачной синхронизации.');
      return json({ok:true});
    }
    if(text.startsWith('/')){
