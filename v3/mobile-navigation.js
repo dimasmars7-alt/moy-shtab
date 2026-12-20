@@ -6,6 +6,40 @@
   mobileBarStyle.textContent = `
     @media (max-width: 760px) {
       body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+      main:has(#page-home:not(.hidden)) > header {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+      }
+      main:has(#page-home:not(.hidden)) > header > div:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      main:has(#page-home:not(.hidden)) > header h1 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.2;
+      }
+      main:has(#page-home:not(.hidden)) > header #subtitle { display: none; }
+      main:has(#page-home:not(.hidden)) > header .top-actions {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      main:has(#page-home:not(.hidden)) > header #today-label {
+        padding: 4px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      main:has(#page-home:not(.hidden)) > header #quick-add {
+        min-height: 36px;
+        padding: 6px 9px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
       aside {
         position: fixed;
         z-index: 1000;
