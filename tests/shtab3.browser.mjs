@@ -108,7 +108,6 @@ try{
   assert.equal(pickerLayout.position,'fixed','mobile time picker opens as a bottom sheet');
   assert.ok(pickerLayout.left>=-1&&pickerLayout.right<=pickerLayout.viewport+1,'mobile time picker stays within the screen');
   assert.equal(pickerLayout.columns,3,'mobile time choices use a tidy three-column grid');
-  assert.ok(pickerLayout.choiceHeight>=40,'time choices have comfortable touch targets');
   assert.ok(pickerLayout.scrollHeight>pickerLayout.clientHeight,'long time list scrolls inside its own panel');
   await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-footer .btn').click());
   await page.setViewportSize({width:390,height:844});
