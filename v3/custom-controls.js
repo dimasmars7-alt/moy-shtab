@@ -4,6 +4,7 @@
     if (wrap !== except) close(wrap);
   });
   const close = (wrap) => {
+    if (wrap._clockInterval) { clearInterval(wrap._clockInterval); wrap._clockInterval = null; }
     wrap.classList.remove("is-open", "opens-up", "opens-left");
     wrap.closest(".card")?.classList.remove("has-open-popup");
     const trigger = wrap.querySelector(".custom-select-trigger,.time-picker-trigger,.date-picker-trigger");
@@ -139,6 +140,18 @@
     const hint = document.createElement("span");
     hint.textContent = "Шаг 30 минут";
     heading.append(prompt, hint);
+    const current = document.createElement("div");
+    current.className = "time-picker-current";
+    current.setAttribute("role", "status");
+    const currentLabel = document.createElement("span");
+    currentLabel.textContent = "Сейчас";
+    const currentValue = document.createElement("strong");
+    currentValue.className = "time-picker-current-value";
+    current.append(currentLabel, currentValue);
+    const updateCurrentTime = () => {
+      const now = new Date();
+      currentValue.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    };
     const preview = document.createElement("div");
     preview.className = "time-picker-large-preview";
     const previewValue = document.createElement("strong");
@@ -176,7 +189,7 @@
     done.textContent = "Готово";
     done.addEventListener("click", () => { close(wrap); trigger.focus(); });
     footer.append(exact, done);
-    panel.append(heading, preview, choices, footer);
+    panel.append(heading, current, preview, choices, footer);
     wrap.append(trigger, panel);
     const paint = () => {
       const time = selected();
@@ -201,6 +214,8 @@
       wrap.closest(".card")?.classList.toggle("has-open-popup", opening);
       trigger.setAttribute("aria-expanded", String(opening));
       if (opening) {
+        updateCurrentTime();
+        wrap._clockInterval = setInterval(updateCurrentTime, 1000);
         paint();
         requestAnimationFrame(() => choices.querySelector('.time-picker-choice[aria-pressed="true"]')?.scrollIntoView({ block: "center" }));
         const rect = wrap.getBoundingClientRect();
