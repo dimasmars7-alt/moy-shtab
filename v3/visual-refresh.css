@@ -514,3 +514,18 @@ body.modal-open{overflow:hidden}
   #task-filters{overflow:visible;padding-bottom:0}
   #page-calendar:not(.calendar-wide) .calendar-scroll{overflow-x:hidden}
 }
+
+/* Task focus timer: one clear start/pause control and a compact elapsed-time readout. */
+.task-timer-controls{display:flex;align-items:center;gap:7px;flex:0 0 calc(100% - 28px);width:calc(100% - 28px);min-width:0;margin-left:28px}
+.task-timer-toggle,.task-timer-finish{min-height:34px;padding:6px 10px;border-radius:9px;font-size:12px;white-space:nowrap}
+.task-timer-toggle[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));color:var(--accent)}
+.task-timer-finish{background:color-mix(in srgb,var(--accent) 12%,var(--button));color:var(--fg)}
+.task-timer-finish[hidden]{display:none!important}
+.task-timer-status{min-width:0;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.task-timer-toast{position:fixed;z-index:1400;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));width:min(440px,calc(100vw - 28px));padding:12px 15px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:13px;background:var(--card);color:var(--fg);box-shadow:0 14px 36px rgba(0,0,0,.3);font-size:13px;line-height:1.4;opacity:0;transform:translate(-50%,10px);transition:opacity .2s ease,transform .2s ease}
+.task-timer-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+.task-timer-toast[hidden]{display:none!important}
+@media(max-width:650px){
+  .task-timer-controls{gap:6px;flex-wrap:wrap;margin-left:26px;width:calc(100% - 26px);flex-basis:calc(100% - 26px)}
+  .task-timer-toggle,.task-timer-finish{min-height:36px;padding:7px 10px}
+}
