@@ -791,3 +791,31 @@ li.empty-state{min-height:144px;padding:20px 22px}
   #page-calendar>.calendar-routine>.row{margin-bottom:9px}
   #page-calendar>.calendar-routine .routine-list-card{padding:12px}
 }
+
+
+/* Calendar sidebar beside board; mobile stays single-column and compact. */
+@media(min-width:761px){
+  #page-calendar>.calendar-main{grid-column:span 8!important;grid-row:auto!important}
+  #page-calendar>.calendar-detail{grid-column:span 4!important;grid-row:auto!important}
+  #page-calendar>.calendar-editor{grid-column:span 6!important;grid-row:auto!important}
+  #page-calendar>.calendar-routine{grid-column:1/-1!important;grid-row:auto!important}
+}
+@media(max-width:760px){
+  #page-calendar>.calendar-main,#page-calendar>.calendar-detail,#page-calendar>.calendar-editor,#page-calendar>.calendar-routine{
+    grid-column:1/-1!important;grid-row:auto!important;min-width:0
+  }
+  #page-calendar>.calendar-detail,#page-calendar>.calendar-routine{padding:12px!important}
+  #page-calendar>.calendar-detail .empty-state,#page-calendar>.calendar-routine .empty-state{
+    grid-template-columns:minmax(0,1fr) 30px;gap:4px 7px;min-height:76px;margin:3px 0;padding:9px 10px
+  }
+  #page-calendar>.calendar-detail .list li.empty-state,#page-calendar>.calendar-routine .list li.empty-state{
+    min-height:70px;padding:8px 9px
+  }
+  #page-calendar>.calendar-detail .empty-state-copy,#page-calendar>.calendar-routine .empty-state-copy{gap:3px}
+  #page-calendar>.calendar-detail .empty-state-copy strong,#page-calendar>.calendar-routine .empty-state-copy strong{font-size:14px;line-height:1.15}
+  #page-calendar>.calendar-detail .empty-state-copy>span,#page-calendar>.calendar-routine .empty-state-copy>span{font-size:10px;line-height:1.28}
+  #page-calendar>.calendar-detail .empty-state-kicker,#page-calendar>.calendar-routine .empty-state-kicker{font-size:8px}
+  #page-calendar>.calendar-detail .empty-state-art,#page-calendar>.calendar-routine .empty-state-art{width:28px;height:28px;border-radius:8px}
+  #page-calendar>.calendar-detail h2{margin-bottom:7px}
+  #page-calendar>.calendar-detail hr{margin:9px 0}
+}
