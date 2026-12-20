@@ -764,3 +764,11 @@ li.empty-state{min-height:144px;padding:20px 22px}
  .time-picker-preset{min-height:40px}
 }
 @media(max-width:380px){.time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{padding-left:12px;padding-right:12px}.time-picker-dial{width:min(230px,70vw)}.time-picker-dial-number{width:38px;height:38px;min-height:38px}.time-picker-heading span{font-size:11px}}
+
+/* Desktop calendar: full-width month board with the selected day beside the weekly routine. */
+@media(min-width:761px){
+  #page-calendar>.calendar-main{grid-column:1/-1!important;grid-row:auto!important}
+  #page-calendar>.calendar-detail{grid-column:span 6!important;grid-row:auto!important}
+  #page-calendar>.calendar-routine{grid-column:span 6!important;grid-row:auto!important}
+  #page-calendar>.calendar-editor{grid-column:1/-1!important;grid-row:auto!important}
+}
