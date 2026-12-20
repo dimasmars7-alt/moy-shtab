@@ -45,7 +45,7 @@ async function syncTelegramInbox(){
    revision=Number(saved.revision);
    synced=true;
   }
-  const ids=incoming.map(item=>String(item.id)).filter(id=>/^\\d+$/.test(id));
+  const ids=incoming.map(item=>String(item.id)).filter(id=>/^\d+$/.test(id));
   if(ids.length)await cloud.invokeFunction('life-telegram-connect',{action:'taskInboxAck',ids});
   if(additions.length)tell('Добавлено из Telegram: '+additions.length+' '+(additions.length===1?'задача':'задачи')+'.');
  }catch(error){
