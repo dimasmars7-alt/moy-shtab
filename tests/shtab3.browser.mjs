@@ -26,6 +26,7 @@ try{
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
   assert.match(page.url(),/\/v3\//,'root opens clean-slate app');
   await page.locator('#nav button[data-page="tasks"]').click();
+  console.log('DEBUG task route', await page.locator('#page-tasks').getAttribute('class'), await page.evaluate(()=>({hash:location.hash,title:document.querySelector('#page-title')?.textContent,taskDisplay:getComputedStyle(document.querySelector('#task-title')).display,taskSection:document.querySelector('#page-tasks')?.className,app:!!window.lifeApp,nav:!!document.querySelector('#nav')})));
   await page.locator('#task-title').fill('Проверить новый штаб');
   await page.locator('#task-form button[type=submit]').click();
   assert.match(await page.locator('#all-tasks').innerText(),/Проверить новый штаб/);
