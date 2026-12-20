@@ -26,7 +26,7 @@ function renderEvents(){
    const label=el('div',event.title);label.className='cut';
    const details=el('div',[event.time||'Без времени',event.category,Number(event.duration)>0?event.duration+' мин':null].filter(Boolean).join(' · '));details.className='sub';label.append(details);
    if(event.note){const note=el('div',event.note);note.className='sub';label.append(note)}
-   li.append(label,actions(action('Править',()=>editEvent(event.id)),action('Удалить',()=>{
+   li.append(label,actions(action('Править',()=>document.dispatchEvent(new CustomEvent('shtab-event-edit',{detail:{id:event.id}}))),action('Удалить',()=>{
      if(confirm('Удалить событие «'+event.title+'»?')){if(editingEventId===event.id)resetEventForm();update(s=>{s.events=s.events.filter(x=>x.id!==event.id)})}
    })));
    list.append(li);
