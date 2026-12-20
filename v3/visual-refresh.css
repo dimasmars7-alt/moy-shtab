@@ -997,3 +997,53 @@ li.empty-state{min-height:144px;padding:20px 22px}
   border-radius:10px;background:var(--surface);color:var(--fg);font-size:22px;line-height:1
 }
 .calendar-day-overlay .calendar-detail> .row:first-child h2{padding-right:42px}
+
+
+/* Compact, consistent time picker for event, routine, and reminder fields. */
+.time-picker-panel{
+  width:min(420px,calc(100vw - 24px));max-height:min(72dvh,560px);
+  overflow:auto;padding:14px
+}
+.time-picker-current{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 8px;padding:8px 11px;border:1px solid var(--border);
+  border-radius:10px;background:var(--card);color:var(--muted);font-size:13px
+}
+.time-picker-current-value{color:var(--fg);font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+.time-picker-large-preview{display:grid;place-items:center;margin:2px 0 9px;color:var(--accent);font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
+.time-picker-preview-value{font-size:26px;line-height:1.15}
+.time-picker-list{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  max-height:min(36dvh,320px);overflow-y:auto;overscroll-behavior:contain;
+  padding:2px;scrollbar-color:var(--line) transparent
+}
+.time-picker-choice{
+  display:grid;place-items:center;width:100%;min-width:0;min-height:42px;padding:5px 2px;
+  border:1px solid var(--border);border-radius:9px;background:var(--field);color:var(--fg);
+  font-size:14px;font-weight:650;font-variant-numeric:tabular-nums
+}
+.time-picker-choice:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.time-picker-choice[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
+.time-picker-footer{gap:10px;margin-top:10px;padding-top:10px}
+.time-picker-exact{min-height:40px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--fg);font-size:13px;font-weight:600}
+.time-picker-footer .btn{min-height:40px;padding:7px 14px}
+@media(max-width:650px){
+  .time-picker-wrap.is-open{position:static;z-index:110}
+  .time-picker-wrap.is-open::before{content:"";position:fixed;inset:0;z-index:109;background:rgba(7,18,26,.48)}
+  .time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{
+    position:fixed;z-index:110;left:0;right:0;top:auto;bottom:0;width:100%;
+    max-height:min(82dvh,650px);overflow:auto;
+    padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius:18px 18px 0 0;box-shadow:0 -12px 36px #0004
+  }
+  .time-picker-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:min(36dvh,320px)}
+  .time-picker-choice{min-height:44px;font-size:14px}
+  .time-picker-footer{margin-top:10px;padding-top:10px}
+}
+@media(max-width:360px){
+  .time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{
+    padding-left:12px;padding-right:12px
+  }
+  .time-picker-list{gap:5px}
+  .time-picker-choice{min-height:42px;font-size:13px}
+}
