@@ -33,7 +33,7 @@ function parseTask(text,timezone){
  let title=raw
    .replace(/^\s*(?:добавь|запиши|создай|поставь)\s+(?:(?:мне|пожалуйста)\s+)*(?:(?:задачу|дело|напоминание)\s*)?[:—-]?\s*/i,'')
    .replace(/^\s*напомни\s+(?:мне\s+)?/i,'')
-   .replace(/сегодня|завтра|послезавтра/ig,' ')
+   .replace(/послезавтра|сегодня|завтра/ig,' ')
    .replace(/\b20\d{2}-\d{2}-\d{2}\b/g,' ')
    .replace(/\b\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?\b/g,' ')
    .replace(/(?:в|к)\s*\d{1,2}[:.]\d{2}\b/ig,' ')
@@ -41,10 +41,10 @@ function parseTask(text,timezone){
  if(!title)title=raw.slice(0,140);
  const lower=raw.toLowerCase();
  let category='Личное';
- if(/(дом|квартир|убор|магазин|кот|корм)/.test(lower))category='Дом';
+ if(/(оплат|зарплат|финанс|банк|сч[её]т|коммунал)/.test(lower))category='Финансы';
  else if(/(машин|автомоб|масл|шин|сервис)/.test(lower))category='Автомобиль';
  else if(/(здоров|врач|лекар|анализ|трениров|зал)/.test(lower))category='Здоровье';
- else if(/(оплат|зарплат|финанс|банк|сч[её]т|коммунал)/.test(lower))category='Финансы';
+ else if(/(дом|квартир|убор|магазин|кот|корм)/.test(lower))category='Дом';
  else if(/(отдых|гулять|кино|игр|поездк)/.test(lower))category='Отдых';
  else if(/(уч[её]б|изуч|книг|курс|развити)/.test(lower))category='Развитие';
  else if(/(работ|смен|обед|встреч)/.test(lower))category='Работа';
