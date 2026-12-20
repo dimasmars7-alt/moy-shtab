@@ -188,7 +188,8 @@
     }
     if (action.textContent.trim() === "Править") {
       if (action.closest(".goal-node")) open(goal, action);
-      else if (action.closest("#all-tasks,#home-tasks,#calendar-list")) open(task, action);
+      else if (action.closest("#event-list")) open(event, action);
+      else if (action.closest("#all-tasks,#home-tasks,#calendar-list,#home-project-tasks,#car-tasks")) open(task, action);
     }
     if (["task-cancel", "event-cancel", "goal-cancel"].includes(action.id)) {
       const modal = mounted.get(action.id.replace("-cancel", "-form"));
