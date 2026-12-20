@@ -984,3 +984,14 @@ main{position:relative}
 @media(prefers-reduced-motion:reduce){
   .holiday-snowflake{animation:none}
 }
+
+
+/* Keep planner dialogs and popovers above the fixed phone navigation. */
+@media(max-width:760px){
+  body.modal-open #nav{visibility:hidden!important;pointer-events:none!important}
+  .app-modal{z-index:1200}
+  .custom-select-wrap.is-open,.date-picker-wrap.is-open{z-index:1201}
+  .custom-select-menu,.date-picker-panel{z-index:1202}
+  .time-picker-wrap.is-open::before{z-index:1201}
+  .time-picker-panel,.time-picker-wrap.opens-up .time-picker-panel,.time-picker-wrap.opens-left .time-picker-panel{z-index:1202}
+}
