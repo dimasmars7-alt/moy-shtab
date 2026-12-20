@@ -968,8 +968,8 @@ main{position:relative}
 #page-title::after{content:"🎄";display:inline-block;margin-left:.32em;font-size:.72em;vertical-align:.06em}
 .holiday-snow{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
 .holiday-snowflake{
-  position:absolute;top:-8px;color:color-mix(in srgb,var(--fg) 48%,#fff);line-height:1;
-  text-shadow:0 0 5px color-mix(in srgb,var(--accent) 28%,transparent);
+  position:absolute;top:-12px;color:#fff;line-height:1;font-weight:400;
+  text-shadow:0 0 2px #fff,0 0 5px rgba(137,207,255,.62),0 0 10px rgba(112,194,255,.30);
   animation:holiday-snowfall linear infinite;will-change:transform
 }
 @keyframes holiday-snowfall{
