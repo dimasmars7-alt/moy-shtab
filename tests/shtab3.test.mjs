@@ -26,6 +26,9 @@ for(const name of scripts){
     assert.ok(ids.includes(match[1]),name+' references missing element #'+match[1]);
   }
 }
+const personalLife=file('v3/personal-life.js');
+assert.match(personalLife,/validTime=/,'recurring schedule validates the selected time');
+assert.match(personalLife,/!validTime/,'invalid time is rejected before saving');
 const sw=file('v3/sw.js');
 for(const name of scripts)assert.ok(sw.includes(name),'SW caches '+name);
 const sql=file('v3/supabase/migrations/202612190001_life_shtab.sql');
