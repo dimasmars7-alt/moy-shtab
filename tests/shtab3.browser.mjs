@@ -59,7 +59,7 @@ try{
   assert.match(await page.locator('#balance').innerText(),/9\s*500/,'local persistence after reload');
   await page.locator('.mobile-more-button').click();
   await page.locator('#nav button[data-page="settings"]').click();
-  assert.match(await page.locator('#cloud-status').innerText(),/отдельный.*Supabase|настроен/i);
+  assert.match(await page.locator('#cloud-status').innerText(),/Войди или зарегистрируйся|аккаунт|подключ/i);
   assert.match(await page.locator('#telegram-status').innerText(),/Supabase|аккаунт|подключ/i);
   assert.deepEqual(failures,[],'no runtime errors in browser');
   // Mobile smoke: menu is horizontally scrollable and content remains usable.
