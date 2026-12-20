@@ -37,6 +37,50 @@
     return saved + (active?.taskId === String(task?.id) ? Math.max(0, Math.floor((Date.now() - active.startedAt) / 1000)) : 0);
   }
 
+  function dateKey(ms) {
+    const date = new Date(ms);
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  }
+
+  function secondsOnDay(startMs, endMs, key) {
+    const [year, month, day] = key.split("-").map(Number);
+    const dayStart = new Date(year, month - 1, day).getTime();
+    const dayEnd = new Date(year, month - 1, day + 1).getTime();
+    const overlap = Math.max(0, Math.min(endMs, dayEnd) - Math.max(startMs, dayStart));
+    return Math.floor(overlap / 1000);
+  }
+
+  function recordSession(task, startMs, endMs) {
+    const total = Math.max(0, Math.floor((endMs - startMs) / 1000));
+    task.trackedSeconds = (Number(task.trackedSeconds) || 0) + total;
+    const daily = task.trackedByDay && typeof task.trackedByDay === "object" && !Array.isArray(task.trackedByDay) ? task.trackedByDay : (task.trackedByDay = {});
+    let cursor = new Date(startMs);
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()).getTime();
+    for (let guard = 0; cursor <= endMs && guard < 4000; guard++) {
+      const key = dateKey(cursor);
+      const seconds = secondsOnDay(startMs, endMs, key);
+      if (seconds) daily[key] = (Number(daily[key]) || 0) + seconds;
+      const current = new Date(cursor);
+      cursor = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1).getTime();
+    }
+  }
+
+  function formatFocus(seconds) {
+    const total = Math.max(0, Math.floor(Number(seconds) || 0));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor(total % 3600 / 60);
+    return hours ? hours + " ч" + (minutes ? " " + String(minutes).padStart(2, "0") + " мин" : "") : minutes + " мин";
+  }
+
+  function updateTodayFocus(current) {
+    const target = document.getElementById("today-focus-time");
+    if (!target) return;
+    const today = dateKey(Date.now());
+    const recorded = current.tasks.reduce((sum, task) => sum + Math.max(0, Number(task.trackedByDay?.[today]) || 0), 0);
+    const running = active ? secondsOnDay(active.startedAt, Date.now(), today) : 0;
+    target.textContent = "Фокус сегодня · " + formatFocus(recorded + running);
+  }
+
   function prepareAudio() {
     try {
       const Context = window.AudioContext || window.webkitAudioContext;
@@ -91,7 +135,7 @@
     const next = state();
     const task = next?.tasks.find((item) => String(item.id) === String(previous.taskId));
     if (task) {
-      task.trackedSeconds = (Number(task.trackedSeconds) || 0) + seconds;
+      recordSession(task, previous.startedAt, Date.now());
       if (markDone) task.done = true;
       saveState(next);
     } else {
@@ -121,10 +165,10 @@
     const task = current?.tasks.find((item) => String(item.id) === String(id));
     if (!task) return;
     if (active?.taskId === String(id)) {
-      const seconds = Math.max(0, Math.floor((Date.now() - active.startedAt) / 1000));
+      const startedAt = active.startedAt;
       active = null;
       persistActive();
-      task.trackedSeconds = (Number(task.trackedSeconds) || 0) + seconds;
+      recordSession(task, startedAt, Date.now());
     }
     task.done = true;
     saveState(current);
@@ -167,6 +211,8 @@
         return;
       }
     }
+
+    updateTodayFocus(current);
 
     if (active) {
       const currentTask = current.tasks.find((item) => String(item.id) === String(active.taskId));
