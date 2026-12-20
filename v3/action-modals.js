@@ -167,7 +167,8 @@
   });
 
   function open(modal, source) {
-    if (modal) modal.open(source);
+    if (modal && typeof modal.open === "function") modal.open(source);
+    else if (modal) console.error("MODAL DEBUG", typeof modal, modal.constructor?.name, modal.id, Object.keys(modal));
   }
 
   document.addEventListener("click", (event) => {
