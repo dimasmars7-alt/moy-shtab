@@ -4,7 +4,7 @@
     if (wrap !== except) close(wrap);
   });
   const close = (wrap) => {
-    wrap.classList.remove("is-open", "opens-up");
+    wrap.classList.remove("is-open", "opens-up", "opens-left");
     const trigger = wrap.querySelector(".custom-select-trigger,.time-picker-trigger,.date-picker-trigger");
     trigger?.setAttribute("aria-expanded", "false");
   };
@@ -134,7 +134,7 @@
     };
     const paint = () => {
       const time = selected(input.value);
-      const hasValue = validTime(input.value);
+      const hasValue = Boolean(input.value) && validTime(input.value);
       hours.replaceChildren();
       minutes.replaceChildren();
       for (let i = 0; i < 24; i++) {
@@ -205,7 +205,8 @@
       if (opening) {
         paint(); syncPreview();
         const rect = wrap.getBoundingClientRect();
-        wrap.classList.toggle("opens-up", window.innerHeight - rect.bottom < 310 && rect.top > 310);
+        wrap.classList.toggle("opens-up", window.innerHeight - rect.bottom < 360 && rect.top > 360);
+        wrap.classList.toggle("opens-left", window.innerWidth - rect.left < panel.offsetWidth + 12);
       }
     });
     input.addEventListener("keydown", (event) => {
