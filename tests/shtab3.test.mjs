@@ -35,6 +35,7 @@ assert.equal(scheduleTime.test('23:59'),true,'latest valid time is accepted');
 assert.equal(scheduleTime.test('29:70'),false,'invalid time is rejected');
 assert.equal(scheduleTime.test('9:30'),false,'time must use two-digit hours');
 assert.match(personalLife,/!validTime/,'invalid time is rejected before saving');
+assert.ok(personalLife.includes("$('routine-category').dispatchEvent(new Event('change'"),'routine reset refreshes the custom category control');
 const sw=file('v3/sw.js');
 for(const name of scripts)assert.ok(sw.includes(name),'SW caches '+name);
 const sql=file('v3/supabase/migrations/202612190001_life_shtab.sql');
