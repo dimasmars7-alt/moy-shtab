@@ -626,3 +626,9 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 .finance-plan-column>.row{display:grid;grid-template-columns:minmax(0,1fr);justify-content:start;align-items:start;gap:8px}
 .finance-plan-column>.row h3{margin:0}
 .finance-plan-column>.row .btn{justify-self:start}
+
+
+/* Compact, consistently aligned Telegram reminder switches. */
+#telegram-preferences>label:has(input[type="checkbox"]){grid-column:auto;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);line-height:1.35}
+#telegram-preferences>label input[type="checkbox"]{flex:0 0 18px;width:18px!important;height:18px;margin:0;padding:0;accent-color:var(--accent)}
+@media(max-width:650px){#telegram-preferences>label:has(input[type="checkbox"]){grid-column:1/-1}}
