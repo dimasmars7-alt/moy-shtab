@@ -137,7 +137,7 @@
     const prompt = document.createElement("strong");
     prompt.textContent = "Выбери время";
     const hint = document.createElement("span");
-    hint.textContent = "Часы и минуты отдельно";
+    hint.textContent = "Шаг 30 минут";
     heading.append(prompt, hint);
     const preview = document.createElement("div");
     preview.className = "time-picker-large-preview";
@@ -202,6 +202,7 @@
       trigger.setAttribute("aria-expanded", String(opening));
       if (opening) {
         paint();
+        requestAnimationFrame(() => choices.querySelector('.time-picker-choice[aria-pressed="true"]')?.scrollIntoView({ block: "center" }));
         const rect = wrap.getBoundingClientRect();
         wrap.classList.toggle("opens-up", window.innerHeight - rect.bottom < 340 && rect.top > 340);
         wrap.classList.toggle("opens-left", window.innerWidth - rect.left < panel.offsetWidth + 12);
