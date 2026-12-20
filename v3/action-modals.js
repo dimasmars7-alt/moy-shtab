@@ -172,6 +172,13 @@
 
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
+    if (activeModal && !activeModal.overlay.hidden && target?.closest("#nav button[data-page], #nav .mobile-more-button, #mobile-more-panel button[data-page]")) {
+      activeModal.close(true);
+    }
+  }, true);
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
     const action = target?.closest("button");
     if (!action) return;
     if (["quick-add", "new-task", "calendar-add-task"].includes(action.id)) {
