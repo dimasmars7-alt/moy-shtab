@@ -972,3 +972,28 @@ li.empty-state{min-height:144px;padding:20px 22px}
 #routine-modal .time-picker-choice:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 #routine-modal .time-picker-choice[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
 @media(max-width:520px){#routine-modal .time-picker-list{max-height:260px;gap:5px}#routine-modal .time-picker-choice{min-height:40px}}
+
+
+/* Keep the event shortcut beside the calendar filter on narrow screens. */
+@media(max-width:650px){
+  .calendar-top>.top-actions:nth-child(2){
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    width:100%;flex-wrap:nowrap
+  }
+  .calendar-top>.top-actions:nth-child(2) #calendar-filter{width:100%;min-width:0}
+  .calendar-top>.top-actions:nth-child(2) #calendar-add-event{min-width:0;white-space:nowrap}
+}
+
+/* Give the selected-day mobile sheet a visible close control. */
+.calendar-detail{position:relative}
+.calendar-day-close[hidden]{display:none}
+.calendar-day-overlay .calendar-detail{
+  position:relative;width:min(760px,100%);max-height:min(90dvh,900px);
+  overflow:auto;overscroll-behavior:contain
+}
+.calendar-day-overlay .calendar-day-close{
+  position:absolute;top:10px;right:10px;z-index:3;display:grid;place-items:center;
+  width:36px;height:36px;min-height:36px;padding:0;border:1px solid var(--border);
+  border-radius:10px;background:var(--surface);color:var(--fg);font-size:22px;line-height:1
+}
+.calendar-day-overlay .calendar-detail> .row:first-child h2{padding-right:42px}
