@@ -951,3 +951,36 @@ li.empty-state{min-height:144px;padding:20px 22px}
   .time-picker-wrap.is-open .time-picker-list{gap:5px}
   .time-picker-wrap.is-open .time-picker-choice{height:auto!important;min-height:42px!important;font-size:13px}
 }
+
+
+/* Quiet holiday details that leave the planner controls clear. */
+main{position:relative}
+.holiday-garland{
+  position:absolute;z-index:3;top:3px;left:clamp(16px,4vw,58px);right:clamp(16px,4vw,58px);
+  height:22px;pointer-events:none;overflow:visible
+}
+.holiday-garland svg{display:block;width:100%;height:100%;overflow:visible}
+.holiday-garland-wire{fill:none;stroke:color-mix(in srgb,var(--accent) 72%,#b49a5d);stroke-width:2}
+.holiday-garland-bulb{stroke:color-mix(in srgb,var(--card) 70%,transparent);stroke-width:1.5}
+.holiday-garland-bulb.gold{fill:#ffd56a}.holiday-garland-bulb.red{fill:#f47772}
+.holiday-garland-bulb.teal{fill:#57d2be}.holiday-garland-bulb.blue{fill:#8bbdff}
+.holiday-garland-bulb{filter:drop-shadow(0 0 3px currentColor)}
+#page-title::after{content:"🎄";display:inline-block;margin-left:.32em;font-size:.72em;vertical-align:.06em}
+.holiday-snow{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.holiday-snowflake{
+  position:absolute;top:-8px;color:color-mix(in srgb,var(--fg) 48%,#fff);line-height:1;
+  text-shadow:0 0 5px color-mix(in srgb,var(--accent) 28%,transparent);
+  animation:holiday-snowfall linear infinite;will-change:transform
+}
+@keyframes holiday-snowfall{
+  from{transform:translate3d(0,-4vh,0) rotate(0deg)}
+  to{transform:translate3d(var(--sway),108vh,0) rotate(220deg)}
+}
+@media(max-width:650px){
+  .holiday-garland{top:1px;left:14px;right:14px;height:18px}
+  #page-title::after{font-size:.68em;margin-left:.24em}
+  .holiday-snow{z-index:4}
+}
+@media(prefers-reduced-motion:reduce){
+  .holiday-snowflake{animation:none}
+}
