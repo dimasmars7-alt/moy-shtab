@@ -653,16 +653,18 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 .calendar-now-label{position:absolute;left:5px;top:-14px;padding:2px 6px;border-radius:999px;background:#d83e4e;color:#fff;font-size:10px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 6px #0002}
 
 
-/* Illustrated motivational empty states across planner sections. */
-.empty-state{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:12px;min-height:88px;margin:5px 0;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--fg);list-style:none;text-align:left}
-.empty-state-art{display:block;width:68px;height:68px;flex:0 0 68px;border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:11px;background-color:#102238;background-image:url('./empty-states-sprite.png');background-size:300% 200%;background-repeat:no-repeat;box-shadow:0 5px 12px #0002}
+/* Rich, section-specific empty-state hero banners. */
+.empty-state{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 60px;align-content:center;align-items:start;gap:8px 14px;min-height:180px;margin:6px 0;padding:24px 26px;overflow:hidden;border:1px solid #31515c;border-radius:17px;background-color:#081923;background-image:linear-gradient(90deg,rgba(8,25,35,.97) 0%,rgba(8,25,35,.87) 48%,rgba(8,25,35,.33) 100%),url('./empty-hero.png');background-size:cover;background-position:center 55%;color:#fff;list-style:none;text-align:left;box-shadow:0 10px 24px #10243112}
+.empty-state-kicker{grid-column:1;align-self:end;color:#7ce6df;font-size:10px;font-weight:850;letter-spacing:.13em;line-height:1.3}
+.empty-state-copy{grid-column:1;display:grid;gap:7px;min-width:0;max-width:620px}
+.empty-state-copy strong{font-size:clamp(20px,2.2vw,27px);line-height:1.15;font-weight:820;color:#fff}
+.empty-state-copy>span{font-size:14px;line-height:1.5;color:#dce9ec}
+.empty-state-art{grid-column:2;grid-row:1/3;justify-self:end;align-self:start;display:block;width:54px;height:54px;border:1px solid #ffffff38;border-radius:15px;background-color:#102238;background-image:url('./empty-states-sprite.png');background-size:300% 200%;background-repeat:no-repeat;box-shadow:0 7px 18px #0004}
 .empty-state-task .empty-state-art{background-position:0 0}
 .empty-state-calendar .empty-state-art{background-position:50% 0}
 .empty-state-goal .empty-state-art{background-position:100% 0}
 .empty-state-finance .empty-state-art{background-position:0 100%}
 .empty-state-habit .empty-state-art{background-position:50% 100%}
 .empty-state-home .empty-state-art{background-position:100% 100%}
-.empty-state-copy{display:grid;gap:4px;min-width:0}
-.empty-state-copy strong{font-size:13px;line-height:1.3;font-weight:780;color:var(--fg)}
-.empty-state-copy>span{font-size:11px;line-height:1.4;color:var(--muted)}
-@media(max-width:650px){.empty-state{grid-template-columns:60px minmax(0,1fr);gap:10px;min-height:78px;padding:9px 10px}.empty-state-art{width:60px;height:60px;flex-basis:60px}.empty-state-copy strong{font-size:12px}.empty-state-copy>span{font-size:10px}}
+li.empty-state{min-height:144px;padding:20px 22px}
+@media(max-width:650px){.empty-state{grid-template-columns:minmax(0,1fr) 44px;gap:7px 10px;min-height:166px;padding:18px 16px;background-position:60% center}.empty-state-kicker{font-size:9px;letter-spacing:.11em}.empty-state-copy{gap:6px;max-width:calc(100% - 4px)}.empty-state-copy strong{font-size:20px;line-height:1.2}.empty-state-copy>span{font-size:13px;line-height:1.42}.empty-state-art{width:42px;height:42px;border-radius:12px}li.empty-state{min-height:145px;padding:17px 15px}}
