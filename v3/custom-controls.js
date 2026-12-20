@@ -55,7 +55,9 @@
       return false;
     };
     end.addEventListener("input", () => { end.dataset.rangeTouched = "true"; syncDuration(); });
+    end.addEventListener("change", () => { end.dataset.rangeTouched = "true"; syncDuration(); });
     start.addEventListener("input", () => syncDuration());
+    start.addEventListener("change", () => syncDuration());
     form.addEventListener("submit", event => { if (!syncDuration(true)) event.preventDefault(); }, true);
     return { start, end, duration };
   };
@@ -73,7 +75,7 @@
   const watchEditingHeading = (id, range) => {
     const heading = document.getElementById(id);
     if (heading && range) new MutationObserver(() => {
-      if (!heading.textContent.includes("Редактировать")) return;
+      if (!heading.textContent.includes("Редактировать") && !heading.textContent.includes("Изменить")) return;
       setTimeout(() => restoreRange(range), 0);
     }).observe(heading, { childList: true, characterData: true, subtree: true });
   };
