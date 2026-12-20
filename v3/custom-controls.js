@@ -1,11 +1,11 @@
 /* Custom, keyboard-friendly select menus and time pickers for МОЙ ШТАБ 3.0. */
 (() => {
-  const closeAll = (except) => document.querySelectorAll(".custom-select-wrap.is-open,.time-picker-wrap.is-open").forEach((wrap) => {
+  const closeAll = (except) => document.querySelectorAll(".custom-select-wrap.is-open,.time-picker-wrap.is-open,.date-picker-wrap.is-open").forEach((wrap) => {
     if (wrap !== except) close(wrap);
   });
   const close = (wrap) => {
     wrap.classList.remove("is-open", "opens-up");
-    const trigger = wrap.querySelector(".custom-select-trigger,.time-picker-trigger");
+    const trigger = wrap.querySelector(".custom-select-trigger,.time-picker-trigger,.date-picker-trigger");
     trigger?.setAttribute("aria-expanded", "false");
   };
   const makeSelect = (select) => {
@@ -260,7 +260,7 @@
   document.querySelectorAll("select").forEach(makeSelect);
   document.querySelectorAll("[data-time-picker]").forEach(makeTimePicker);
   document.addEventListener("click", (event) => {
-    if (!event.target.closest(".custom-select-wrap,.time-picker-wrap")) closeAll();
+    if (!event.target.closest(".custom-select-wrap,.time-picker-wrap,.date-picker-wrap")) closeAll();
   });
   document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeAll(); });
 })();
