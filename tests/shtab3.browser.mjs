@@ -22,7 +22,7 @@ let browser;
 try{
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const page=await browser.newPage({viewport:{width:1366,height:900}});
-  const failures=[];page.on('pageerror',err=>{console.log('PAGE ERROR',err.stack||err.message);failures.push(err.message)});
+  const failures=[];page.on('pageerror',err=>failures.push(err.message));
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
   assert.match(page.url(),/\/v3\//,'root opens clean-slate app');
   await page.locator('#nav button[data-page="tasks"]').click();
