@@ -71,7 +71,7 @@ function weekAgendaView(focus,records){
   const summary=items.length?tasks+' задач · '+events+' событий':'Свободно';
   const head=button(undefined,'week-agenda-head',()=>openDate(date));
   head.append(node('span',fmt(d,{weekday:'long'}),'week-agenda-weekday'),node('strong',d.getUTCDate(),'week-agenda-date'),node('span',summary,'week-agenda-count'));
-  if(date===today())head.append(node('span','Сегодня','week-agenda-today'));
+  if(date===today()){head.append(node('span','Сегодня','week-agenda-today'));const now=new Date();head.append(node('span','Сейчас '+timeOfMinute(now.getHours()*60+now.getMinutes()),'week-agenda-now'))}
   card.append(head);
   if(items.length){
    const preview=node('div',undefined,'week-agenda-preview');
@@ -117,8 +117,9 @@ function timelineView(focus,records){
 function updateCurrentTimeMarker(){
  const current=today(),lane=[...board.querySelectorAll('.time-lane')].find(item=>item.dataset.date===current),marker=board.querySelector('.calendar-now-marker');
  if(Boolean(lane)!==Boolean(marker)){render();return}
- if(!lane||!marker)return;
- const now=new Date(),minute=now.getHours()*60+now.getMinutes();marker.style.top=(minute*.8)+'px';marker.setAttribute('aria-label','Текущее время '+timeOfMinute(minute));marker.querySelector('.calendar-now-label').textContent=timeOfMinute(minute);
+ const now=new Date(),minute=now.getHours()*60+now.getMinutes(),label=timeOfMinute(minute);
+ if(lane&&marker){marker.style.top=(minute*.8)+'px';marker.setAttribute('aria-label','Текущее время '+label);marker.querySelector('.calendar-now-label').textContent=label}
+ const weeklyNow=board.querySelector('.week-agenda-now');if(weeklyNow)weeklyNow.textContent='Сейчас '+label;
 }
 function render(){
  if(!input.value)input.value=today();
@@ -127,14 +128,14 @@ function render(){
  const mobileWeek=mode==='week'&&window.matchMedia('(max-width:760px)').matches;$('page-calendar').classList.toggle('calendar-wide',mode==='week'&&!mobileWeek);
  const focus=parse(input.value),all=allRecords(),filter=$('calendar-filter').value,records=filter==='all'?all:all.filter(t=>t.kind===filter);
  $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?dayLabel(startOfWeek(focus))+' – '+dayLabel(shift(startOfWeek(focus),6))+' '+focus.getUTCFullYear():fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
- buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));$('calendar-today').textContent=mode==='day'||mode==='week'?'Сейчас':'Сегодня';
  if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else if(mobileWeek)weekAgendaView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const now=new Date(),nowMinute=now.getHours()*60+now.getMinutes(),todayInRange=today()>=first&&today()<=last;const minute=todayInRange?Math.max(0,nowMinute-60):times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
  renderAgenda(all);updateCurrentTimeMarker();
 }
 buttons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()}));
 function move(amount){const d=parse(input.value);if(mode==='year')d.setUTCFullYear(d.getUTCFullYear()+amount,0,1);else if(mode==='month')d.setUTCMonth(d.getUTCMonth()+amount,1);else d.setUTCDate(d.getUTCDate()+amount*(mode==='week'?7:1));select(key(d))}
 $('calendar-prev').addEventListener('click',()=>move(-1));$('calendar-next').addEventListener('click',()=>move(1));
-$('calendar-today').addEventListener('click',()=>select(today()));$('calendar-filter').addEventListener('change',render);
+$('calendar-today').addEventListener('click',()=>{const nowDate=today();select(nowDate);if(mode==='day'||mode==='week')requestAnimationFrame(()=>{if(mode==='week'&&window.matchMedia('(max-width:760px)').matches){board.querySelector('.week-agenda-day.is-today')?.scrollIntoView({behavior:'smooth',block:'center'});return}const marker=board.querySelector('.calendar-now-marker');if(marker)scroller.scrollTo({top:Math.max(0,marker.offsetTop-scroller.clientHeight*.42),behavior:'smooth'})})});$('calendar-filter').addEventListener('change',render);
 $('calendar-add-task').addEventListener('click',()=>window.lifeApp.newTask(input.value));
 $('calendar-add-event').addEventListener('click',()=>newEvent(input.value));
 input.addEventListener('change',render);document.addEventListener('life-data-change',render);render();setInterval(updateCurrentTimeMarker,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCurrentTimeMarker()});
