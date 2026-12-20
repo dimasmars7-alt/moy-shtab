@@ -907,10 +907,12 @@ li.empty-state{min-height:144px;padding:20px 22px}
   overflow:auto;padding:14px
 }
 .time-picker-current{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
   margin:0 0 8px;padding:8px 11px;border:1px solid var(--border);
-  border-radius:10px;background:var(--card);color:var(--muted);font-size:13px
+  border-radius:10px;background:var(--card);color:var(--muted);font:inherit;font-size:13px;text-align:left;cursor:pointer
 }
+.time-picker-current:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.time-picker-current:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .time-picker-current-value{color:var(--fg);font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
 .time-picker-large-preview{display:grid;place-items:center;margin:2px 0 9px;color:var(--accent);font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
 .time-picker-preview-value{font-size:26px;line-height:1.15}
