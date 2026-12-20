@@ -222,7 +222,7 @@
     const footer = document.createElement("div"); footer.className = "date-picker-footer";
     const todayBtn = document.createElement("button"); todayBtn.type = "button"; todayBtn.className = "date-picker-today"; todayBtn.textContent = "Сегодня"; footer.append(todayBtn);
     panel.append(toolbar, weekdays, days, footer); wrap.append(display, trigger, panel);
-    const parts = (iso) => { const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(iso || ""); return m ? { y:+m[1], m:+m[2]-1, d:+m[3] } : null; };
+    const parts = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? { y:+m[1], m:+m[2]-1, d:+m[3] } : null; };
     const iso = (y,m,d) => y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
     const fmt = (v) => { const p=parts(v); return p ? String(p.d).padStart(2,"0")+"."+String(p.m+1).padStart(2,"0")+"."+p.y : ""; };
     let shown = parts(input.value) || (() => { const d=new Date(); return {y:d.getFullYear(),m:d.getMonth(),d:d.getDate()}; })();
@@ -248,7 +248,7 @@
     Object.defineProperty(input, "value", { configurable: true, get() { return nativeValue.get.call(this); }, set(value) { nativeValue.set.call(this, value); display.value=fmt(value); const p=parts(value); if(p) shown=p; if(days.isConnected) render(); } });
     input.addEventListener("change",()=>{updateDisplay();shown=parts(input.value)||shown;render();});
     display.addEventListener("blur",()=>{
-      const raw=display.value.trim(), m=/^(\\d{1,2})[.\\/-](\\d{1,2})[.\\/-](\\d{4})$/.exec(raw);
+      const raw=display.value.trim(), m=/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(raw);
       if(m){const day=+m[1],month=+m[2],year=+m[3],d=new Date(year,month-1,day);if(d.getFullYear()===year&&d.getMonth()===month-1&&d.getDate()===day)choose(iso(year,month-1,day),false);else display.setAttribute("aria-invalid","true");}
       else if(raw===""){input.value="";updateDisplay();input.dispatchEvent(new Event("change",{bubbles:true}));}
       else display.setAttribute("aria-invalid","true");
