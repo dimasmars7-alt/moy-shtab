@@ -168,6 +168,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "time-picker-choice";
+      button.style.setProperty("min-height", "44px", "important");
       button.textContent = value;
       button.addEventListener("click", () => {
         write(hour, minute);

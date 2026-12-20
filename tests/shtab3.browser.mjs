@@ -99,6 +99,19 @@ try{
   assert.ok(moreLayout.children.every(button=>button.left>=button.parentLeft-1&&button.right<=button.parentRight+1),'More menu labels fit inside the panel');
 
   await page.evaluate(()=>window.lifeApp.openPage('calendar'));
+  await page.setViewportSize({width:320,height:720});
+  await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-trigger').click());
+  const pickerLayout=await page.locator('#event-time').evaluate(el=>{
+    const panel=el.closest('.time-picker-wrap').querySelector('.time-picker-panel'),list=panel.querySelector('.time-picker-list'),choice=list.querySelector('.time-picker-choice'),p=panel.getBoundingClientRect();
+    return {position:getComputedStyle(panel).position,left:p.left,right:p.right,viewport:document.documentElement.clientWidth,columns:getComputedStyle(list).gridTemplateColumns.split(' ').length,choiceHeight:choice.offsetHeight,scrollHeight:list.scrollHeight,clientHeight:list.clientHeight,overflowY:getComputedStyle(list).overflowY,maxHeight:getComputedStyle(list).maxHeight};
+  });
+  assert.equal(pickerLayout.position,'fixed','mobile time picker opens as a bottom sheet');
+  assert.ok(pickerLayout.left>=-1&&pickerLayout.right<=pickerLayout.viewport+1,'mobile time picker stays within the screen');
+  assert.equal(pickerLayout.columns,3,'mobile time choices use a tidy three-column grid');
+  assert.equal(pickerLayout.overflowY,'auto','long time list scrolls inside its own panel');
+  assert.notEqual(pickerLayout.maxHeight,'none','time list has a bounded mobile height');
+  await page.locator('#event-time').evaluate(el=>el.closest('.time-picker-wrap').querySelector('.time-picker-footer .btn').click());
+  await page.setViewportSize({width:390,height:844});
   const filterBox=await page.locator('#calendar-filter').evaluate(el=>{const a=el.closest('.custom-select-wrap').getBoundingClientRect(),b=document.getElementById('calendar-add-event').getBoundingClientRect();return {filterRight:a.right,buttonLeft:b.left,buttonRight:b.right,viewport:document.documentElement.clientWidth}});
   assert.ok(filterBox.filterRight<=filterBox.buttonLeft+1&&filterBox.buttonRight<=filterBox.viewport+1,'event shortcut sits beside the filter without overflowing');
   await page.locator('#calendar-date').evaluate(el=>{el.value='2026-12-29';el.dispatchEvent(new Event('change',{bubbles:true}))});
