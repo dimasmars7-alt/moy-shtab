@@ -597,3 +597,15 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 /* Quick reschedule action for unfinished tasks. */
 .task-move-tomorrow{border-color:color-mix(in srgb,var(--accent) 34%,var(--border))!important;color:var(--accent)!important;font-weight:650}
 @media(max-width:650px){.task-move-tomorrow{min-height:38px!important}}
+
+
+/* PWA install help in settings. */
+#app-install-card .app-install-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#app-install-card .app-install-head h2{margin:2px 0 0}
+#app-install-card #pwa-install-button[hidden]{display:none!important}
+#app-install-card #pwa-install-status{margin:12px 0}
+#app-install-card .app-install-guides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#app-install-card .app-install-guides>div{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface);font-size:13px}
+#app-install-card .app-install-guides strong{color:var(--fg)}
+#app-install-card .app-install-guides span{color:var(--muted)}
+@media(max-width:650px){#app-install-card{padding:14px}.app-install-head{align-items:flex-start!important;flex-direction:column}.app-install-guides{grid-template-columns:1fr!important}}
