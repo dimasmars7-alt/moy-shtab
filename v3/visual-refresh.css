@@ -544,3 +544,16 @@ input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
 #page-home .home-done-section[open] summary:after{content:"−";transform:none;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 .add-action-icon{display:inline-grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font-size:16px;font-weight:500;line-height:1}
 .btn:has(.add-action-icon){display:inline-flex;align-items:center;justify-content:center;gap:7px}
+
+/* Floating active-task panel sits just above the phone navigation. */
+.task-timer-dock{display:none}
+.task-timer-dock[hidden]{display:none!important}
+@media(max-width:760px){
+  .task-timer-dock{position:fixed;z-index:99;left:8px;right:8px;bottom:calc(74px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));border-radius:14px;background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.24);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .task-timer-dock-info{display:grid;min-width:0;gap:2px}
+  .task-timer-dock-caption{color:var(--accent);font-size:9px;font-weight:800;letter-spacing:.11em;line-height:1.15}
+  .task-timer-dock-title{overflow:hidden;color:var(--fg);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+  .task-timer-dock-actions{display:flex;align-items:center;gap:5px}
+  .task-timer-dock-clock{min-width:48px;color:var(--accent);font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center}
+  .task-timer-dock-pause,.task-timer-dock-finish{min-height:34px;padding:6px 8px;border-radius:9px;font-size:11px;white-space:nowrap}
+}
