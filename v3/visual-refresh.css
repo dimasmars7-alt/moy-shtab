@@ -436,3 +436,37 @@ body.modal-open{overflow:hidden}
   #nav .mobile-page-label::after{font-size:9px}
   #nav .mobile-more-panel{grid-template-columns:1fr}
 }
+
+
+/* Home task summary: separate open and completed work, with compact empty states. */
+#page-home .home-task-progress{display:grid;gap:8px;margin:2px 0 15px}
+#page-home .home-task-progress-label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;font-weight:650}
+#page-home .home-task-progress-label #today-task-summary{color:var(--fg)}
+#page-home .home-task-progress-label #home-task-rate{color:var(--accent);font-variant-numeric:tabular-nums}
+#page-home .home-task-progress .progress{height:6px;margin:0}
+#page-home .home-task-section{margin-top:13px}
+#page-home .home-task-section-head,#page-home .home-done-section summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#page-home .home-task-section h3,#page-home .home-done-section summary{margin:0;color:var(--fg);font-size:13px;font-weight:730}
+#page-home .home-task-count{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 7px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#page-home #home-open-tasks,#page-home #home-done-tasks{margin:7px 0 0}
+#page-home #home-open-tasks li.task-item,#page-home #home-done-tasks li.task-item{border-radius:11px;background:var(--surface)}
+#page-home #home-done-tasks li.task-item{opacity:.78}
+#page-home #home-open-tasks>li.sub:only-child,#page-home #home-done-tasks>li.sub:only-child{min-height:0;padding:7px 0;border:0;background:transparent;color:var(--muted);font-size:12px}
+#page-home .home-done-section{padding-top:11px;border-top:1px solid var(--border)}
+#page-home .home-done-section summary{list-style:none;cursor:pointer}
+#page-home .home-done-section summary::-webkit-details-marker{display:none}
+#page-home .home-done-section summary:after{content:"⌄";margin-left:auto;color:var(--muted);font-size:16px;transition:transform .16s ease}
+#page-home .home-done-section[open] summary:after{transform:rotate(180deg)}
+#page-home .home-done-section summary .home-task-count{margin-left:auto}
+#page-home .home-task-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;color:var(--muted);font-size:11px;line-height:1.4}
+#page-home .home-task-meta>[hidden]{display:none}
+@media(max-width:650px){
+  #page-home>.home-primary{padding:14px}
+  #page-home .home-primary .row{margin-bottom:9px}
+  #page-home .home-primary .row .btn{min-height:36px;font-size:12px}
+  #page-home .home-task-progress{margin-bottom:12px}
+  #page-home .home-task-section{margin-top:10px}
+  #page-home>.home-finance,#page-home>.home-events,#page-home>.home-goals,#page-home>.home-habits{padding:14px;min-height:0}
+  #page-home .home-finance .kpi{margin:12px 0 4px}
+  #page-home .home-finance .sub{margin-top:10px}
+}
