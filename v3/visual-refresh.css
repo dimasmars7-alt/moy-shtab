@@ -529,3 +529,18 @@ body.modal-open{overflow:hidden}
   .task-timer-controls{gap:6px;flex-wrap:wrap;margin-left:26px;width:calc(100% - 26px);flex-basis:calc(100% - 26px)}
   .task-timer-toggle,.task-timer-finish{min-height:36px;padding:7px 10px}
 }
+
+/* Unified checkboxes, disclosure controls and add-action marks. */
+input[type="checkbox"]{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;flex:0 0 20px;width:20px;height:20px;margin:0;border:1.5px solid var(--line);border-radius:6px;background:var(--field);color:#08242a;vertical-align:middle;cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+input[type="checkbox"]::after{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg) scale(0);transition:transform .14s ease}
+input[type="checkbox"]:checked{border-color:var(--accent);background:var(--accent)}
+input[type="checkbox"]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+input[type="checkbox"]:hover{border-color:var(--accent)}
+input[type="checkbox"]:disabled{opacity:.55;cursor:not-allowed}
+#page-home .home-done-section summary{list-style:none}
+#page-home .home-done-section summary::marker{content:""}
+#page-home .home-done-section summary::-webkit-details-marker{display:none}
+#page-home .home-done-section summary:after{content:"+";display:grid;place-items:center;width:26px;height:26px;margin-left:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--muted);font-size:17px;font-weight:600;line-height:1;transform:none}
+#page-home .home-done-section[open] summary:after{content:"−";transform:none;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.add-action-icon{display:inline-grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;font-size:16px;font-weight:500;line-height:1}
+.btn:has(.add-action-icon){display:inline-flex;align-items:center;justify-content:center;gap:7px}
