@@ -292,3 +292,68 @@ header .pill{min-height:38px;padding:7px 12px;background:var(--surface);border-c
 
 /* Keep the time selector above adjacent dashboard cards while it is open. */
 .task-editor:has(.time-picker-wrap.is-open),.calendar-editor:has(.time-picker-wrap.is-open){position:relative;z-index:100}
+
+
+/* Shared checklist and empty-state styling for the 3.14 visual pass. */
+input[type="checkbox"]{
+  appearance:none;-webkit-appearance:none;
+  display:inline-grid;place-content:center;flex:0 0 18px;
+  width:18px;height:18px;margin:0;
+  border:1.5px solid var(--line);border-radius:6px;
+  background:var(--field);color:#082129;vertical-align:middle;
+  cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease
+}
+input[type="checkbox"]::before{
+  content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;
+  transform:rotate(-45deg) scale(0);transform-origin:center;transition:transform .14s ease
+}
+input[type="checkbox"]:checked{border-color:transparent;background:linear-gradient(135deg,var(--accent2),var(--accent))}
+input[type="checkbox"]:checked::before{transform:rotate(-45deg) scale(1)}
+:root[data-theme="light"] input[type="checkbox"]:checked{color:#fff}
+input[type="checkbox"]:hover{border-color:var(--accent)}
+input[type="checkbox"]:focus-visible{outline:0;box-shadow:0 0 0 4px var(--focus)}
+input[type="checkbox"]:disabled{opacity:.5;cursor:not-allowed}
+.list li{min-width:0;overflow-wrap:anywhere}
+.list label{min-height:38px;cursor:pointer}
+.list li:has(> label){transition:border-color .16s ease,background .16s ease}
+.list li:has(> label):hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+.list .item-actions{display:inline-flex;align-items:center;gap:6px;flex:none}
+.list .item-actions button{min-height:34px;border-radius:9px}
+.list > li.sub:only-child,
+.goal-empty,
+#budget-breakdown > p:only-child{
+  display:grid;place-items:center;min-height:92px;padding:18px;
+  border:1px dashed var(--border);border-radius:13px;
+  background:color-mix(in srgb,var(--surface) 72%,transparent);
+  color:var(--muted);text-align:center;line-height:1.5
+}
+.goal-empty{min-height:112px}
+#page-home .goal-empty{padding:18px}
+#page-calendar,#page-tasks,#page-goals,#page-finance,#page-habits,#page-homeProjects,#page-purchases,#page-settings{align-content:start;align-items:start}
+#page-calendar > .card,#page-tasks > .card,#page-goals > .card,#page-finance > .card,
+#page-habits > .card,#page-homeProjects > .card,#page-purchases > .card,#page-settings > .card{min-width:0}
+.calendar-top{min-width:0;flex-wrap:wrap}
+.calendar-top strong{min-width:0;overflow-wrap:anywhere}
+.calendar-scroll{max-width:100%}
+.calendar-cell{min-width:0}
+@media(max-width:650px){
+  .list{gap:7px}
+  .list li{padding:10px 11px}
+  .list .item-actions{gap:4px}
+  .list .item-actions button{padding-inline:8px;font-size:12px}
+  #page-calendar:not(.calendar-wide) .calendar-scroll{overflow-x:hidden}
+  #page-calendar:not(.calendar-wide) .calendar-grid{
+    grid-template-columns:repeat(7,minmax(0,1fr));min-width:0;gap:4px;padding:7px
+  }
+  #page-calendar:not(.calendar-wide) .calendar-cell{
+    min-height:clamp(68px,19vw,84px);padding:6px 4px;border-radius:9px;font-size:12px
+  }
+  #page-calendar:not(.calendar-wide) .calendar-event{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    white-space:normal;line-height:1.25;padding:3px 4px;font-size:9px
+  }
+  #page-calendar.calendar-wide .calendar-scroll{overflow-x:auto}
+  #page-calendar.calendar-wide .calendar-board{min-width:700px}
+  .calendar-top .top-actions{gap:6px}
+  .calendar-top .btn{min-width:40px;padding-inline:9px}
+}
