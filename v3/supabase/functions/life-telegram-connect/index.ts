@@ -17,7 +17,7 @@ Deno.serve(async(req)=>{
   if(action==='connect'){
     const code=secureRandomHex(24);
     const hash=await hashCode(code);
-    const username='My_tarusov_tracker_bot';
+    const username=env('TELEGRAM_BOT_USERNAME').replace(/^@/,'');
     if(!/^[A-Za-z0-9_]{5,32}$/.test(username))throw Error('Incorrect bot username');
     await database('life_telegram_links?on_conflict=user_id',{method:'POST',
       prefer:'resolution=merge-duplicates,return=minimal',
