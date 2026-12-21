@@ -14,6 +14,14 @@ function sectionChanges(before,after){
  if(a.preferences?.theme!==b.preferences?.theme)changed.push('тема');
  return changed;
 }
+function hasPlannerContent(value){
+ const data=unpack(value).data||{};
+ const arrays=['tasks','goals','routineBlocks','closePeople','events','improvements','transactions','purchases'];
+ if(arrays.some(key=>Array.isArray(data[key])&&data[key].length))return true;
+ const objects=['checks','budgets','monthlyPlans'];
+ if(objects.some(key=>data[key]&&typeof data[key]==='object'&&Object.keys(data[key]).length))return true;
+ return !!data.opening;
+}
 function stamp(value=new Date()){return new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(value)}
 function tell(message){status.textContent=message;const value=String(message);status.dataset.syncState=/^(✓|Синхронизация активна)/.test(value)?'synced':/(Ошибка|Конфликт|не удалось|не удалась)/i.test(value)?'error':/(ожидает|Облако ·|Облачная копия пуста)/i.test(value)?'pending':'info'}
 function readBackups(){try{return JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]')}catch{return []}}
@@ -81,12 +89,26 @@ async function run(action){
  }finally{busy=false;refreshUi()}
 }
 async function refreshRevision(){
- const remote=await cloud.readState();
+ const remote=await cloud.readState(),local=snapshot();
  revision=remote?Number(remote.revision):0;
  lastSyncedState=remote?.payload||null;
- synced=!!remote&&sectionChanges(lastSyncedState,snapshot()).length===0;
- if(synced){tell('✓ Синхронизация активна · облачная версия '+revision+' · '+stamp(new Date(remote.updated_at)));startInboxPolling()}
- else tell(remote?'Облако · версия '+revision+' · копия от '+stamp(new Date(remote.updated_at))+' · выбери загрузить или сохранить.':'Облачная копия пуста · первая синхронизация ещё не выполнена.');
+ if(remote&&sectionChanges(lastSyncedState,local).length===0){
+  synced=true;tell('✓ Синхронизация активна · облачная версия '+revision+' · '+stamp(new Date(remote.updated_at)));startInboxPolling();return;
+ }
+ const localHas=hasPlannerContent(local),cloudHas=remote&&hasPlannerContent(remote.payload);
+ if(!remote||(localHas&&!cloudHas)){
+  synced=false;
+  tell(localHas?'Облако пустое, а на устройстве есть записи. Отправляю локальную копию…':'Облачная копия пуста · первая синхронизация ещё не выполнена.');
+  if(localHas)await upload(true);
+  return;
+ }
+ if(!localHas&&cloudHas){
+  if(!saveBackup(local,'Перед автоматическим получением при входе'))throw Error('Получение отменено: не удалось сохранить локальную копию.');
+  synced=false;applySnapshot(remote.payload);revision=Number(remote.revision);lastSyncedState=structuredClone(unpack(remote.payload));synced=true;
+  tell('✓ Получено из облака при входе · '+stamp(new Date(remote.updated_at))+' · версия '+revision);startInboxPolling();return;
+ }
+ synced=false;
+ tell('На устройстве и в облаке есть разные записи. Выбери копию один раз в разделе «Синхронизация»; после этого изменения будут переноситься автоматически.');
 }
 async function syncTelegramInbox(){
  if(importing||!synced||!cloud.signedIn())return;
@@ -145,14 +167,13 @@ $('cloud-login-form').addEventListener('submit',e=>{e.preventDefault();run(async
  if(password.length<8)throw Error('Пароль должен содержать не менее 8 символов');
  await cloud.login(email,password);$('cloud-login-password').value='';
  document.dispatchEvent(new Event('life-cloud-auth'));
- await refreshRevision();
 })});
 $('cloud-signup').addEventListener('click',()=>run(async()=>{
  const mail=$('cloud-login-email').value.trim(),pass=$('cloud-login-password').value;
  if(pass.length<8)throw Error('Пароль должен содержать не менее 8 символов');
  const response=await cloud.signup(mail,pass);$('cloud-login-password').value='';
  tell(response.confirmationRequired?'Проверь почту для подтверждения регистрации. Затем войди в аккаунт.':'Аккаунт создан. Сначала выбери способ первоначальной синхронизации.');
- if(cloud.signedIn()){document.dispatchEvent(new Event('life-cloud-auth'));await refreshRevision();}
+ if(cloud.signedIn())document.dispatchEvent(new Event('life-cloud-auth'));
 }));
 $('cloud-logout').addEventListener('click',()=>{
  clearTimeout(timer);clearInterval(inboxTimer);cloud.logout();document.dispatchEvent(new Event('life-cloud-auth'));revision=null;synced=false;tell('Выход выполнен. Локальные данные остались на устройстве.');refreshUi();
