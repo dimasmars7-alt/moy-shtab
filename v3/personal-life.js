@@ -15,14 +15,55 @@
   const clearError = host => host.querySelector('.personal-form-error')?.remove();
   const dateLabel = value => value ? new Date(value+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}) : '';
   function ensure(s){if(!Array.isArray(s.routineBlocks))s.routineBlocks=[];if(!Array.isArray(s.closePeople))s.closePeople=[];return s}
+  let routineDayFilter='today';
+  function timeMinutes(value){const match=/^(\\d{2}):(\\d{2})$/.exec(String(value||''));if(!match)return null;const h=Number(match[1]),m=Number(match[2]);return h<24&&m<60?h*60+m:null}
+  function routinePieces(item){
+    const start=timeMinutes(item.startTime),duration=Number(item.duration);if(start===null||!Number.isFinite(duration)||duration<=0)return[];
+    const end=start+Math.min(duration,1440),pieces=[];
+    for(const day of new Set((Array.isArray(item.days)?item.days:[]).map(Number).filter(d=>Number.isInteger(d)&&d>=0&&d<=6))){
+      pieces.push({day,start,end:Math.min(end,1440)});
+      if(end>1440)pieces.push({day:(day+1)%7,start:0,end:end-1440});
+    }
+    return pieces.filter(piece=>piece.end>piece.start)
+  }
+  function routineOverlaps(blocks){
+    const pairs=[];
+    for(let i=0;i<blocks.length;i++)for(let j=i+1;j<blocks.length;j++){
+      const left=routinePieces(blocks[i]),right=routinePieces(blocks[j]);
+      for(const a of left)for(const b of right)if(a.day===b.day&&a.start<b.end&&b.start<a.end){
+        const key=[String(blocks[i].id),String(blocks[j].id),a.day].sort().join('|');
+        if(!pairs.some(pair=>pair.key===key)){pairs.push({key,a:blocks[i],b:blocks[j],day:a.day})}
+      }
+    }
+    return{pairs}
+  }
   function renderSchedule(){
-    const s=ensure(state()),list=$('routine-list');list.replaceChildren();
-    if(!s.routineBlocks.length){list.append(window.shtabEmptyState('calendar','Задай опорные часы дня','Например: работа 09:00–18:00, обед 13:00–14:00, дорога. Это займёт время в календаре, но не станет рабочей задачей.'));return}
-    s.routineBlocks.forEach(item=>{
+    const s=ensure(state()),list=$('routine-list'),warning=$('routine-overlap-warning'),blocks=s.routineBlocks;
+    list.replaceChildren();
+    const weekdayToday=(new Date().getDay()+6)%7,activeDay=routineDayFilter==='today'?weekdayToday:Number(routineDayFilter);
+    document.querySelectorAll('[data-routine-filter]').forEach(button=>{
+      const filter=button.dataset.routineFilter,selected=filter===routineDayFilter;
+      button.setAttribute('aria-pressed',String(selected));
+      if(filter==='today')button.textContent='Сегодня · '+dayNames[weekdayToday]
+    });
+    if(!blocks.length){warning.hidden=true;list.append(window.shtabEmptyState('calendar','Задай опорные часы дня','Добавь повторяющиеся блоки один раз — они появятся только в выбранные дни.'));return}
+    const overlaps=routineOverlaps(blocks),visiblePairs=overlaps.pairs.filter(pair=>routineDayFilter==='all'||pair.day===activeDay),visibleOverlapIds=new Set(visiblePairs.flatMap(pair=>[String(pair.a.id),String(pair.b.id)]));
+    warning.hidden=!visiblePairs.length;
+    warning.replaceChildren();
+    if(visiblePairs.length){
+      warning.append(escText('strong','Пересечения по времени'));
+      const summary=escText('span',visiblePairs.map(pair=>'«'+pair.a.title+'» и «'+pair.b.title+'» · '+dayNames[pair.day]).join('; '));
+      warning.append(summary)
+    }
+    const visible=blocks.filter(item=>routineDayFilter==='all'||(Array.isArray(item.days)&&item.days.map(Number).includes(activeDay)))
+      .slice().sort((a,b)=>String(a.startTime||'').localeCompare(String(b.startTime||'')));
+    if(!visible.length){list.append(escText('li','На этот день блоков нет. Выбери другой день или добавь новый.','routine-empty-day'));return}
+    visible.forEach(item=>{
       const li=document.createElement('li'),row=escText('article',undefined,'personal-row'),main=escText('div',undefined,'personal-row-main');li.dataset.routineId=String(item.id);
-      const startMinutes=Number((item.startTime||'').slice(0,2))*60+Number((item.startTime||'').slice(3,5)),endMinutes=startMinutes+(Number(item.duration)||0),endTime=Number.isFinite(endMinutes)?String(Math.floor(endMinutes/60)%24).padStart(2,'0')+':'+String(endMinutes%60).padStart(2,'0'):'';
+      const startMinutes=timeMinutes(item.startTime),endMinutes=startMinutes===null?null:startMinutes+(Number(item.duration)||0),endTime=endMinutes===null?'':String(Math.floor(endMinutes/60)%24).padStart(2,'0')+':'+String(endMinutes%60).padStart(2,'0');
       main.append(escText('strong',item.title),escText('span',(item.startTime||'')+(endTime?'–'+endTime:'')+' · '+(item.days||[]).map(d=>dayNames[d]).join(', '),'personal-meta'));
       if(item.category)main.append(escText('span',item.category,'personal-chip'));
+      if(visibleOverlapIds.has(String(item.id)))main.append(escText('span','Есть пересечение','routine-overlap-tag'));
       if(item.note)main.append(escText('p',item.note,'personal-meta'));
       const actions=escText('div',undefined,'item-actions'),edit=escText('button','Изменить'),del=escText('button','Удалить');
       edit.type=del.type='button';edit.addEventListener('click',()=>editRoutine(item.id));del.addEventListener('click',()=>removeRoutine(item.id));
@@ -50,9 +91,10 @@
     })
   }
   function resetRoutine(){ $('routine-form').reset();$('routine-start-date').value=today();$('routine-submit').textContent='Добавить в расписание';$('routine-form-heading').textContent='Добавить блок распорядка';$('routine-cancel').hidden=false;$('routine-form').dataset.edit='';document.querySelectorAll('[data-routine-day]').forEach(x=>x.checked=[0,1,2,3,4].includes(Number(x.value)));clearError($('routine-form')); }
-  function openRoutine(){resetRoutine();if($('routine-modal'))$('routine-modal').showModal();$('routine-title').focus()}
+  function showRoutineModal(){const modal=$('routine-modal');if(!modal)return false;if(!modal.open)modal.showModal();return true}
+  function openRoutine(){resetRoutine();showRoutineModal();$('routine-title').focus()}
   function closeRoutine(){if($('routine-modal')?.open)$('routine-modal').close();resetRoutine()}
-  function editRoutine(itemId){const item=ensure(state()).routineBlocks.find(x=>String(x.id)===String(itemId));if(!item)return;const f=$('routine-form');f.dataset.edit=String(itemId);$('routine-title').value=item.title||'';$('routine-start').value=item.startTime||'';$('routine-duration').value=item.duration||60;$('routine-start-date').value=item.startDate||today();$('routine-category').value=item.category||'Личный распорядок';$('routine-note').value=item.note||'';document.querySelectorAll('[data-routine-day]').forEach(x=>x.checked=(item.days||[]).includes(Number(x.value)));$('routine-submit').textContent='Сохранить расписание';$('routine-form-heading').textContent='Изменить блок расписания';$('routine-cancel').hidden=false;if($('routine-modal'))$('routine-modal').showModal();else f.scrollIntoView({behavior:'smooth',block:'start'});$('routine-title').focus();}
+  function editRoutine(itemId){const item=ensure(state()).routineBlocks.find(x=>String(x.id)===String(itemId));if(!item)return;const f=$('routine-form');f.dataset.edit=String(itemId);$('routine-title').value=item.title||'';$('routine-start').value=item.startTime||'';$('routine-duration').value=item.duration||60;$('routine-start-date').value=item.startDate||today();$('routine-category').value=item.category||'Личный распорядок';$('routine-note').value=item.note||'';document.querySelectorAll('[data-routine-day]').forEach(x=>x.checked=(item.days||[]).includes(Number(x.value)));$('routine-submit').textContent='Сохранить расписание';$('routine-form-heading').textContent='Изменить блок расписания';$('routine-cancel').hidden=false;if(!showRoutineModal())f.scrollIntoView({behavior:'smooth',block:'start'});$('routine-title').focus();}
   function removeRoutine(itemId){if(!confirm('Удалить этот блок из расписания?'))return;const s=ensure(state());s.routineBlocks=s.routineBlocks.filter(x=>String(x.id)!==String(itemId));save(s)}
   function resetPerson(){ $('person-form').reset();$('person-form').dataset.edit='';$('person-submit').textContent='Добавить человека';$('person-cancel').hidden=true;clearError($('person-form')); }
   function editPerson(personId){const person=ensure(state()).closePeople.find(x=>String(x.id)===String(personId));if(!person)return;const f=$('person-form');f.dataset.edit=String(personId);$('person-name').value=person.name||'';$('person-relation').value=person.relation||'';$('person-birthday').value=person.birthday||'';$('person-note').value=person.note||'';$('person-submit').textContent='Сохранить человека';$('person-cancel').hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});}
@@ -62,6 +104,7 @@
   function resetDate(){ $('relationship-date-form').reset();$('relationship-date-form').dataset.edit='';$('date-submit').textContent='Сохранить дату';clearError($('relationship-date-form')); }
   $('routine-form').addEventListener('submit',e=>{e.preventDefault();const title=$('routine-title').value.trim(),start=$('routine-start').value, duration=Number($('routine-duration').value),days=[...document.querySelectorAll('[data-routine-day]:checked')].map(x=>Number(x.value));if(!title||!start||!duration||!days.length){formError($('routine-form'),'Укажи название, время, длительность и хотя бы один день недели.');return}const s=ensure(state()),edit=$('routine-form').dataset.edit,fields={title,startTime:start,duration,days,startDate:$('routine-start-date').value||today(),category:$('routine-category').value,note:$('routine-note').value.trim()};if(edit){const item=s.routineBlocks.find(x=>String(x.id)===edit);if(item)Object.assign(item,fields)}else s.routineBlocks.push({id:id(),...fields});if($('routine-modal')?.open)$('routine-modal').close();resetRoutine();save(s)});
   $('routine-open')?.addEventListener('click',openRoutine);
+  $('routine-day-filter')?.addEventListener('click',event=>{const button=event.target.closest('[data-routine-filter]');if(!button)return;routineDayFilter=button.dataset.routineFilter;renderSchedule()});
   $('routine-cancel').addEventListener('click',closeRoutine);
   $('routine-modal-close')?.addEventListener('click',closeRoutine);
   $('routine-modal')?.addEventListener('click',event=>{if(event.target===$('routine-modal'))closeRoutine()});
