@@ -76,7 +76,7 @@ async function run(action){
   if(/REVISION_CONFLICT|revision|version/i.test(message)){
    const pending=sectionChanges(lastSyncedState,snapshot());
    revision=null;synced=false;
-   tell('Конфликт версий: телефонные данные остались на этом устройстве. Нажми «Сохранить в облако» ещё раз, чтобы перечитать версию и подтвердить отправку этой копии. Для обратного переноса выбери «Загрузить из облака». Локально изменены: '+(pending.join(', ')||'разделы планера')+'.');
+   tell('Конфликт версий: данные остались на этом устройстве. Нажми «Отправить устройство → облако» — приложение проверит свежую версию и запросит подтверждение. Локально изменены: '+(pending.join(', ')||'разделы планера')+'.');
   }else tell('Ошибка: '+message)
  }finally{busy=false;refreshUi()}
 }
@@ -161,12 +161,24 @@ async function upload(silent=false){
  if(!cloud.signedIn())return;
  const current=snapshot();
  if(!saveBackup(current,'Перед отправкой копии в облако'))throw Error('Отправка отменена: не удалось сохранить резервную копию на устройстве.');
- if(revision===null)await refreshRevision();
- if(!silent&&!await ask('Сохранить данные в облако?','Локальная версия заменит текущую облачную копию, если её никто не изменил.','Сохранить'))return;
+ const remote=await cloud.readState(),latestRevision=remote?Number(remote.revision):0;
  const changed=sectionChanges(lastSyncedState,current);
- const row=await cloud.writeState(current,revision);
+ const cloudChanged=!!remote&&!!lastSyncedState&&sectionChanges(lastSyncedState,remote.payload).length>0;
+ const revisionChanged=revision!==null&&latestRevision!==Number(revision);
+ if(silent&&(cloudChanged||revisionChanged)){
+  revision=null;synced=false;
+  tell('Облако изменилось на другом устройстве. Текущие данные сохранены здесь. Нажми «Отправить устройство → облако» и подтверди замену облачной копии.');
+  return;
+ }
+ if(!silent){
+  const hasConflict=cloudChanged||revisionChanged;
+  const title=hasConflict?'Облачная версия изменилась':'Отправить данные в облако?';
+  const message=hasConflict?'Отправить копию с этого устройства и заменить текущую облачную версию? Данные на этом устройстве останутся сохранены.':'Текущие данные с этого устройства будут отправлены в облако.';
+  if(!await ask(title,message,hasConflict?'Отправить эту копию':'Отправить'))return;
+ }
+ const row=await cloud.writeState(current,latestRevision);
  revision=Number(row.revision);synced=true;lastSyncedState=structuredClone(current);
- tell('✓ Синхронизировано · '+stamp()+' · перенесено: '+(changed.join(', ')||'изменений не было')+' · версия '+revision);
+ tell('✓ Синхронизировано · '+stamp()+' · отправлено: '+(changed.join(', ')||'изменений не было')+' · версия '+revision);
  startInboxPolling();
 }
 saveBtn.addEventListener('click',()=>run(()=>upload(false)));
