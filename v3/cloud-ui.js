@@ -82,10 +82,9 @@ async function run(action){
  if(busy)return;busy=true;refreshUi();
  try{await action()}catch(error){
   const message=String(error.message||error);
-  if(/REVISION_CONFLICT|revision|version/i.test(message)){
-   const pending=sectionChanges(lastSyncedState,snapshot());
+  if(/REVISION_CONFLICT/i.test(message)){
    revision=null;synced=false;
-   tell('Конфликт версий: данные остались на этом устройстве. Нажми «Отправить устройство → облако» — приложение проверит свежую версию и запросит подтверждение. Локально изменены: '+(pending.join(', ')||'разделы планера')+'.');
+   try{await resolveConflict(snapshot())}catch(conflictError){tell('Конфликт не разрешён. Данные этого устройства сохранены; повтори синхронизацию после проверки соединения. '+String(conflictError.message||conflictError))}
   }else tell('Ошибка: '+message)
  }finally{busy=false;refreshUi()}
 }
@@ -187,6 +186,26 @@ $('cloud-signup').addEventListener('click',()=>run(async()=>{
 $('cloud-logout').addEventListener('click',()=>{
  clearTimeout(timer);clearInterval(inboxTimer);cloud.logout();document.dispatchEvent(new Event('life-cloud-auth'));revision=null;synced=false;tell('Выход выполнен. Локальные данные остались на устройстве.');refreshUi();
 });
+async function resolveConflict(local=snapshot(),remote=null){
+ if(!cloud.signedIn())return;
+ remote=remote||await cloud.readState();
+ const localChanges=sectionChanges(lastSyncedState,local);
+ const cloudChanges=remote?sectionChanges(lastSyncedState,remote.payload):[];
+ const choice=await ask('Конфликт синхронизации','На устройстве изменены: '+(localChanges.join(', ')||'нет отличий')+'. В облаке: '+(cloudChanges.join(', ')||'нет доступных отличий')+'. Выбери копию для продолжения.', 'Оставить данные устройства','Получить данные из облака','device','cloud');
+ if(choice==='device'){
+  if(!saveBackup(local,'Перед разрешением конфликта'))throw Error('Не удалось создать резервную копию устройства.');
+  const latest=await cloud.readState();
+  const row=await saveWithRevisionRetry(local,latest?Number(latest.revision):0,true);
+  revision=Number(row.revision);lastSyncedState=structuredClone(local);synced=true;
+  tell('✓ Конфликт разрешён · сохранена копия устройства · версия '+revision);startInboxPolling();return;
+ }
+ if(choice==='cloud'&&remote){
+  if(!saveBackup(local,'Перед разрешением конфликта'))throw Error('Не удалось создать резервную копию устройства.');
+  applySnapshot(remote.payload);revision=Number(remote.revision);lastSyncedState=structuredClone(unpack(remote.payload));synced=true;
+  tell('✓ Конфликт разрешён · получена облачная копия · версия '+revision);startInboxPolling();return;
+ }
+ tell('Конфликт оставлен без изменений. Обе копии сохранены.');
+}
 async function saveWithRevisionRetry(payload,expectedRevision,allowRetry){
  try{return await cloud.writeState(payload,expectedRevision)}catch(error){
   if(!allowRetry||!/REVISION_CONFLICT/i.test(String(error.message||error)))throw error;
@@ -205,7 +224,7 @@ async function upload(silent=false,alreadyConfirmed=false){
  const revisionChanged=revision!==null&&latestRevision!==Number(revision);
  if(silent&&(cloudChanged||revisionChanged)){
   revision=null;synced=false;
-  tell('Облако изменилось на другом устройстве. Текущие данные сохранены здесь. Нажми «Отправить устройство → облако» и подтверди замену облачной копии.');
+  await resolveConflict(current,remote);
   return;
  }
  if(!silent){
