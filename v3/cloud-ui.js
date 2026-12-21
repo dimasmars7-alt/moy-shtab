@@ -3,6 +3,28 @@ const $=id=>document.getElementById(id);
 const status=$('cloud-status'),signin=$('cloud-login-form'),signed=$('cloud-signed'),saveBtn=$('cloud-save'),loadBtn=$('cloud-load');
 let revision=null,synced=false,busy=false,timer=null,inboxTimer=null,importing=false;
 function tell(message){status.textContent=message}
+function ask(title,message,acceptLabel){
+ return new Promise(resolve=>{
+  const dialog=document.createElement('dialog');
+  dialog.className='cloud-confirm';
+  dialog.innerHTML='<div class="cloud-confirm__icon" aria-hidden="true">☁</div><h2></h2><p></p><div class="cloud-confirm__actions"><button type="button" class="cloud-confirm__cancel">Отмена</button><button type="button" class="cloud-confirm__accept"></button></div>';
+  dialog.querySelector('h2').textContent=title;
+  dialog.querySelector('p').textContent=message;
+  dialog.querySelector('.cloud-confirm__accept').textContent=acceptLabel;
+  if(!document.getElementById('cloud-confirm-style')){
+   const style=document.createElement('style');style.id='cloud-confirm-style';
+   style.textContent='.cloud-confirm{width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:28px;border:1px solid #dce5e8;border-radius:22px;color:#20333c;background:#fff;box-shadow:0 24px 80px #102e3b38;font:inherit}.cloud-confirm::backdrop{background:#10232f80;backdrop-filter:blur(3px)}.cloud-confirm__icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e4f4f2;color:#078b83;font-size:23px}.cloud-confirm h2{margin:18px 0 8px;font-size:22px;line-height:1.25}.cloud-confirm p{margin:0;color:#627780;line-height:1.55}.cloud-confirm__actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.cloud-confirm__actions button{min-height:44px;padding:0 18px;border:1px solid #d7e1e4;border-radius:12px;background:#f4f8f8;color:#20333c;font:inherit;font-weight:650;cursor:pointer}.cloud-confirm__actions .cloud-confirm__accept{border-color:#078f86;background:#078f86;color:#fff}.cloud-confirm__actions button:focus-visible{outline:3px solid #73d5cc;outline-offset:2px}@media(max-width:480px){.cloud-confirm{padding:22px;border-radius:18px}.cloud-confirm__actions{flex-direction:column-reverse}.cloud-confirm__actions button{width:100%}}';
+   document.head.append(style);
+  }
+  let answer=false;
+  const finish=value=>{answer=value;dialog.close();};
+  dialog.querySelector('.cloud-confirm__cancel').addEventListener('click',()=>finish(false));
+  dialog.querySelector('.cloud-confirm__accept').addEventListener('click',()=>finish(true));
+  dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false)});
+  dialog.addEventListener('close',()=>{dialog.remove();resolve(answer)});
+  document.body.append(dialog);dialog.showModal();dialog.querySelector('.cloud-confirm__cancel').focus();
+ });
+}
 function refreshUi(){
  const configured=cloud.ready(),logged=cloud.signedIn();
  signin.hidden=!configured||logged;
@@ -81,7 +103,7 @@ async function upload(silent=false){
  if(!cloud.signedIn())return;
  const current=window.lifeApp.getState();
  if(revision===null)await refreshRevision();
- if(!silent&&!confirm('Сохранить текущие локальные данные в облако? Существующая версия будет заменена, если её никто не изменил.'))return;
+ if(!silent&&!await ask('Сохранить данные в облако?','Локальная версия заменит текущую облачную копию, если её никто не изменил.','Сохранить'))return;
  const row=await cloud.writeState(current,revision);
  revision=Number(row.revision);synced=true;
  tell('Сохранено в облако · версия '+revision);
@@ -91,7 +113,7 @@ saveBtn.addEventListener('click',()=>run(()=>upload(false)));
 loadBtn.addEventListener('click',()=>run(async()=>{
  const remote=await cloud.readState();
  if(!remote){tell('В облаке пока нет данных.');return}
- if(!confirm('Заменить текущие локальные данные облачной копией? Сначала скачай JSON-резервную копию, если нужно сохранить локальные изменения.'))return;
+ if(!await ask('Загрузить облачную копию?','Текущие данные на этом устройстве будут заменены. Если их нужно сохранить, сначала скачай JSON-резервную копию.','Загрузить копию'))return;
  synced=false;
  window.lifeApp.replaceState(remote.payload);
  revision=Number(remote.revision);synced=true;
