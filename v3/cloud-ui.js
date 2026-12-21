@@ -18,14 +18,14 @@ function stamp(value=new Date()){return new Intl.DateTimeFormat('ru-RU',{day:'2-
 function tell(message){status.textContent=message}
 function readBackups(){try{return JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]')}catch{return []}}
 function saveBackup(value,label){
- if(!value)return;
+ if(!value)return false;
  try{
   const payload=unpack(value),backups=readBackups();
-  if(backups[0]&&JSON.stringify(backups[0].payload)===JSON.stringify(payload))return;
+  if(backups[0]&&JSON.stringify(backups[0].payload)===JSON.stringify(payload))return true;
   backups.unshift({at:new Date().toISOString(),label,payload});
   localStorage.setItem(BACKUP_KEY,JSON.stringify(backups.slice(0,5)));
-  showBackupButton();
- }catch(error){tell('Не удалось создать локальную копию: '+String(error.message||error))}
+  showBackupButton();return true;
+ }catch(error){tell('Не удалось создать локальную копию: '+String(error.message||error));return false}
 }
 function showBackupButton(){
  const actions=document.querySelector('#cloud-signed .top-actions');if(!actions)return;
@@ -33,7 +33,7 @@ function showBackupButton(){
  if(!button){button=document.createElement('button');button.id='cloud-restore-backup';button.type='button';button.className='btn';button.textContent='Восстановить резервную копию';actions.append(button);button.addEventListener('click',()=>run(async()=>{
   const backup=readBackups()[0];if(!backup){tell('Локальной резервной копии нет.');return}
   if(!await ask('Восстановить копию?','Планер вернёт локальные данные, сохранённые '+stamp(new Date(backup.at))+'. Текущие данные сначала тоже будут сохранены.','Восстановить'))return;
-  saveBackup(snapshot(),'Перед восстановлением');synced=false;applySnapshot(backup.payload);revision=null;
+  if(!saveBackup(snapshot(),'Перед восстановлением'))throw Error('Восстановление отменено: не удалось сохранить текущую копию.');synced=false;applySnapshot(backup.payload);revision=null;
   tell('Копия восстановлена локально · '+stamp(new Date(backup.at))+' · '+backup.label+'. Нажми «Отправить данные в облако», чтобы перенести её на другие устройства.');
  }));}
  button.hidden=!readBackups().length;
@@ -128,7 +128,7 @@ async function syncFromCloud(){
   const local=snapshot(),pending=sectionChanges(lastSyncedState,local);
   if(pending.length){revision=null;synced=false;tell('Облако обновилось на другом устройстве. Здесь ждут отправки: '+pending.join(', ')+'. Нажми «Сохранить в облако», чтобы отправить эту копию, или «Загрузить из облака», чтобы заменить её облачной.');return}
   const received=sectionChanges(lastSyncedState,remote.payload);
-  saveBackup(local,'Перед автоматическим получением из облака');
+  if(!saveBackup(local,'Перед автоматическим получением из облака')){tell('Облачное обновление найдено, но применено не будет: не удалось сохранить копию этого устройства.');return}
   synced=false;applySnapshot(remote.payload);revision=Number(remote.revision);lastSyncedState=unpack(remote.payload);synced=true;
   tell('✓ Получено с другого устройства · '+stamp(new Date(remote.updated_at))+' · '+(received.join(', ')||'обновлена копия')+' · версия '+revision);
  }catch(error){tell('Проверка облака не удалась: '+String(error.message||error))}
@@ -160,7 +160,7 @@ $('cloud-logout').addEventListener('click',()=>{
 async function upload(silent=false){
  if(!cloud.signedIn())return;
  const current=snapshot();
- saveBackup(current,'Перед отправкой копии в облако');
+ if(!saveBackup(current,'Перед отправкой копии в облако'))throw Error('Отправка отменена: не удалось сохранить резервную копию на устройстве.');
  if(revision===null)await refreshRevision();
  if(!silent&&!await ask('Сохранить данные в облако?','Локальная версия заменит текущую облачную копию, если её никто не изменил.','Сохранить'))return;
  const changed=sectionChanges(lastSyncedState,current);
@@ -175,7 +175,7 @@ loadBtn.addEventListener('click',()=>run(async()=>{
  if(!remote){tell('В облаке пока нет данных.');return}
  if(!await ask('Загрузить облачную копию?','Текущие данные на этом устройстве будут заменены. Если их нужно сохранить, сначала скачай JSON-резервную копию.','Загрузить копию'))return;
  const local=snapshot();
- saveBackup(local,'Перед ручным получением из облака');
+ if(!saveBackup(local,'Перед ручным получением из облака'))throw Error('Загрузка отменена: не удалось сохранить текущую копию на устройстве.');
  const changed=sectionChanges(local,remote.payload);
  synced=false;
  applySnapshot(remote.payload);
