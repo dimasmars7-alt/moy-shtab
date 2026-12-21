@@ -1041,3 +1041,26 @@ main{position:relative}
 
 /* Grocery list: keep the shopping run focused and easy to scan. */
 .grocery-heading{align-items:flex-start}.grocery-heading .helper{margin:5px 0 0}.grocery-budget-label{display:grid;gap:6px;min-width:170px;color:var(--muted);font-size:12px;font-weight:650}.grocery-budget-label input{min-height:40px;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--field);color:var(--fg);font:inherit;font-size:14px}.grocery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:12px}.grocery-column{min-width:0}.grocery-column h3{margin:0 0 10px}.grocery-summary{margin:0 0 12px;color:var(--muted);font-size:13px;font-weight:650}.grocery-summary.over-budget{color:var(--urgent)}.grocery-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.grocery-form label{font-size:12px}.grocery-form input{min-width:0}.grocery-list,.grocery-staples{display:grid;gap:8px}.grocery-list>li,.grocery-staples>li{padding:10px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}.grocery-item,.grocery-staple{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}.grocery-item-main{display:flex;align-items:flex-start;gap:9px;min-width:0}.grocery-item-main input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}.grocery-item-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.grocery-item-copy strong{font-size:14px}.grocery-item-copy small{color:var(--muted);font-size:12px}.grocery-item.is-bought strong{text-decoration:line-through;color:var(--muted)}.grocery-item-actions,.grocery-staple-actions{display:flex;align-items:center;gap:5px}.grocery-item-actions button,.grocery-staple-actions button{min-height:36px;padding:5px 9px}.grocery-remove{color:var(--urgent)!important;border-color:color-mix(in srgb,var(--urgent) 45%,var(--border))!important}.grocery-empty{padding:10px 0;color:var(--muted);font-size:13px}.grocery-clear-bought{margin-top:10px}@media(max-width:760px){.grocery-heading{align-items:stretch;display:grid;gap:8px}.grocery-budget-label{max-width:230px}.grocery-grid{grid-template-columns:1fr;gap:20px}.grocery-form{grid-template-columns:1fr 1fr}.grocery-form .wide{grid-column:1/-1}.grocery-item-actions button,.grocery-staple-actions button{min-height:40px}}@media(max-width:400px){.grocery-form{grid-template-columns:1fr}.grocery-item,.grocery-staple{gap:6px}.grocery-item-actions,.grocery-staple-actions{flex-direction:column;align-items:stretch}.grocery-item-actions button,.grocery-staple-actions button{padding:5px 7px;font-size:12px}}
+
+
+/* Goals: readable summary metrics and balanced mobile card actions. */
+#page-goals>.card:first-child>.row{align-items:flex-start;gap:16px}
+#page-goals .goal-overview{display:grid;grid-template-columns:repeat(3,minmax(78px,1fr));gap:8px;width:min(100%,520px)}
+#page-goals .goal-stat{display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;min-height:58px;padding:8px 10px;text-align:center;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+#page-goals .goal-stat strong{font-size:20px;line-height:1.15;margin:0;font-variant-numeric:tabular-nums}
+#page-goals .goal-stat span{font-size:11px;line-height:1.25;color:var(--muted)}
+#page-goals .goal-node-head{align-items:flex-start}
+#page-goals .goal-node-title{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+#page-goals .goal-chip{flex:0 0 auto;font-size:11px}
+#page-goals .goal-progress-label{margin:10px 0 5px}
+#page-goals .goal-card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+#page-goals .goal-card-actions .btn{width:100%;min-width:0;min-height:40px;padding:7px 9px;white-space:normal}
+@media(max-width:760px){
+ #page-goals>.card:first-child>.row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ #page-goals .goal-overview{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #page-goals .goal-stat{min-height:55px;padding:7px 4px}
+ #page-goals .goal-stat strong{font-size:19px}
+ #page-goals .goal-stat span{font-size:10px}
+ #page-goals .goal-node{padding:13px}
+ #page-goals .goal-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
