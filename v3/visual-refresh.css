@@ -1021,7 +1021,7 @@ main{position:relative}
 #page-settings .settings-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:54px;padding:8px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--fg);text-align:left;font:inherit;cursor:pointer}
 #page-settings .settings-shortcuts button span{font-size:14px;font-weight:700}
 #page-settings .settings-shortcuts button small{margin-top:2px;color:var(--muted);font-size:11px}
-#page-settings .settings-shortcuts button:hover,#page-settings .settings-shortcuts button[aria-current="true"]{border-color:color-mix(in srgb,var(--accent) 38%,var(--border));background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+#page-settings .settings-shortcuts button:hover,#page-settings .settings-shortcuts button[aria-selected="true"]{border-color:color-mix(in srgb,var(--accent) 38%,var(--border));background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 #page-settings .settings-card,#page-settings .settings-data,#page-settings .improvement-inbox{scroll-margin-top:84px}
 @media(max-width:760px){
  #page-settings .settings-shortcuts{display:flex;gap:7px;top:4px;margin-inline:-2px;padding:6px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none}
@@ -1030,3 +1030,4 @@ main{position:relative}
  #page-settings .settings-shortcuts button small{display:none}
  #page-settings .settings-card,#page-settings .settings-data,#page-settings .improvement-inbox{scroll-margin-top:68px}
 }
+#page-settings [data-settings-panel]:not(.span-12){grid-column:span 12}
