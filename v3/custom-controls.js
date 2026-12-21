@@ -211,7 +211,9 @@
     const selected = () => {
       const parts = (input.value || "").split(":");
       const h = Number(parts[0]), m = Number(parts[1]);
-      return Number.isInteger(h) && h >= 0 && h <= 23 && Number.isInteger(m) && m >= 0 && m <= 59 ? { h, m } : { h: 9, m: 0 };
+      if (Number.isInteger(h) && h >= 0 && h <= 23 && Number.isInteger(m) && m >= 0 && m <= 59) return { h, m };
+      const now = new Date();
+      return { h: now.getHours(), m: now.getMinutes() };
     };
     const write = (hour, minute) => {
       input.value = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
@@ -247,6 +249,18 @@
       close(wrap);
       trigger.focus();
     });
+    const presets = document.createElement("div");
+    presets.className = "time-picker-presets";
+    const presetChoices = [];
+    [{ label: "Утро", hour: 9 }, { label: "День", hour: 14 }, { label: "Вечер", hour: 19 }].forEach(({ label, hour }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "time-picker-preset";
+      button.textContent = label + " · " + String(hour).padStart(2, "0") + ":00";
+      button.addEventListener("click", () => { write(hour, 0); paint(); });
+      presets.append(button);
+      presetChoices.push({ button, value: String(hour).padStart(2, "0") + ":00" });
+    });
     const preview = document.createElement("div");
     preview.className = "time-picker-large-preview";
     const previewValue = document.createElement("strong");
@@ -274,6 +288,11 @@
     });
     const footer = document.createElement("div");
     footer.className = "time-picker-footer";
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "time-picker-clear";
+    clear.textContent = "Время не задано";
+    clear.addEventListener("click", () => { input.value = ""; input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new Event("change", { bubbles: true })); paint(); close(wrap); trigger.focus(); });
     const exact = document.createElement("button");
     exact.type = "button";
     exact.className = "time-picker-exact";
@@ -284,14 +303,15 @@
     done.className = "btn primary";
     done.textContent = "Готово";
     done.addEventListener("click", () => { close(wrap); trigger.focus(); });
-    footer.append(exact, done);
-    panel.append(heading, current, preview, choices, footer);
+    footer.append(clear, exact, done);
+    panel.append(heading, current, presets, preview, choices, footer);
     wrap.append(trigger, panel);
     const paint = () => {
       const time = selected();
       previewValue.textContent = String(time.h).padStart(2, "0") + ":" + String(time.m).padStart(2, "0");
       const currentValue = String(time.h).padStart(2, "0") + ":" + String(time.m).padStart(2, "0");
       timeChoices.forEach(({ button, value }) => button.setAttribute("aria-pressed", String(value === currentValue)));
+      presetChoices.forEach(({ button, value }) => button.setAttribute("aria-pressed", String(value === currentValue)));
     };
     input.addEventListener("input", () => {
       input.removeAttribute("aria-invalid");
