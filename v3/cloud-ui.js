@@ -157,6 +157,14 @@ $('cloud-signup').addEventListener('click',()=>run(async()=>{
 $('cloud-logout').addEventListener('click',()=>{
  clearTimeout(timer);clearInterval(inboxTimer);cloud.logout();document.dispatchEvent(new Event('life-cloud-auth'));revision=null;synced=false;tell('Выход выполнен. Локальные данные остались на устройстве.');refreshUi();
 });
+async function saveWithRevisionRetry(payload,expectedRevision,allowRetry){
+ try{return await cloud.writeState(payload,expectedRevision)}catch(error){
+  if(!allowRetry||!/REVISION_CONFLICT/i.test(String(error.message||error)))throw error;
+  tell('Облако обновилось во время отправки. Повторяю с актуальной версией…');
+  const latest=await cloud.readState();
+  return cloud.writeState(payload,latest?Number(latest.revision):0);
+ }
+}
 async function upload(silent=false){
  if(!cloud.signedIn())return;
  const current=snapshot();
@@ -176,7 +184,7 @@ async function upload(silent=false){
   const message=hasConflict?'Отправить копию с этого устройства и заменить текущую облачную версию? Данные на этом устройстве останутся сохранены.':'Текущие данные с этого устройства будут отправлены в облако.';
   if(!await ask(title,message,hasConflict?'Отправить эту копию':'Отправить'))return;
  }
- const row=await cloud.writeState(current,latestRevision);
+ const row=await saveWithRevisionRetry(current,latestRevision,!silent);
  revision=Number(row.revision);synced=true;lastSyncedState=structuredClone(current);
  tell('✓ Синхронизировано · '+stamp()+' · отправлено: '+(changed.join(', ')||'изменений не было')+' · версия '+revision);
  startInboxPolling();
