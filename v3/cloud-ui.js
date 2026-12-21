@@ -51,7 +51,8 @@ async function run(action){
   const message=String(error.message||error);
   if(/REVISION_CONFLICT|revision|version/i.test(message)){
    const pending=sectionChanges(lastSyncedState,snapshot());
-   tell('Конфликт версий: на другом устройстве уже есть новые данные. Локально изменены: '+(pending.join(', ')||'изменений нет')+'. Загрузка заменит локальные данные; сначала сохрани резервную копию.');
+   revision=null;synced=false;
+   tell('Конфликт версий: телефонные данные остались на этом устройстве. Нажми «Сохранить в облако» ещё раз, чтобы перечитать версию и подтвердить отправку этой копии. Для обратного переноса выбери «Загрузить из облака». Локально изменены: '+(pending.join(', ')||'разделы планера')+'.');
   }else tell('Ошибка: '+message)
  }finally{busy=false;refreshUi()}
 }
@@ -101,7 +102,7 @@ async function syncFromCloud(){
   const remote=await cloud.readState();
   if(!remote||Number(remote.revision)===revision)return;
   const local=snapshot(),pending=sectionChanges(lastSyncedState,local);
-  if(pending.length){tell('Новые данные есть на другом устройстве; здесь ждут отправки: '+pending.join(', ')+'. Сначала синхронизируй конфликт.');return}
+  if(pending.length){revision=null;synced=false;tell('Облако обновилось на другом устройстве. Здесь ждут отправки: '+pending.join(', ')+'. Нажми «Сохранить в облако», чтобы отправить эту копию, или «Загрузить из облака», чтобы заменить её облачной.');return}
   const received=sectionChanges(lastSyncedState,remote.payload);
   synced=false;applySnapshot(remote.payload);revision=Number(remote.revision);lastSyncedState=unpack(remote.payload);synced=true;
   tell('✓ Получено с другого устройства · '+stamp(new Date(remote.updated_at))+' · '+(received.join(', ')||'обновлена копия')+' · версия '+revision);
