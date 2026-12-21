@@ -98,8 +98,13 @@ async function refreshRevision(){
  const localHas=hasPlannerContent(local),cloudHas=remote&&hasPlannerContent(remote.payload);
  if(!remote||(localHas&&!cloudHas)){
   synced=false;
-  tell(localHas?'Облако пустое, а на устройстве есть записи. Отправляю локальную копию…':'Облачная копия пуста · первая синхронизация ещё не выполнена.');
-  if(localHas)await upload(true);
+  if(localHas){
+   const send=await ask('Облачная копия пуста','На этом устройстве есть сохранённые записи, а в облаке пока нет данных. Отправить локальную копию сейчас? Обновление сайта само по себе синхронизацию не запускает.','Отправить эту копию','Позже',true,false);
+   if(send){tell('Отправляю подтверждённую копию устройства…');await upload(true,true);return}
+   tell('Локальные данные сохранены на устройстве · отправку в облако можно подтвердить при следующем входе.');
+   return;
+  }
+  tell('Облачная копия пуста · первая синхронизация ещё не выполнена.');
   return;
  }
  if(!localHas&&cloudHas){
