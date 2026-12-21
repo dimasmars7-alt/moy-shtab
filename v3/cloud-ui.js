@@ -58,8 +58,10 @@ async function run(action){
 async function refreshRevision(){
  const remote=await cloud.readState();
  revision=remote?Number(remote.revision):0;
- lastSyncedState=remote?.payload||null;synced=false;
- tell(remote?'Облако · версия '+revision+' · копия от '+stamp(new Date(remote.updated_at))+' · выбери загрузить или сохранить.':'Облачная копия пуста · первая синхронизация ещё не выполнена.');
+ lastSyncedState=remote?.payload||null;
+ synced=!!remote&&sectionChanges(lastSyncedState,snapshot()).length===0;
+ if(synced){tell('✓ Синхронизация активна · облачная версия '+revision+' · '+stamp(new Date(remote.updated_at)));startInboxPolling()}
+ else tell(remote?'Облако · версия '+revision+' · копия от '+stamp(new Date(remote.updated_at))+' · выбери загрузить или сохранить.':'Облачная копия пуста · первая синхронизация ещё не выполнена.');
 }
 async function syncTelegramInbox(){
  if(importing||!synced||!cloud.signedIn())return;
