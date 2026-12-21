@@ -17,7 +17,7 @@ function renderRows(id,items,kind){
  items.forEach(item=>{
    const row=element('div',undefined,'finance-plan-row'),label=element('span',item.name,'finance-plan-label'),value=element('span',money(item.amount),'finance-plan-value'),actions=element('span',undefined,'item-actions'),del=element('button','Удалить');
    del.type='button';del.setAttribute('aria-label','Удалить строку «'+item.name+'»');
-   del.addEventListener('click',()=>{if(!confirm('Удалить строку «'+item.name+'» из плана '+selectedMonth+'?'))return;const p=getPlan();p[kind==='income'?'incomes':'fixed']=p[kind==='income'?'incomes':'fixed'].filter(x=>x.id!==item.id);writePlan(p)});
+   del.addEventListener('click',async()=>{if(!(await window.shtabDialog.confirm('Удалить строку «'+item.name+'» из плана '+selectedMonth+'?',{title:'Удалить строку плана?',confirmText:'Удалить'})))return;const p=getPlan();p[kind==='income'?'incomes':'fixed']=p[kind==='income'?'incomes':'fixed'].filter(x=>x.id!==item.id);writePlan(p)});
    actions.append(del);row.append(label,value,actions);const li=element('li');li.append(row);list.append(li)
  })
 }

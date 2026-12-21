@@ -26,7 +26,7 @@ $('telegram-connect').addEventListener('click',()=>action(async()=>{
 }));
 $('telegram-refresh').addEventListener('click',()=>action(refresh));
 $('telegram-disconnect').addEventListener('click',()=>action(async()=>{
- if(!confirm('Отключить Telegram-уведомления для этого аккаунта?'))return;
+ if(!(await window.shtabDialog.confirm('Отключить Telegram-уведомления для этого аккаунта?',{title:'Отключить Telegram?',confirmText:'Отключить'})))return;
  await cloud.invokeFunction('life-telegram-connect',{action:'disconnect'});
  await refresh();
 }));

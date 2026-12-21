@@ -58,8 +58,8 @@
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.textContent = "Удалить";
-      deleteButton.addEventListener("click", () => {
-        if (!confirm("Удалить сохранённую идею?")) return;
+      deleteButton.addEventListener("click", async () => {
+        if (!(await window.shtabDialog.confirm("Удалить сохранённую идею?", { title: "Удалить идею?", confirmText: "Удалить" }))) return;
         const next = items();
         next.improvements = next.improvements.filter(entry => String(entry.id) !== String(item.id));
         save(next);

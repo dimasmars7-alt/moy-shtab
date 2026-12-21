@@ -27,7 +27,7 @@ function renderEvents(){
    const details=el('div',[event.time||'Без времени',event.category,Number(event.duration)>0?event.duration+' мин':null].filter(Boolean).join(' · '));details.className='sub';label.append(details);
    if(event.note){const note=el('div',event.note);note.className='sub';label.append(note)}
    li.append(label,actions(action('Править',()=>document.dispatchEvent(new CustomEvent('shtab-event-edit',{detail:{id:event.id}}))),action('Удалить',()=>{
-     if(confirm('Удалить событие «'+event.title+'»?')){if(editingEventId===event.id)resetEventForm();update(s=>{s.events=s.events.filter(x=>x.id!==event.id)})}
+     window.shtabDialog.confirm('Удалить событие «'+event.title+'»?',{title:'Удалить событие?',confirmText:'Удалить'}).then(confirmed=>{if(!confirmed)return;if(editingEventId===event.id)resetEventForm();update(s=>{s.events=s.events.filter(x=>x.id!==event.id)})})
    })));
    list.append(li);
  }
@@ -46,8 +46,7 @@ function appendActionToList(id,records,key,label){
    const li=items[index];if(!li)return;
    li.style.display='flex';li.style.alignItems='center';li.style.gap='10px';
    const del=action('Удалить',()=>{
-     if(!confirm('Удалить '+label+'?'))return;
-     update(s=>{s[key]=s[key].filter(x=>x.id!==rec.id)})
+     window.shtabDialog.confirm('Удалить '+label+'?',{title:'Подтвердите удаление',confirmText:'Удалить'}).then(confirmed=>{if(!confirmed)return;update(s=>{s[key]=s[key].filter(x=>x.id!==rec.id)})})
    });
    li.querySelectorAll(':scope > .item-actions').forEach(x=>x.remove());li.append(actions(del));
  });
@@ -72,7 +71,7 @@ function renderBudgets(){
    const pct=limit>0?Math.round(spent/limit*100):spent>0?100:0;
    const wrap=document.createElement('div');wrap.style.marginBottom='14px';
    const head=document.createElement('div');head.className='row';
-   head.append(el('strong',category),el('span',money(spent)+' / '+money(limit)),actions(action('Удалить лимит',()=>{if(confirm('Удалить лимит категории «'+category+'»?'))update(next=>{delete next.budgets[category]})})));
+   head.append(el('strong',category),el('span',money(spent)+' / '+money(limit)),actions(action('Удалить лимит',()=>{window.shtabDialog.confirm('Удалить лимит категории «'+category+'»?',{title:'Удалить лимит?',confirmText:'Удалить'}).then(confirmed=>{if(confirmed)update(next=>{delete next.budgets[category]})})})));
    wrap.append(head);
    const track=document.createElement('div');track.className='progress'+(spent>limit?' over-budget':'');
    track.style.marginTop='8px';const fill=document.createElement('i');fill.style.width=Math.max(0,Math.min(pct,100))+'%';track.append(fill);wrap.append(track);
@@ -83,11 +82,11 @@ function renderBudgets(){
 function render(){
  renderEvents();renderHomeEvents();renderDeleteButtons();renderBudgets();
 }
-$('event-form').addEventListener('submit',e=>{
+$('event-form').addEventListener('submit',async e=>{
  e.preventDefault();
  const title=$('event-title').value.trim(),date=$('event-date').value,time=$('event-time').value,duration=Number($('event-duration').value)||0,category=$('event-category').value,note=$('event-note').value.trim();
- if(!title||!date){alert('Укажи название и дату события');return}
- if(editingEventId&&!state().events.some(x=>x.id===editingEventId)){resetEventForm();alert('Событие больше не существует');return}
+ if(!title||!date){await window.shtabDialog.alert('Укажи название и дату события');return}
+ if(editingEventId&&!state().events.some(x=>x.id===editingEventId)){resetEventForm();await window.shtabDialog.alert('Событие больше не существует');return}
  const id=editingEventId,fields={title,date,time,duration,category,note};
  resetEventForm(date);
  update(s=>{if(id){const event=s.events.find(x=>x.id===id);if(event)Object.assign(event,fields)}else s.events.push({id:crypto.randomUUID?.()||String(Date.now()),...fields})});
@@ -97,9 +96,9 @@ $('event-cancel').addEventListener('click',()=>resetEventForm());
 document.addEventListener('shtab-event-new',e=>{resetEventForm(e.detail.date,e.detail.time);$('event-title').focus()});
 document.addEventListener('shtab-event-edit',e=>editEvent(e.detail.id));
 $('calendar-date').addEventListener('change',()=>{if(!editingEventId)$('event-date').value=$('calendar-date').value;render()});
-$('budget-form').addEventListener('submit',e=>{
+$('budget-form').addEventListener('submit',async e=>{
  e.preventDefault();const category=$('budget-category').value,amount=Number($('budget-amount').value);
- if(!Number.isFinite(amount)||amount<0||amount>1_000_000_000){alert('Неправильный лимит');return}
+ if(!Number.isFinite(amount)||amount<0||amount>1_000_000_000){await window.shtabDialog.alert('Неправильный лимит');return}
  update(s=>{s.budgets[category]=amount});$('budget-amount').value='';
 });
 document.addEventListener('life-data-change',()=>{if(editingEventId&&!state().events.some(e=>e.id===editingEventId))resetEventForm();render()});
