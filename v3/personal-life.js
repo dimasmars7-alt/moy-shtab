@@ -27,15 +27,15 @@
     return pieces.filter(piece=>piece.end>piece.start)
   }
   function routineOverlaps(blocks){
-    const pairs=[],ids=new Set();
+    const pairs=[];
     for(let i=0;i<blocks.length;i++)for(let j=i+1;j<blocks.length;j++){
       const left=routinePieces(blocks[i]),right=routinePieces(blocks[j]);
       for(const a of left)for(const b of right)if(a.day===b.day&&a.start<b.end&&b.start<a.end){
         const key=[String(blocks[i].id),String(blocks[j].id),a.day].sort().join('|');
-        if(!pairs.some(pair=>pair.key===key)){pairs.push({key,a:blocks[i],b:blocks[j],day:a.day});ids.add(String(blocks[i].id));ids.add(String(blocks[j].id))}
+        if(!pairs.some(pair=>pair.key===key)){pairs.push({key,a:blocks[i],b:blocks[j],day:a.day})}
       }
     }
-    return{pairs,ids}
+    return{pairs}
   }
   function renderSchedule(){
     const s=ensure(state()),list=$('routine-list'),warning=$('routine-overlap-warning'),blocks=s.routineBlocks;
@@ -91,9 +91,10 @@
     })
   }
   function resetRoutine(){ $('routine-form').reset();$('routine-start-date').value=today();$('routine-submit').textContent='Добавить в расписание';$('routine-form-heading').textContent='Добавить блок распорядка';$('routine-cancel').hidden=false;$('routine-form').dataset.edit='';document.querySelectorAll('[data-routine-day]').forEach(x=>x.checked=[0,1,2,3,4].includes(Number(x.value)));clearError($('routine-form')); }
-  function openRoutine(){resetRoutine();if($('routine-modal'))$('routine-modal').showModal();$('routine-title').focus()}
+  function showRoutineModal(){const modal=$('routine-modal');if(!modal)return false;if(!modal.open)modal.showModal();return true}
+  function openRoutine(){resetRoutine();showRoutineModal();$('routine-title').focus()}
   function closeRoutine(){if($('routine-modal')?.open)$('routine-modal').close();resetRoutine()}
-  function editRoutine(itemId){const item=ensure(state()).routineBlocks.find(x=>String(x.id)===String(itemId));if(!item)return;const f=$('routine-form');f.dataset.edit=String(itemId);$('routine-title').value=item.title||'';$('routine-start').value=item.startTime||'';$('routine-duration').value=item.duration||60;$('routine-start-date').value=item.startDate||today();$('routine-category').value=item.category||'Личный распорядок';$('routine-note').value=item.note||'';document.querySelectorAll('[data-routine-day]').forEach(x=>x.checked=(item.days||[]).includes(Number(x.value)));$('routine-submit').textContent='Сохранить расписание';$('routine-form-heading').textContent='Изменить блок расписания';$('routine-cancel').hidden=false;if($('routine-modal'))$('routine-modal').showModal();else f.scrollIntoView({behavior:'smooth',block:'start'});$('routine-title').focus();}
+  function editRoutine(itemId){const item=ensure(state()).routineBlocks.find(x=>String(x.id)===String(itemId));if(!item)return;const f=$('routine-form');f.dataset.edit=String(itemId);$('routine-title').value=item.title||'';$('routine-start').value=item.startTime||'';$('routine-duration').value=item.duration||60;$('routine-start-date').value=item.startDate||today();$('routine-category').value=item.category||'Личный распорядок';$('routine-note').value=item.note||'';document.querySelectorAll('[data-routine-day]').forEach(x=>x.checked=(item.days||[]).includes(Number(x.value)));$('routine-submit').textContent='Сохранить расписание';$('routine-form-heading').textContent='Изменить блок расписания';$('routine-cancel').hidden=false;if(!showRoutineModal())f.scrollIntoView({behavior:'smooth',block:'start'});$('routine-title').focus();}
   function removeRoutine(itemId){if(!confirm('Удалить этот блок из расписания?'))return;const s=ensure(state());s.routineBlocks=s.routineBlocks.filter(x=>String(x.id)!==String(itemId));save(s)}
   function resetPerson(){ $('person-form').reset();$('person-form').dataset.edit='';$('person-submit').textContent='Добавить человека';$('person-cancel').hidden=true;clearError($('person-form')); }
   function editPerson(personId){const person=ensure(state()).closePeople.find(x=>String(x.id)===String(personId));if(!person)return;const f=$('person-form');f.dataset.edit=String(personId);$('person-name').value=person.name||'';$('person-relation').value=person.relation||'';$('person-birthday').value=person.birthday||'';$('person-note').value=person.note||'';$('person-submit').textContent='Сохранить человека';$('person-cancel').hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});}
