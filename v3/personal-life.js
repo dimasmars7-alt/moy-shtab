@@ -47,7 +47,7 @@
       if(filter==='today')button.textContent='Сегодня · '+dayNames[weekdayToday]
     });
     if(!blocks.length){warning.hidden=true;list.append(window.shtabEmptyState('calendar','Задай опорные часы дня','Добавь повторяющиеся блоки один раз — они появятся только в выбранные дни.'));return}
-    const overlaps=routineOverlaps(blocks),visiblePairs=overlaps.pairs.filter(pair=>routineDayFilter==='all'||pair.day===activeDay);
+    const overlaps=routineOverlaps(blocks),visiblePairs=overlaps.pairs.filter(pair=>routineDayFilter==='all'||pair.day===activeDay),visibleOverlapIds=new Set(visiblePairs.flatMap(pair=>[String(pair.a.id),String(pair.b.id)]));
     warning.hidden=!visiblePairs.length;
     warning.replaceChildren();
     if(visiblePairs.length){
@@ -63,7 +63,7 @@
       const startMinutes=timeMinutes(item.startTime),endMinutes=startMinutes===null?null:startMinutes+(Number(item.duration)||0),endTime=endMinutes===null?'':String(Math.floor(endMinutes/60)%24).padStart(2,'0')+':'+String(endMinutes%60).padStart(2,'0');
       main.append(escText('strong',item.title),escText('span',(item.startTime||'')+(endTime?'–'+endTime:'')+' · '+(item.days||[]).map(d=>dayNames[d]).join(', '),'personal-meta'));
       if(item.category)main.append(escText('span',item.category,'personal-chip'));
-      if(overlaps.ids.has(String(item.id)))main.append(escText('span','Есть пересечение','routine-overlap-tag'));
+      if(visibleOverlapIds.has(String(item.id)))main.append(escText('span','Есть пересечение','routine-overlap-tag'));
       if(item.note)main.append(escText('p',item.note,'personal-meta'));
       const actions=escText('div',undefined,'item-actions'),edit=escText('button','Изменить'),del=escText('button','Удалить');
       edit.type=del.type='button';edit.addEventListener('click',()=>editRoutine(item.id));del.addEventListener('click',()=>removeRoutine(item.id));
