@@ -42,8 +42,13 @@
     list.replaceChildren();
     const weekdayToday=(new Date().getDay()+6)%7,activeDay=routineDayFilter==='today'?weekdayToday:Number(routineDayFilter);
     const filterBar=$('routine-day-filter'),todayButton=filterBar.querySelector('[data-routine-filter="today"]'),allButton=filterBar.querySelector('[data-routine-filter="all"]'),orderedDays=Array.from({length:6},(_,index)=>filterBar.querySelector('[data-routine-filter="'+((weekdayToday+index+1)%7)+'"]'));
+    filterBar.querySelectorAll('[data-routine-filter]').forEach(button=>{
+      const isTodayDay=button.dataset.routineFilter===String(weekdayToday);
+      button.hidden=isTodayDay;
+    });
     [todayButton,...orderedDays,allButton].filter(Boolean).forEach(button=>filterBar.append(button));
-    document.querySelectorAll('[data-routine-filter]').forEach(button=>{
+    filterBar.scrollLeft=0;
+    filterBar.querySelectorAll('[data-routine-filter]').forEach(button=>{
       const filter=button.dataset.routineFilter,selected=filter===routineDayFilter;
       button.setAttribute('aria-pressed',String(selected));
       if(filter==='today')button.textContent='Сегодня · '+dayNames[weekdayToday]
