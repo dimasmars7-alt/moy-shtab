@@ -15,7 +15,7 @@ function sectionChanges(before,after){
  return changed;
 }
 function stamp(value=new Date()){return new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(value)}
-function tell(message){status.textContent=message}
+function tell(message){status.textContent=message;const value=String(message);status.dataset.syncState=/^(✓|Синхронизация активна)/.test(value)?'synced':/(Ошибка|Конфликт|не удалось|не удалась)/i.test(value)?'error':/(ожидает|Облако ·|Облачная копия пуста)/i.test(value)?'pending':'info'}
 function readBackups(){try{return JSON.parse(localStorage.getItem(BACKUP_KEY)||'[]')}catch{return []}}
 function saveBackup(value,label){
  if(!value)return false;
