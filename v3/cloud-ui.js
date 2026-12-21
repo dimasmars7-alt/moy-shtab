@@ -46,7 +46,7 @@ function showBackupButton(){
  }));}
  button.hidden=!readBackups().length;
 }
-function ask(title,message,acceptLabel){
+function ask(title,message,acceptLabel,cancelLabel='Отмена',acceptValue=true,cancelValue=false){
  return new Promise(resolve=>{
   const dialog=document.createElement('dialog');
   dialog.className='cloud-confirm';
@@ -54,15 +54,16 @@ function ask(title,message,acceptLabel){
   dialog.querySelector('h2').textContent=title;
   dialog.querySelector('p').textContent=message;
   dialog.querySelector('.cloud-confirm__accept').textContent=acceptLabel;
+  dialog.querySelector('.cloud-confirm__cancel').textContent=cancelLabel;
   if(!document.getElementById('cloud-confirm-style')){
    const style=document.createElement('style');style.id='cloud-confirm-style';
    style.textContent='.cloud-confirm{width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:28px;border:1px solid #dce5e8;border-radius:22px;color:#20333c;background:#fff;box-shadow:0 24px 80px #102e3b38;font:inherit}.cloud-confirm::backdrop{background:#10232f80;backdrop-filter:blur(3px)}.cloud-confirm__icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#e4f4f2;color:#078b83;font-size:23px}.cloud-confirm h2{margin:18px 0 8px;font-size:22px;line-height:1.25}.cloud-confirm p{margin:0;color:#627780;line-height:1.55}.cloud-confirm__actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}.cloud-confirm__actions button{min-height:44px;padding:0 18px;border:1px solid #d7e1e4;border-radius:12px;background:#f4f8f8;color:#20333c;font:inherit;font-weight:650;cursor:pointer}.cloud-confirm__actions .cloud-confirm__accept{border-color:#078f86;background:#078f86;color:#fff}.cloud-confirm__actions button:focus-visible{outline:3px solid #73d5cc;outline-offset:2px}@media(max-width:480px){.cloud-confirm{padding:22px;border-radius:18px}.cloud-confirm__actions{flex-direction:column-reverse}.cloud-confirm__actions button{width:100%}}';
    document.head.append(style);
   }
-  let answer=false;
+  let answer=null;
   const finish=value=>{answer=value;dialog.close();};
-  dialog.querySelector('.cloud-confirm__cancel').addEventListener('click',()=>finish(false));
-  dialog.querySelector('.cloud-confirm__accept').addEventListener('click',()=>finish(true));
+  dialog.querySelector('.cloud-confirm__cancel').addEventListener('click',()=>finish(cancelValue));
+  dialog.querySelector('.cloud-confirm__accept').addEventListener('click',()=>finish(acceptValue));
   dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false)});
   dialog.addEventListener('close',()=>{dialog.remove();resolve(answer)});
   document.body.append(dialog);dialog.showModal();dialog.querySelector('.cloud-confirm__cancel').focus();
@@ -107,8 +108,16 @@ async function refreshRevision(){
   synced=false;applySnapshot(remote.payload);revision=Number(remote.revision);lastSyncedState=structuredClone(unpack(remote.payload));synced=true;
   tell('✓ Получено из облака при входе · '+stamp(new Date(remote.updated_at))+' · версия '+revision);startInboxPolling();return;
  }
+ const localChanges=sectionChanges(lastSyncedState,local),cloudChanges=sectionChanges(local,remote.payload);
  synced=false;
- tell('На устройстве и в облаке есть разные записи. Выбери копию один раз в разделе «Синхронизация»; после этого изменения будут переноситься автоматически.');
+ const choice=await ask('Выбери копию для синхронизации','На устройстве изменены: '+(localChanges.join(', ')||'нет отличий')+'. В облаке: '+(cloudChanges.join(', ')||'нет отличий')+'. Выбери, какую копию сохранить.', 'Отправить эту копию','Получить копию из облака','device','cloud');
+ if(choice==='device'){tell('Отправляю копию с этого устройства…');await upload(true,true);return}
+ if(choice==='cloud'){
+  if(!saveBackup(local,'Перед получением при входе'))throw Error('Получение отменено: не удалось сохранить локальную копию.');
+  applySnapshot(remote.payload);revision=Number(remote.revision);lastSyncedState=structuredClone(unpack(remote.payload));synced=true;
+  tell('✓ Получено из облака при входе · '+stamp(new Date(remote.updated_at))+' · версия '+revision);startInboxPolling();return;
+ }
+ tell('Синхронизация пока не запущена. Локальная и облачная копии сохранены.');
 }
 async function syncTelegramInbox(){
  if(importing||!synced||!cloud.signedIn())return;
@@ -186,7 +195,7 @@ async function saveWithRevisionRetry(payload,expectedRevision,allowRetry){
   return cloud.writeState(payload,latest?Number(latest.revision):0);
  }
 }
-async function upload(silent=false){
+async function upload(silent=false,alreadyConfirmed=false){
  if(!cloud.signedIn())return;
  const current=snapshot();
  if(!saveBackup(current,'Перед отправкой копии в облако'))throw Error('Отправка отменена: не удалось сохранить резервную копию на устройстве.');
@@ -205,7 +214,7 @@ async function upload(silent=false){
   const message=hasConflict?'Отправить копию с этого устройства и заменить текущую облачную версию? Данные на этом устройстве останутся сохранены.':'Текущие данные с этого устройства будут отправлены в облако.';
   if(!await ask(title,message,hasConflict?'Отправить эту копию':'Отправить'))return;
  }
- const row=await saveWithRevisionRetry(current,latestRevision,!silent);
+ const row=await saveWithRevisionRetry(current,latestRevision,!silent||alreadyConfirmed);
  revision=Number(row.revision);synced=true;lastSyncedState=structuredClone(current);
  tell('✓ Синхронизировано · '+stamp()+' · отправлено: '+(changed.join(', ')||'изменений не было')+' · версия '+revision);
  startInboxPolling();
