@@ -166,14 +166,14 @@ $('cloud-login-form').addEventListener('submit',e=>{e.preventDefault();run(async
  const email=$('cloud-login-email').value.trim(),password=$('cloud-login-password').value;
  if(password.length<8)throw Error('Пароль должен содержать не менее 8 символов');
  await cloud.login(email,password);$('cloud-login-password').value='';
- document.dispatchEvent(new Event('life-cloud-auth'));
+ document.dispatchEvent(new Event('life-cloud-auth'));await refreshRevision();
 })});
 $('cloud-signup').addEventListener('click',()=>run(async()=>{
  const mail=$('cloud-login-email').value.trim(),pass=$('cloud-login-password').value;
  if(pass.length<8)throw Error('Пароль должен содержать не менее 8 символов');
  const response=await cloud.signup(mail,pass);$('cloud-login-password').value='';
  tell(response.confirmationRequired?'Проверь почту для подтверждения регистрации. Затем войди в аккаунт.':'Аккаунт создан. Сначала выбери способ первоначальной синхронизации.');
- if(cloud.signedIn())document.dispatchEvent(new Event('life-cloud-auth'));
+ if(cloud.signedIn()){document.dispatchEvent(new Event('life-cloud-auth'));await refreshRevision();}
 }));
 $('cloud-logout').addEventListener('click',()=>{
  clearTimeout(timer);clearInterval(inboxTimer);cloud.logout();document.dispatchEvent(new Event('life-cloud-auth'));revision=null;synced=false;tell('Выход выполнен. Локальные данные остались на устройстве.');refreshUi();
