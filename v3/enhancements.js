@@ -9,11 +9,11 @@ function action(text,fn){const b=el('button',text);b.type='button';b.addEventLis
 function actions(...items){const holder=document.createElement('span');holder.className='item-actions';items.forEach(item=>holder.append(item));return holder}
 let editingEventId=null;
 function resetEventForm(date=$('calendar-date').value||today(),time=''){
- editingEventId=null;$('event-form').reset();$('event-date').value=date;$('event-time').value=time;$('event-form-heading').textContent='Новое событие';$('event-submit').textContent='+ Добавить событие';$('event-cancel').hidden=true
+ editingEventId=null;$('event-form').reset();$('event-date').value=date;$('event-time').value=time;$('event-form-heading').textContent='Новое событие';$('event-submit').textContent='+ Добавить событие';$('event-cancel').hidden=true;$('event-delete').hidden=true
 }
 function editEvent(id){
  const event=state().events.find(e=>e.id===id);if(!event)return;
- resetEventForm(event.date,event.time||'');editingEventId=id;$('event-form-heading').textContent='Редактировать событие';$('event-submit').textContent='Сохранить изменения';$('event-cancel').hidden=false;
+ resetEventForm(event.date,event.time||'');editingEventId=id;$('event-form-heading').textContent='Редактировать событие';$('event-submit').textContent='Сохранить изменения';$('event-cancel').hidden=false;$('event-delete').hidden=false;
  $('event-title').value=event.title;$('event-duration').value=event.duration||'';$('event-category').value=event.category||'Личное';if(!$('event-category').value)$('event-category').value='Личное';$('event-note').value=event.note||'';$('event-title').focus()
 }
 function renderEvents(){
@@ -93,6 +93,7 @@ $('event-form').addEventListener('submit',async e=>{
  if($('calendar-date').value!==date){$('calendar-date').value=date;$('calendar-date').dispatchEvent(new Event('change'))}
 });
 $('event-cancel').addEventListener('click',()=>resetEventForm());
+$('event-delete').addEventListener('click',async()=>{const event=state().events.find(e=>e.id===editingEventId);if(!event)return;if(!(await window.shtabDialog.confirm('Удалить событие «'+event.title+'»? Это действие нельзя отменить.',{title:'Удалить событие?',confirmText:'Удалить'})))return;update(s=>{s.events=s.events.filter(e=>e.id!==event.id)});resetEventForm()});
 document.addEventListener('shtab-event-new',e=>{resetEventForm(e.detail.date,e.detail.time);$('event-title').focus()});
 document.addEventListener('shtab-event-edit',e=>editEvent(e.detail.id));
 $('calendar-date').addEventListener('change',()=>{if(!editingEventId)$('event-date').value=$('calendar-date').value;render()});
