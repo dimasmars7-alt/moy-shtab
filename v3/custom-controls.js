@@ -318,7 +318,12 @@
       const raw = input.value;
       const digits = raw.replace(/\D/g, "").slice(0, 4);
       let formatted = digits;
-      if (raw.includes(":")) {
+      if (/\s/.test(raw)) {
+        const parts = raw.trim().split(/\s+/);
+        const hours = (parts.shift() || "").replace(/\D/g, "").slice(0, 2);
+        const minutes = parts.join("").replace(/\D/g, "").slice(0, 2);
+        formatted = hours + ":" + minutes;
+      } else if (raw.includes(":")) {
         const [hours, minutes] = raw.split(":");
         formatted = hours.replace(/\D/g, "").slice(0, 2) + ":" + (minutes || "").replace(/\D/g, "").slice(0, 2);
       } else if (digits.length === 3) {
@@ -331,7 +336,7 @@
         input.value = formatted;
         const split = formatted.indexOf(":");
         const hoursCount = split < 0 ? 99 : split;
-        const caret = before + (split >= 0 && before > hoursCount ? 1 : 0);
+        const caret = before + (split >= 0 && before >= hoursCount ? 1 : 0);
         input.setSelectionRange(Math.min(caret, formatted.length), Math.min(caret, formatted.length));
         input.dispatchEvent(new Event("input", { bubbles: true }));
       }
