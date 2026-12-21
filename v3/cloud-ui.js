@@ -1,13 +1,17 @@
 import * as cloud from './cloud.js';
 const $=id=>document.getElementById(id);
 const status=$('cloud-status'),signin=$('cloud-login-form'),signed=$('cloud-signed'),saveBtn=$('cloud-save'),loadBtn=$('cloud-load');
-let revision=null,synced=false,busy=false,timer=null,inboxTimer=null,importing=false,lastSyncedState=null;
+let revision=null,synced=false,busy=false,timer=null,inboxTimer=null,cloudTimer=null,importing=false,lastSyncedState=null;
 const sectionNames={tasks:'задачи',events:'календарь',calendar:'календарь',goals:'цели',projects:'проекты',habits:'привычки',notes:'заметки',routines:'распорядок',settings:'настройки',improvements:'идеи'};
+function snapshot(){return {format:'moy-shtab-cloud-v2',data:window.lifeApp.getState(),preferences:{theme:localStorage.getItem('moy-shtab-theme')||'system'}}}
+function unpack(payload){return payload?.format==='moy-shtab-cloud-v2'?payload:{format:'moy-shtab-cloud-v2',data:payload,preferences:{theme:localStorage.getItem('moy-shtab-theme')||'system'}}}
+function applySnapshot(payload){const value=unpack(payload);window.lifeApp.replaceState(value.data);if(value.preferences?.theme){localStorage.setItem('moy-shtab-theme',value.preferences.theme);const select=$('theme-select');select.value=value.preferences.theme;select.dispatchEvent(new Event('change'))}return value}
 function sectionChanges(before,after){
  if(!before||!after)return ['все данные'];
- const keys=[...new Set([...Object.keys(before),...Object.keys(after)])];
- const changed=keys.filter(key=>JSON.stringify(before[key])!==JSON.stringify(after[key]));
- return changed.length?changed.map(key=>sectionNames[key]||key):[];
+ const a=unpack(before),b=unpack(after),keys=[...new Set([...Object.keys(a.data||{}),...Object.keys(b.data||{})])];
+ const changed=keys.filter(key=>JSON.stringify(a.data?.[key])!==JSON.stringify(b.data?.[key])).map(key=>sectionNames[key]||key);
+ if(a.preferences?.theme!==b.preferences?.theme)changed.push('тема');
+ return changed;
 }
 function stamp(value=new Date()){return new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(value)}
 function tell(message){status.textContent=message}
@@ -46,7 +50,7 @@ async function run(action){
  try{await action()}catch(error){
   const message=String(error.message||error);
   if(/REVISION_CONFLICT|revision|version/i.test(message)){
-   const pending=sectionChanges(lastSyncedState,window.lifeApp.getState());
+   const pending=sectionChanges(lastSyncedState,snapshot());
    tell('Конфликт версий: на другом устройстве уже есть новые данные. Локально изменены: '+(pending.join(', ')||'изменений нет')+'. Загрузка заменит локальные данные; сначала сохрани резервную копию.');
   }else tell('Ошибка: '+message)
  }finally{busy=false;refreshUi()}
@@ -75,11 +79,11 @@ async function syncTelegramInbox(){
   }
   if(additions.length){
    const next={...current,tasks:[...current.tasks,...additions]};
-   const saved=await cloud.writeState(next,revision);
+   const saved=await cloud.writeState({...snapshot(),data:next},revision);
    synced=false;
    window.lifeApp.replaceState(next);
    revision=Number(saved.revision);
-   synced=true;
+   lastSyncedState={...snapshot(),data:next};synced=true;
   }
   const ids=incoming.map(item=>String(item.id)).filter(id=>/^\d+$/.test(id));
   if(ids.length)await cloud.invokeFunction('life-telegram-connect',{action:'taskInboxAck',ids});
@@ -89,11 +93,23 @@ async function syncTelegramInbox(){
   else tell('Задача из Telegram пока ждёт синхронизации: '+String(error.message||error));
  }finally{importing=false}
 }
+async function syncFromCloud(){
+ if(!synced||!cloud.signedIn()||busy||importing)return;
+ try{
+  const remote=await cloud.readState();
+  if(!remote||Number(remote.revision)===revision)return;
+  const local=snapshot(),pending=sectionChanges(lastSyncedState,local);
+  if(pending.length){tell('Новые данные есть на другом устройстве; здесь ждут отправки: '+pending.join(', ')+'. Сначала синхронизируй конфликт.');return}
+  const received=sectionChanges(lastSyncedState,remote.payload);
+  synced=false;applySnapshot(remote.payload);revision=Number(remote.revision);lastSyncedState=unpack(remote.payload);synced=true;
+  tell('✓ Получено с другого устройства · '+stamp(new Date(remote.updated_at))+' · '+(received.join(', ')||'обновлена копия')+' · версия '+revision);
+ }catch(error){tell('Проверка облака не удалась: '+String(error.message||error))}
+}
 function startInboxPolling(){
- clearInterval(inboxTimer);
+ clearInterval(inboxTimer);clearInterval(cloudTimer);
  if(synced&&cloud.signedIn()){
-  syncTelegramInbox();
-  inboxTimer=setInterval(syncTelegramInbox,60000);
+  syncTelegramInbox();inboxTimer=setInterval(syncTelegramInbox,60000);
+  cloudTimer=setInterval(syncFromCloud,12000);
  }
 }
 $('cloud-login-form').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
@@ -115,7 +131,7 @@ $('cloud-logout').addEventListener('click',()=>{
 });
 async function upload(silent=false){
  if(!cloud.signedIn())return;
- const current=window.lifeApp.getState();
+ const current=snapshot();
  if(revision===null)await refreshRevision();
  if(!silent&&!await ask('Сохранить данные в облако?','Локальная версия заменит текущую облачную копию, если её никто не изменил.','Сохранить'))return;
  const changed=sectionChanges(lastSyncedState,current);
@@ -129,16 +145,16 @@ loadBtn.addEventListener('click',()=>run(async()=>{
  const remote=await cloud.readState();
  if(!remote){tell('В облаке пока нет данных.');return}
  if(!await ask('Загрузить облачную копию?','Текущие данные на этом устройстве будут заменены. Если их нужно сохранить, сначала скачай JSON-резервную копию.','Загрузить копию'))return;
- const changed=sectionChanges(window.lifeApp.getState(),remote.payload);
+ const changed=sectionChanges(snapshot(),remote.payload);
  synced=false;
- window.lifeApp.replaceState(remote.payload);
- revision=Number(remote.revision);synced=true;lastSyncedState=structuredClone(remote.payload);
+ applySnapshot(remote.payload);
+ revision=Number(remote.revision);synced=true;lastSyncedState=structuredClone(unpack(remote.payload));
  tell('✓ Синхронизировано · '+stamp()+' · получено: '+(changed.join(', ')||'данные совпадают')+' · версия '+revision);
  startInboxPolling();
 }));
 document.addEventListener('life-data-change',()=>{
  if(!synced||!cloud.signedIn())return;
- clearTimeout(timer);tell('Ожидает синхронизации · '+sectionChanges(lastSyncedState,window.lifeApp.getState()).join(', '));
+ clearTimeout(timer);tell('Ожидает синхронизации · '+sectionChanges(lastSyncedState,snapshot()).join(', '));
  timer=setTimeout(()=>run(()=>upload(true)),1200);
 });
 document.addEventListener('life-cloud-auth',()=>{
