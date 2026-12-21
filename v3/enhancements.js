@@ -14,7 +14,7 @@ function resetEventForm(date=$('calendar-date').value||today(),time=''){
 function editEvent(id){
  const event=state().events.find(e=>e.id===id);if(!event)return;
  resetEventForm(event.date,event.time||'');editingEventId=id;$('event-form-heading').textContent='Редактировать событие';$('event-submit').textContent='Сохранить изменения';$('event-cancel').hidden=false;$('event-delete').hidden=false;
- $('event-title').value=event.title;$('event-duration').value=event.duration||'';$('event-category').value=event.category||'Личное';if(!$('event-category').value)$('event-category').value='Личное';$('event-note').value=event.note||'';$('event-title').focus()
+ $('event-title').value=event.title;$('event-duration').value=event.duration||'';$('event-category').value=event.category||'Личное';if(!$('event-category').value)$('event-category').value='Личное';$('event-note').value=event.note||'';$('event-packing-items').value=(Array.isArray(event.packingItems)?event.packingItems:[]).map(x=>typeof x==='string'?x:(x?.text||'')).filter(Boolean).join('\n');$('event-title').focus()
 }
 function renderEvents(){
  const d=$('calendar-date').value;
@@ -84,14 +84,15 @@ function render(){
 }
 $('event-form').addEventListener('submit',async e=>{
  e.preventDefault();
- const title=$('event-title').value.trim(),date=$('event-date').value,time=$('event-time').value,duration=Number($('event-duration').value)||0,category=$('event-category').value,note=$('event-note').value.trim();
+ const title=$('event-title').value.trim(),date=$('event-date').value,time=$('event-time').value,duration=Number($('event-duration').value)||0,category=$('event-category').value,note=$('event-note').value.trim();const packingItems=$('event-packing-items').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,30);
  if(!title||!date){await window.shtabDialog.alert('Укажи название и дату события');return}
  if(editingEventId&&!state().events.some(x=>x.id===editingEventId)){resetEventForm();await window.shtabDialog.alert('Событие больше не существует');return}
- const id=editingEventId,fields={title,date,time,duration,category,note};
+ const id=editingEventId,existing=id?state().events.find(x=>x.id===id):null,oldPacking=Array.isArray(existing?.packingItems)?existing.packingItems:[],fields={title,date,time,duration,category,note,packingItems:packingItems.map(text=>{const old=oldPacking.find(x=>(typeof x==='string'?x:x?.text||'').trim().toLocaleLowerCase('ru')===text.toLocaleLowerCase('ru'));return {text,done:typeof old==='string'?false:!!old?.done}})};
  resetEventForm(date);
  update(s=>{if(id){const event=s.events.find(x=>x.id===id);if(event)Object.assign(event,fields)}else s.events.push({id:crypto.randomUUID?.()||String(Date.now()),...fields})});
  if($('calendar-date').value!==date){$('calendar-date').value=date;$('calendar-date').dispatchEvent(new Event('change'))}
 });
+$('event-packing-template').addEventListener('click',()=>{const field=$('event-packing-items'),items=field.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),known=new Set(items.map(x=>x.toLocaleLowerCase('ru'))),template=['Ключи','Телефон','Кошелёк','Документы'];field.value=[...items,...template.filter(x=>!known.has(x.toLocaleLowerCase('ru')))].join('\n');field.focus()});
 $('event-cancel').addEventListener('click',()=>resetEventForm());
 $('event-delete').addEventListener('click',async()=>{const event=state().events.find(e=>e.id===editingEventId);if(!event)return;if(!(await window.shtabDialog.confirm('Удалить событие «'+event.title+'»? Это действие нельзя отменить.',{title:'Удалить событие?',confirmText:'Удалить'})))return;update(s=>{s.events=s.events.filter(e=>e.id!==event.id)});resetEventForm()});
 document.addEventListener('shtab-event-new',e=>{resetEventForm(e.detail.date,e.detail.time);$('event-title').focus()});
