@@ -1031,3 +1031,5 @@ main{position:relative}
  #page-settings .settings-card,#page-settings .settings-data,#page-settings .improvement-inbox{scroll-margin-top:68px}
 }
 #page-settings [data-settings-panel]:not(.span-12){grid-column:span 12}
+
+#page-settings [data-settings-panel][hidden]{display:none!important}
