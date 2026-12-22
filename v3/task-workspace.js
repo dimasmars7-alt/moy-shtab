@@ -21,9 +21,9 @@
  #all-tasks .task-item .item-actions{margin:0;gap:6px}
  #all-tasks .task-item .item-actions button{min-width:38px;min-height:36px;font-size:0;padding:6px 10px}
  #all-tasks .task-item .item-actions button::before{font-size:16px}
- #all-tasks .task-item .item-actions button:not(.task-move-tomorrow):first-child::before{content:"✎"}
- #all-tasks .task-item .item-actions button:last-child::before{content:"🗑"}
- #all-tasks .task-item .item-actions button:last-child{color:#d84653;border-color:color-mix(in srgb,#d84653 35%,var(--border))}
+ #all-tasks .task-item .item-actions button.task-action-edit::before{content:"✎"}
+ #all-tasks .task-item .item-actions button.task-action-delete::before{content:"🗑"}
+ #all-tasks .task-item .item-actions button.task-action-delete{color:#d84653;border-color:color-mix(in srgb,#d84653 35%,var(--border))}
  #all-tasks .task-item .task-move-tomorrow{font-size:12px;min-height:36px}
  #task-empty-state{padding:18px;border:1px dashed var(--border);border-radius:13px;background:var(--surface)}
  @media(max-width:760px){#page-tasks .day-all-tasks{grid-column:span 12}#task-workspace-tools{grid-template-columns:1fr;gap:9px}#task-progress-summary{min-width:0}#all-tasks .task-item{align-items:flex-start;flex-wrap:wrap;padding:11px;gap:6px}#all-tasks .task-item label{min-width:0;width:100%;align-items:flex-start}#all-tasks .task-body{grid-template-columns:1fr;gap:5px}#all-tasks .task-item .item-actions{margin-left:30px;width:auto}#task-filters{overflow:auto;flex-wrap:nowrap;padding-bottom:4px}#task-filters button{white-space:nowrap;flex:none}}
@@ -41,7 +41,7 @@
   progress.replaceChildren();const text=document.createElement("span");text.textContent="Сегодня · "+done+" из "+todayTasks.length+" выполнено";const bar=document.createElement("span");bar.className="progress";const fill=document.createElement("i");fill.style.width=(todayTasks.length?Math.round(done/todayTasks.length*100):0)+"%";bar.append(fill);progress.append(text,bar);
   const items=[...list.querySelectorAll(".task-item[data-task-id]")],query=search.value.trim().toLocaleLowerCase("ru");
   list.querySelectorAll(".task-group-heading").forEach(x=>x.remove());
-  items.forEach(item=>{const task=(s.tasks||[]).find(x=>String(x.id)===String(item.dataset.taskId));const text=item.textContent.toLocaleLowerCase("ru");item.hidden=!!query&&!text.includes(query);item.dataset.group=task?groupFor(task,today):"Задачи";const actions=item.querySelectorAll(".item-actions button");actions.forEach((button,index)=>{if(button.textContent.includes("Править")){button.title="Редактировать";button.setAttribute("aria-label","Редактировать задачу")}else if(button.textContent.includes("Удалить")){button.title="Удалить";button.setAttribute("aria-label","Удалить задачу")} });});
+  items.forEach(item=>{const task=(s.tasks||[]).find(x=>String(x.id)===String(item.dataset.taskId));const text=item.textContent.toLocaleLowerCase("ru");item.hidden=!!query&&!text.includes(query);item.dataset.group=task?groupFor(task,today):"Задачи";const actions=item.querySelectorAll(".item-actions button");actions.forEach((button,index)=>{if(button.textContent.includes("Править")){button.classList.add("task-action-edit");button.title="Редактировать";button.setAttribute("aria-label","Редактировать задачу")}else if(button.textContent.includes("Удалить")){button.classList.add("task-action-delete");button.title="Удалить";button.setAttribute("aria-label","Удалить задачу")} });});
   const visible=items.filter(x=>!x.hidden);if(visible.length){let last="";visible.forEach(item=>{if(item.dataset.group!==last){last=item.dataset.group;const heading=document.createElement("li");heading.className="task-group-heading";heading.textContent=last;item.before(heading)}})}
   const shown=visible.length,total=items.length;const count=document.getElementById("task-count");if(count)count.textContent=query?"Показано "+shown+" из "+total+" задач":"Задач: "+total;
   const empty=list.querySelector(".empty-state");if(empty){empty.id="task-empty-state";if(query){empty.hidden=true}else{empty.hidden=false}}
