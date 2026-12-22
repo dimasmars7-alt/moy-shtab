@@ -37,7 +37,7 @@ function closeActionMenu(){actionMenu.hidden=true;actionMenu.replaceChildren()}
 function storedAction(t,label){
  if(t.kind==='task'){
   if(label==='Отметить выполненной'||label==='Вернуть в задачи'){select(t.date);const item=[...document.querySelectorAll('#calendar-day-list [data-task-id],#calendar-list [data-task-id]')].find(x=>x.dataset.taskId===String(t.id));const checkbox=item?.querySelector('input[type="checkbox"]');if(checkbox&&checkbox.checked!==(label==='Отметить выполненной'))checkbox.click();return}
-  select(t.date);const item=[...document.querySelectorAll('#calendar-list [data-task-id]')].find(x=>x.dataset.taskId===String(t.id));const action=[...(item?.querySelectorAll('button')||[])].find(x=>x.textContent.trim()===label);action?.click();return
+  select(t.date);const item=[...document.querySelectorAll('#calendar-day-list [data-task-id],#calendar-list [data-task-id]')].find(x=>x.dataset.taskId===String(t.id));const action=[...(item?.querySelectorAll('button')||[])].find(x=>x.textContent.trim()===label);action?.click();return
  }
  const list=t.kind==='event'?'#calendar-day-list,#event-list':t.kind==='schedule'?'#routine-list':null;if(!list)return;
  if(t.kind==='event')select(t.date);
@@ -157,8 +157,8 @@ function renderDayList(all){
  const visible=$('calendar-day-list'),taskSource=$('calendar-list'),eventSource=$('event-list');if(!visible||!taskSource||!eventSource)return;
  const records=all.filter(t=>t.date===input.value&&(t.kind==='task'||t.kind==='event'));
  const byTask=new Map(records.filter(t=>t.kind==='task').map(t=>[String(t.id),t])),byEvent=new Map(records.filter(t=>t.kind==='event').map(t=>[String(t.id),t]));
- const rows=[...visible.querySelectorAll('li[data-task-id],li[data-event-id]'),...taskSource.querySelectorAll('li[data-task-id]'),...eventSource.querySelectorAll('li[data-event-id]')];
- const unique=[...new Set(rows)];visible.replaceChildren();
+ const rows=[...taskSource.querySelectorAll('li[data-task-id]'),...eventSource.querySelectorAll('li[data-event-id]'),...visible.querySelectorAll('li[data-task-id],li[data-event-id]')];
+ const unique=[...new Map(rows.map(row=>[(row.dataset.taskId?'task:':'event:')+(row.dataset.taskId||row.dataset.eventId),row])).values()];visible.replaceChildren();
  unique.forEach(row=>{const taskId=row.dataset.taskId,eventId=row.dataset.eventId,record=taskId?byTask.get(String(taskId)):byEvent.get(String(eventId));if(!record)return;row.dataset.calendarKind=record.kind;row.dataset.calendarTime=record.time||'';const parent=taskId?row.querySelector('.task-details'):row.firstElementChild;if(parent&&!parent.querySelector('.calendar-entry-type'))parent.prepend(node('span',record.kind==='task'?'Задача':'Событие','calendar-entry-type'))});
  const timeValue=value=>/^([01]\d|2[0-3]):[0-5]\d$/.test(value||'')?value:'99:99';
  unique.sort((a,b)=>timeValue(a.dataset.calendarTime).localeCompare(timeValue(b.dataset.calendarTime))||String(a.dataset.calendarKind).localeCompare(String(b.dataset.calendarKind)));
