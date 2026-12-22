@@ -78,8 +78,7 @@ function monthView(focus,records){
   if(s===input.value)cell.classList.add('calendar-selected');
   if(s===today())cell.classList.add('calendar-today');
   if(d.getUTCMonth()!==focus.getUTCMonth())cell.classList.add('calendar-other');
-  cell.append(node('strong',d.getUTCDate()));for(const t of items.slice(0,3)){const chip=node('span',recordLabel(t),itemClasses(t));chip.title=t.title;attachRecordMenu(chip,t);cell.append(chip)}
-  if(items.length>3)cell.append(node('small','Ещё '+(items.length-3)));board.append(cell);
+  cell.append(node('strong',d.getUTCDate()));if(items.length){const preview=node('span',undefined,'calendar-cell-preview');for(const t of items.slice(0,2)){const entry=node('span',recordLabel(t),'calendar-inline-entry '+t.kind+'-kind'+(t.done?' done-kind':''));entry.title=t.title;attachRecordMenu(entry,t);preview.append(entry)}if(items.length>2)preview.append(node('span','+'+(items.length-2),'calendar-inline-more'));cell.append(preview)}board.append(cell);
  }
 }
 function yearView(focus,records){
