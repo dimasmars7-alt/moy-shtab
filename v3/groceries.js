@@ -9,6 +9,7 @@
     value.groceries = Array.isArray(value.groceries) ? value.groceries : [];
     value.groceryStaples = Array.isArray(value.groceryStaples) ? value.groceryStaples : [];
     value.groceryBudget = Math.max(0, Number(value.groceryBudget) || 0);
+    if (!value.mealPlan || typeof value.mealPlan !== "object") value.mealPlan = {};
     return value;
   };
   const save = next => window.lifeApp.replaceState(next);
@@ -25,11 +26,12 @@
     const pending = data.groceries.filter(item => item && !item.done);
     const bought = data.groceries.filter(item => item && item.done);
     const total = pending.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+    const unknownPrices = pending.filter(item => !(Number(item.price)>0)).length;
     const summary = $("grocery-summary");
     summary.classList.toggle("over-budget", data.groceryBudget > 0 && total > data.groceryBudget);
     summary.textContent = "Купить: " + pending.length + " поз. · примерно " + money(total) +
       (data.groceryBudget > 0 ? " из " + money(data.groceryBudget) : "") +
-      (bought.length ? " · куплено: " + bought.length : "");
+      (unknownPrices ? " · без цены: " + unknownPrices : "") + (bought.length ? " · куплено: " + bought.length : "");
     if (data.groceryBudget > 0 && total > data.groceryBudget) summary.textContent += " · выше лимита";
     $("grocery-budget").value = data.groceryBudget || "";
 
@@ -62,7 +64,7 @@
       const title = document.createElement("strong");
       title.textContent = item.title || "Продукт";
       const details = document.createElement("small");
-      details.textContent = [item.quantity || "Количество не указано", money(item.price)].join(" · ");
+      details.textContent = [item.quantity || "Количество не указано", Number(item.price)>0?money(item.price):"цена не задана"].join(" · ");
       copy.append(title, details);
       main.append(check, copy);
       const actions = document.createElement("span");
@@ -120,7 +122,125 @@
       row.append(copy, actions);
       staples.append(row);
     });
+    renderMealPlan(data);
   }
+
+
+  const mealRecipes = [{"id":"oatmeal","type":"breakfast","title":"Овсянка с бананом","ingredients":[["Овсяные хлопья",60,"г"],["Молоко",200,"мл"],["Банан",1,"шт."]]},{"id":"eggs-toast","type":"breakfast","title":"Яйца с тостом и помидором","ingredients":[["Яйца",2,"шт."],["Хлеб",2,"ломт."],["Помидоры",1,"шт."]]},{"id":"curd-fruit","type":"breakfast","title":"Творог с яблоком","ingredients":[["Творог",180,"г"],["Яблоки",1,"шт."]]},{"id":"buckwheat-chicken","type":"lunch","title":"Гречка с курицей","ingredients":[["Курица",180,"г"],["Гречка",70,"г"],["Морковь",0.5,"шт."]]},{"id":"pasta-chicken","type":"lunch","title":"Макароны с курицей","ingredients":[["Курица",160,"г"],["Макароны",80,"г"],["Томаты",120,"г"]]},{"id":"chicken-soup","type":"lunch","title":"Куриный суп","ingredients":[["Курица",120,"г"],["Картофель",150,"г"],["Морковь",0.5,"шт."],["Лук",0.25,"шт."]]},{"id":"potato-chicken","type":"dinner","title":"Картофель с курицей","ingredients":[["Курица",160,"г"],["Картофель",250,"г"],["Лук",0.5,"шт."]]},{"id":"omelette","type":"dinner","title":"Омлет с овощами","ingredients":[["Яйца",2,"шт."],["Молоко",50,"мл"],["Помидоры",1,"шт."],["Сыр",30,"г"]]},{"id":"rice-veg","type":"dinner","title":"Рис с овощами и яйцом","ingredients":[["Рис",70,"г"],["Овощная смесь",150,"г"],["Яйца",1,"шт."]]}];
+  const mealTypes = [
+    {id:"breakfast",label:"Завтрак",tone:"morning"},
+    {id:"lunch",label:"Обед",tone:"day"},
+    {id:"dinner",label:"Ужин",tone:"evening"}
+  ];
+  const weekdayNames=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+  function mondayOfCurrentWeek(){
+    const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function weekDates(start){
+    const [y,m,d]=start.split("-").map(Number);
+    return Array.from({length:7},(_,i)=>{const date=new Date(y,m-1,d+i,12);return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")});
+  }
+  function planFor(data){
+    const start=mondayOfCurrentWeek(),old=data.mealPlan||{};
+    if(old.weekStart===start&&Array.isArray(old.days))return old;
+    return {weekStart:start,people:Math.max(1,Math.min(12,Number(old.people)||1)),meals:{breakfast:true,lunch:true,dinner:true,...(old.meals||{})},days:weekDates(start).map(date=>({date,breakfast:"",lunch:"",dinner:""}))};
+  }
+  function getRecipe(id){return mealRecipes.find(recipe=>recipe.id===id)}
+  function productText(ingredient,people){return ingredient[1]*people+" "+ingredient[2]}
+  function renderMealPlan(data){
+    const plan=planFor(data),host=$("weekly-meal-plan");
+    $("meal-plan-people").value=String(plan.people);
+    document.querySelectorAll("[data-meal-type]").forEach(input=>input.checked=plan.meals[input.dataset.mealType]!==false);
+    host.replaceChildren();
+    let filled=0;
+    plan.days.forEach((day,index)=>{
+      const card=document.createElement("article");card.className="meal-day-card";card.dataset.tone=String(index%4);
+      const heading=document.createElement("div");heading.className="meal-day-heading";
+      const title=document.createElement("strong");title.textContent=weekdayNames[index];
+      const date=document.createElement("span");date.textContent=day.date.slice(8,10)+"."+day.date.slice(5,7);
+      heading.append(title,date);card.append(heading);
+      mealTypes.filter(type=>plan.meals[type.id]!==false).forEach(type=>{
+        const slot=document.createElement("div");slot.className="meal-slot meal-slot-"+type.tone;
+        const label=document.createElement("label");label.textContent=type.label;
+        const select=document.createElement("select");select.dataset.mealDate=day.date;select.dataset.mealType=type.id;
+        const empty=new Option("Выбрать блюдо","");select.append(empty);
+        mealRecipes.filter(recipe=>recipe.type===type.id).forEach(recipe=>select.append(new Option(recipe.title,recipe.id)));
+        select.value=getRecipe(day[type.id])?day[type.id]:"";
+        const detail=document.createElement("small");
+        const recipe=getRecipe(select.value);
+        if(recipe){filled++;detail.textContent=recipe.ingredients.map(item=>productText(item,plan.people)).join(" · ")}
+        else detail.textContent="Выбери блюдо";
+        select.addEventListener("change",()=>{
+          const next=state(),nextPlan=planFor(next),target=nextPlan.days.find(item=>item.date===day.date);
+          if(target)target[type.id]=select.value;
+          next.mealPlan=nextPlan;save(next);
+        });
+        slot.append(label,select,detail);card.append(slot);
+      });
+      host.append(card);
+    });
+    const servings=filled*plan.people;
+    $("meal-plan-summary").textContent=filled
+      ? "Выбрано блюд: "+filled+" · порций: "+servings+" · продуктов будет собрано по выбранному меню."
+      : "Укажи число людей и выбери блюда. Можно начать с примера недели.";
+  }
+  function setMealPlan(update){
+    const next=state(),plan=planFor(next);
+    update(plan);next.mealPlan=plan;save(next);
+  }
+  function normalizedProduct(name){return String(name||"").trim().toLocaleLowerCase("ru").replace(/ё/g,"е")}
+  function formatIngredient(amount,unit){
+    const value=Math.round(Number(amount)*10)/10;
+    return String(value).replace(".",",")+" "+unit;
+  }
+  function mergeQuantity(left,right){
+    const a=String(left||"").trim(),b=String(right||"").trim();
+    const ma=a.match(/^([\d.,]+)\s*(.*)$/),mb=b.match(/^([\d.,]+)\s*(.*)$/);
+    const na=ma?Number(ma[1].replace(",",".")):NaN,nb=mb?Number(mb[1].replace(",",".")):NaN;
+    if(ma&&mb&&ma[2]===mb[2]&&Number.isFinite(na)&&Number.isFinite(nb))return formatIngredient(na+nb,ma[2]);
+    if(!a)return b;if(!b)return a;if(a===b)return a;
+    return a+" + "+b;
+  }
+  function recipeIngredients(plan){
+    const totals=new Map();
+    for(const day of plan.days)for(const type of mealTypes)if(plan.meals[type.id]!==false){
+      const recipe=getRecipe(day[type.id]);if(!recipe)continue;
+      for(const [name,amount,unit] of recipe.ingredients){
+        const key=normalizedProduct(name),entry=totals.get(key)||{title:name,amount:0,unit};
+        if(entry.unit===unit)entry.amount+=Number(amount)*plan.people;
+        else entry.extra=(entry.extra||[]).concat(formatIngredient(Number(amount)*plan.people,unit));
+        totals.set(key,entry);
+      }
+    }
+    return [...totals.values()].map(item=>({title:item.title,quantity:[formatIngredient(item.amount,item.unit),...(item.extra||[])].join(" + ")}));
+  }
+  function seedMealPlan(){
+    setMealPlan(plan=>{
+      const choices={breakfast:["oatmeal","eggs-toast","curd-fruit"],lunch:["buckwheat-chicken","pasta-chicken","chicken-soup"],dinner:["potato-chicken","omelette","rice-veg"]};
+      plan.days.forEach((day,index)=>mealTypes.forEach(type=>{
+        if(plan.meals[type.id]!==false){const list=choices[type.id];day[type.id]=list[(index+(type.id==="dinner"?1:0))%list.length]}
+      }));
+    });
+  }
+  $("meal-plan-fill").addEventListener("click",seedMealPlan);
+  $("meal-plan-people").addEventListener("change",()=>setMealPlan(plan=>{plan.people=Math.max(1,Math.min(12,Number($("meal-plan-people").value)||1))}));
+  document.querySelectorAll("[data-meal-type]").forEach(input=>input.addEventListener("change",()=>setMealPlan(plan=>{plan.meals[input.dataset.mealType]=input.checked})));
+  $("meal-plan-build-list").addEventListener("click",()=>{
+    const next=state(),plan=planFor(next),items=recipeIngredients(plan);
+    if(!items.length){$("meal-plan-summary").textContent="Сначала выбери блюда или нажми «Заполнить примерами».";return}
+    const pending=next.groceries.filter(item=>item&&!item.done);
+    let added=0,merged=0;
+    for(const item of items){
+      const existing=pending.find(entry=>normalizedProduct(entry.title)===normalizedProduct(item.title));
+      const staple=next.groceryStaples.find(entry=>normalizedProduct(entry.title)===normalizedProduct(item.title));
+      if(existing){existing.quantity=mergeQuantity(existing.quantity,item.quantity);if(!Number(existing.price)&&staple)existing.price=Number(staple.price)||0;merged++}
+      else {next.groceries.push({id:uid(),title:item.title,quantity:item.quantity,price:Number(staple?.price)||0,done:false,source:"meal-plan"});added++}
+    }
+    next.groceryBudget=Math.min(1000000,Math.max(0,Number(next.groceryBudget)||0));
+    next.mealPlan=plan;save(next);
+    $("meal-plan-summary").textContent="Готово: добавлено "+added+" новых позиций, обновлено "+merged+" уже имеющихся.";
+  });
 
   $("grocery-add-form").addEventListener("submit", event => {
     event.preventDefault();
