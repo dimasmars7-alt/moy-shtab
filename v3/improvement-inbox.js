@@ -1,86 +1,16 @@
 (() => {
-  const form = document.getElementById("improvement-form");
-  const input = document.getElementById("improvement-text");
-  const list = document.getElementById("improvement-list");
-  const status = document.getElementById("improvement-status");
-  if (!form || !input || !list || !status || !window.lifeApp) return;
-  const id = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
-  const items = () => {
-    const state = window.lifeApp.getState();
-    if (!Array.isArray(state.improvements)) state.improvements = [];
-    return state;
-  };
-  const save = state => window.lifeApp.replaceState(state);
-  const promptFor = text => "Идея по улучшению планера МОЙ ШТАБ 3.0:\n\n" + text + "\n\nПомоги разобрать идею и предложи конкретное улучшение.";
-  async function copy(text) {
-    try {
-      await navigator.clipboard.writeText(promptFor(text));
-      status.textContent = "Текст скопирован — его можно вставить в чат.";
-    } catch {
-      const field = document.createElement("textarea");
-      field.value = promptFor(text);
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.append(field);
-      field.select();
-      const ok = document.execCommand("copy");
-      field.remove();
-      status.textContent = ok ? "Текст скопирован — его можно вставить в чат." : "Не удалось скопировать. Выдели текст записи и скопируй вручную.";
-    }
-  }
-  function render() {
-    const state = items();
-    list.replaceChildren();
-    if (!state.improvements.length) {
-      const empty = document.createElement("li");
-      empty.className = "improvement-empty";
-      empty.textContent = "Пока нет сохранённых идей.";
-      list.append(empty);
-      return;
-    }
-    [...state.improvements].reverse().forEach(item => {
-      const row = document.createElement("li");
-      row.className = "improvement-item";
-      row.dataset.improvementId = String(item.id);
-      const text = document.createElement("p");
-      text.className = "improvement-item-text";
-      text.textContent = item.text;
-      const date = document.createElement("span");
-      date.className = "sub";
-      const parsed = new Date(item.createdAt);
-      date.textContent = Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
-      const actions = document.createElement("div");
-      actions.className = "item-actions";
-      const copyButton = document.createElement("button");
-      copyButton.type = "button";
-      copyButton.textContent = "Скопировать для чата";
-      copyButton.addEventListener("click", () => copy(item.text));
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.textContent = "Удалить";
-      deleteButton.addEventListener("click", async () => {
-        if (!(await window.shtabDialog.confirm("Удалить сохранённую идею?", { title: "Удалить идею?", confirmText: "Удалить" }))) return;
-        const next = items();
-        next.improvements = next.improvements.filter(entry => String(entry.id) !== String(item.id));
-        save(next);
-        status.textContent = "Идея удалена.";
-      });
-      actions.append(copyButton, deleteButton);
-      row.append(text, date, actions);
-      list.append(row);
-    });
-  }
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const text = input.value.trim();
-    if (!text) { input.focus(); return; }
-    const next = items();
-    next.improvements.push({ id: id(), text, createdAt: new Date().toISOString() });
-    save(next);
-    input.value = "";
-    status.textContent = "Идея сохранена в планере.";
-    render();
-  });
-  document.addEventListener("life-data-change", render);
-  render();
+  const form=document.getElementById("improvement-form"),input=document.getElementById("improvement-text"),list=document.getElementById("improvement-list"),status=document.getElementById("improvement-status");
+  if(!form||!input||!list||!status||!window.lifeApp)return;
+  const id=()=>globalThis.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(36).slice(2,8);
+  const items=()=>{const state=window.lifeApp.getState();if(!Array.isArray(state.improvements))state.improvements=[];return state};
+  const save=state=>window.lifeApp.replaceState(state);
+  const promptFor=text=>"Идея по улучшению планера МОЙ ШТАБ 3.0:\n\n"+text+"\n\nПомоги разобрать идею и предложи конкретное улучшение.";
+  async function copy(text){try{await navigator.clipboard.writeText(promptFor(text));status.textContent="Текст скопирован — его можно вставить в чат."}catch{const field=document.createElement("textarea");field.value=promptFor(text);field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();const ok=document.execCommand("copy");field.remove();status.textContent=ok?"Текст скопирован — его можно вставить в чат.":"Не удалось скопировать. Выдели текст записи и скопируй вручную."}}
+  const area=document.getElementById("idea-area"),problem=document.getElementById("idea-problem"),situation=document.getElementById("idea-situation"),result=document.getElementById("idea-result"),device=document.getElementById("idea-device"),example=document.getElementById("idea-helper-example"),compose=document.getElementById("idea-compose");
+  const hints={"Календарь":"Подсказка: какая задача календаря сейчас вызывает лишние действия?","Задачи и ежедневник":"Подсказка: что мешает быстро добавить, найти или завершить задачу?","Постоянный распорядок":"Подсказка: какой повторяющийся блок неудобно просматривать или менять?","Список продуктов":"Подсказка: что усложняет планирование меню или покупок?","Настройки и синхронизация":"Подсказка: какую настройку сложно найти или понять?","Другое":"Подсказка: опиши конкретный момент, когда планер не помогает так, как хотелось бы."};
+  area?.addEventListener("change",()=>{example.textContent=hints[area.value]||hints.Другое});
+  compose?.addEventListener("click",()=>{const p=problem.value.trim(),s=situation.value.trim(),r=result.value.trim();if(!p&&!s&&!r){problem.focus();status.textContent="Заполни хотя бы один ответ, чтобы собрать описание.";return}const lines=["Раздел: "+area.value];if(p)lines.push("Что неудобно: "+p);if(s)lines.push("Ситуация: "+s);if(r)lines.push("Желаемый результат: "+r);lines.push("Устройство: "+device.value);input.value=lines.join("\n");status.textContent="Черновик готов. Проверь текст ниже и сохрани идею.";input.focus()});
+  function render(){const state=items();list.replaceChildren();if(!state.improvements.length){const empty=document.createElement("li");empty.className="improvement-empty";empty.textContent="Пока нет сохранённых идей.";list.append(empty);return}state.improvements.slice().reverse().forEach(item=>{const row=document.createElement("li");row.className="improvement-item";row.dataset.improvementId=String(item.id);const text=document.createElement("p");text.className="improvement-item-text";text.textContent=item.text;const date=document.createElement("span");date.className="sub";const parsed=new Date(item.createdAt);date.textContent=Number.isNaN(parsed.getTime())?"":parsed.toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"});const actions=document.createElement("div");actions.className="item-actions";const copyButton=document.createElement("button");copyButton.type="button";copyButton.textContent="Скопировать для чата";copyButton.addEventListener("click",()=>copy(item.text));const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.textContent="Удалить";deleteButton.addEventListener("click",async()=>{if(!(await window.shtabDialog.confirm("Удалить сохранённую идею?",{title:"Удалить идею?",confirmText:"Удалить"})))return;const next=items();next.improvements=next.improvements.filter(entry=>String(entry.id)!==String(item.id));save(next);status.textContent="Идея удалена."});actions.append(copyButton,deleteButton);row.append(text,date,actions);list.append(row)})}
+  form.addEventListener("submit",event=>{event.preventDefault();const text=input.value.trim();if(!text){input.focus();return}const next=items();next.improvements.push({id:id(),text,createdAt:new Date().toISOString()});save(next);input.value="";status.textContent="Идея сохранена в планере.";render()});
+  document.addEventListener("life-data-change",render);render();
 })();
