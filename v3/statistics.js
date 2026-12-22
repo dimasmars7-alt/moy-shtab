@@ -1,0 +1,19 @@
+const $=id=>document.getElementById(id);
+const localDate=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function renderStatistics(){
+ const state=window.lifeApp?.getState?.();if(!state)return;
+ const days=Math.max(7,Number($("stats-period")?.value)||30),since=new Date();since.setHours(0,0,0,0);since.setDate(since.getDate()-days+1);
+ const history=(Array.isArray(state.taskHistory)?state.taskHistory:[]).filter(item=>{const at=Date.parse(item.at||"");return Number.isFinite(at)&&at>=since.getTime()});
+ const completed=history.filter(item=>item.type==="completed"),moved=history.filter(item=>item.type==="rescheduled");
+ const today=localDate(0),overdue=(state.tasks||[]).filter(task=>!task.done&&task.date&&task.date<today).length;
+ const habitChecks=Object.entries(state.checks||{}).filter(([key,value])=>value&&key.slice(0,10)>=localDate(-days+1)&&key.slice(0,10)<=today).length;
+ const goals=state.goals||[],goalTotal=goals.reduce((sum,goal)=>sum+(Number(goal.total)||0),0),goalDone=goals.reduce((sum,goal)=>sum+(Number(goal.done)||0),0);
+ const cards=[[""+completed.length,"Задач завершено"],[""+moved.length,"Переносов"],[""+overdue,"Просрочено сейчас"],[""+habitChecks,"Отметок привычек"],[goals.length?Math.round(goalDone/Math.max(goalTotal,1)*100)+"%":"—","Прогресс этапов целей"]];
+ const root=$("stats-cards");root.replaceChildren();cards.forEach(([value,label])=>{const card=document.createElement("div");card.className="stats-card";const strong=document.createElement("strong"),span=document.createElement("span");strong.textContent=value;span.textContent=label;card.append(strong,span);root.append(card)});
+ const counts=Array.from({length:7},(_,i)=>{const date=localDate(-6+i);return {date,count:completed.filter(item=>item.at.slice(0,10)===date).length}}),max=Math.max(1,...counts.map(item=>item.count)),chart=$("stats-chart");chart.replaceChildren();counts.forEach(item=>{const day=document.createElement("div"),wrap=document.createElement("div"),bar=document.createElement("span"),value=document.createElement("strong"),label=document.createElement("span");day.className="stats-day";wrap.className="stats-bar-wrap";bar.className="stats-bar";bar.style.height=(item.count?Math.max(8,Math.round(item.count/max*72)):3)+"px";bar.setAttribute("aria-hidden","true");wrap.append(bar);value.textContent=String(item.count);label.textContent=new Date(item.date+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"short"});day.title=item.date;day.append(wrap,value,label);chart.append(day)});
+ const insight=$("stats-insight");let title="Продолжай фиксировать прогресс",copy="После обновления здесь начнут появляться реальные завершения и переносы.";if(overdue){title="Есть задачи, которые ждут решения";copy="Просрочено сейчас: "+overdue+". Перенеси их на подходящую дату или сними с плана то, что уже не нужно."}else if(moved.length>completed.length&&moved.length>=3){title="План часто переносится";copy="Переносов за период больше, чем завершений. Попробуй оставить на день меньше задач и выделить им реалистичное время."}else if(completed.length>=5){title="Есть стабильные победы";copy="За период завершено "+completed.length+" задач. Сохрани этот темп и отмечай следующий небольшой шаг."}else if(completed.length){title="Прогресс уже виден";copy="Завершено "+completed.length+" задач. Отмечай выполненное, чтобы со временем увидеть устойчивый ритм."}const strong=document.createElement("strong"),span=document.createElement("span");strong.textContent=title;span.textContent=copy;insight.replaceChildren(strong,span);
+}
+$("stats-period")?.addEventListener("change",renderStatistics);
+document.addEventListener("life-data-change",renderStatistics);
+document.addEventListener("click",event=>{if(event.target.closest('[data-settings-target="settings-statistics-panel"]'))setTimeout(renderStatistics,0)});
+renderStatistics();
