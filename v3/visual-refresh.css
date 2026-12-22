@@ -1064,3 +1064,22 @@ main{position:relative}
  #page-goals .goal-node{padding:13px}
  #page-goals .goal-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* System notifications in the Telegram settings panel. */
+.system-notifications{margin-top:22px;padding:16px;border:1px solid var(--border);border-radius:15px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.system-notifications-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.system-notifications-heading h3{margin:0 0 4px;font-size:16px}
+.system-notifications-heading .helper{margin:0;font-size:13px}
+.system-notifications-mark{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--accent);font-size:21px}
+.system-notification-status{margin:13px 0;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--muted);font-size:13px;line-height:1.45}
+.system-notification-status[data-state="ready"]{color:var(--good,#087b69);border-color:color-mix(in srgb,var(--good,#087b69) 40%,var(--border))}
+.system-notification-status[data-state="blocked"]{color:var(--urgent);border-color:color-mix(in srgb,var(--urgent) 40%,var(--border))}
+.system-notification-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.system-notification-check,.system-notification-lead{display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font-size:13px}
+.system-notification-check input{width:17px;height:17px;accent-color:var(--accent)}
+.system-notification-lead{grid-column:1/-1;justify-content:space-between;color:var(--muted)}
+.system-notification-lead select{width:auto;min-width:145px;min-height:36px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--field);color:var(--fg);font:inherit}
+.system-notification-actions{margin-top:10px}
+.system-notification-note{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+@media(max-width:480px){.system-notifications{padding:13px}.system-notification-actions{display:grid;grid-template-columns:1fr}.system-notification-actions .btn{width:100%}}
