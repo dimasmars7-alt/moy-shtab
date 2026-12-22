@@ -38,12 +38,13 @@ function saveBackup(value,label){
 function showBackupButton(){
  const actions=document.querySelector('#cloud-signed .top-actions');if(!actions)return;
  let button=$('cloud-restore-backup');
- if(!button){button=document.createElement('button');button.id='cloud-restore-backup';button.type='button';button.className='btn';button.textContent='Восстановить резервную копию';actions.append(button);button.addEventListener('click',()=>run(async()=>{
+ if(!button){button=document.createElement('button');button.id='cloud-restore-backup';button.type='button';button.className='btn';button.textContent='Восстановить резервную копию';actions.append(button)}
+ if(!button.dataset.restoreBound){button.dataset.restoreBound='true';button.addEventListener('click',()=>run(async()=>{
   const backup=readBackups()[0];if(!backup){tell('Локальной резервной копии нет.');return}
   if(!await ask('Восстановить копию?','Планер вернёт локальные данные, сохранённые '+stamp(new Date(backup.at))+'. Текущие данные сначала тоже будут сохранены.','Восстановить'))return;
   if(!saveBackup(snapshot(),'Перед восстановлением'))throw Error('Восстановление отменено: не удалось сохранить текущую копию.');synced=false;applySnapshot(backup.payload);revision=null;
   tell('Копия восстановлена локально · '+stamp(new Date(backup.at))+' · '+backup.label+'. Нажми «Отправить данные в облако», чтобы перенести её на другие устройства.');
- }));}
+ }))}
  button.hidden=!readBackups().length;
 }
 function ask(title,message,acceptLabel,cancelLabel='Отмена',acceptValue=true,cancelValue=false){
