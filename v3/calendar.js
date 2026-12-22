@@ -28,7 +28,7 @@ const closeDayButton=button('×','calendar-day-close',closeDate);closeDayButton.
 function select(date){if(input.value!==date){input.value=date;input.dispatchEvent(new Event('change'))}else render()}
 function openDate(date,opener){mode='day';select(date);if(window.matchMedia('(max-width:760px)').matches)showDate(opener);else requestAnimationFrame(()=>detail?.scrollIntoView({behavior:'smooth',block:'start'}))}
 function newEvent(date,time=''){select(date);const dateField=$('event-date'),timeField=$('event-time');if(dateField){dateField.value=date;dateField.dispatchEvent(new Event('input',{bubbles:true}));dateField.dispatchEvent(new Event('change',{bubbles:true}))}if(timeField){timeField.value=time;timeField.dispatchEvent(new Event('input',{bubbles:true}));timeField.dispatchEvent(new Event('change',{bubbles:true}))}document.dispatchEvent(new CustomEvent('shtab-event-new',{detail:{date,time}}))}
-const eventHeading=$('event-list')?.previousElementSibling;if(eventHeading?.tagName==='H2'){const row=node('div',undefined,'row');eventHeading.before(row);const add=button('+ Событие на этот день','btn primary',()=>newEvent(input.value));add.id='calendar-add-event-day';row.append(eventHeading,add)}
+$('calendar-add-event-day')?.addEventListener('click',()=>newEvent(input.value));
 function openRecord(t){if(!dayOverlay.hidden)closeDate();if(t.kind==='task'){window.lifeApp.editTask(t.id)}else if(t.kind==='schedule'||t.kind==='relationship'){window.shtabEditPersonalRecord?.(t)}else{select(t.date);document.dispatchEvent(new CustomEvent('shtab-event-edit',{detail:{id:t.id}}))}}
 function itemClasses(t){return 'calendar-event '+t.kind+'-kind'+(t.done?' done-kind':'')}
 function recordLabel(t){return (t.time?t.time+' · ':'')+t.title+(t.done?' ✓':'')}
@@ -36,12 +36,12 @@ const actionMenu=node('div',undefined,'calendar-context-menu');actionMenu.hidden
 function closeActionMenu(){actionMenu.hidden=true;actionMenu.replaceChildren()}
 function storedAction(t,label){
  if(t.kind==='task'){
-  if(label==='Отметить выполненной'||label==='Вернуть в задачи'){select(t.date);const item=[...document.querySelectorAll('#calendar-list [data-task-id]')].find(x=>x.dataset.taskId===String(t.id));const checkbox=item?.querySelector('input[type="checkbox"]');if(checkbox&&checkbox.checked!==(label==='Отметить выполненной'))checkbox.click();return}
+  if(label==='Отметить выполненной'||label==='Вернуть в задачи'){select(t.date);const item=[...document.querySelectorAll('#calendar-day-list [data-task-id],#calendar-list [data-task-id]')].find(x=>x.dataset.taskId===String(t.id));const checkbox=item?.querySelector('input[type="checkbox"]');if(checkbox&&checkbox.checked!==(label==='Отметить выполненной'))checkbox.click();return}
   select(t.date);const item=[...document.querySelectorAll('#calendar-list [data-task-id]')].find(x=>x.dataset.taskId===String(t.id));const action=[...(item?.querySelectorAll('button')||[])].find(x=>x.textContent.trim()===label);action?.click();return
  }
- const list=t.kind==='event'?'#event-list':t.kind==='schedule'?'#routine-list':null;if(!list)return;
+ const list=t.kind==='event'?'#calendar-day-list,#event-list':t.kind==='schedule'?'#routine-list':null;if(!list)return;
  if(t.kind==='event')select(t.date);
- const attr=t.kind==='event'?'eventId':'routineId',item=[...document.querySelectorAll(list+' li')].find(x=>x.dataset[attr]===String(t.kind==='event'?t.id:t.sourceId));const action=[...(item?.querySelectorAll('button')||[])].find(x=>x.textContent.trim()===label);action?.click()
+ const attr=t.kind==='event'?'eventId':'routineId',item=[...document.querySelectorAll(list.split(',').map(s=>s+' li').join(','))].find(x=>x.dataset[attr]===String(t.kind==='event'?t.id:t.sourceId));const action=[...(item?.querySelectorAll('button')||[])].find(x=>x.textContent.trim()===label);action?.click()
 }
 function showActionMenu(t,x,y,anchor){
  actionMenu.replaceChildren();const options=[];
@@ -152,6 +152,21 @@ function updateCurrentTimeMarker(){
  if(lane&&marker){marker.style.top=(minute*.8)+'px';marker.setAttribute('aria-label','Текущее время '+label);marker.querySelector('.calendar-now-label').textContent=label}
  const weeklyNow=board.querySelector('.week-agenda-now');if(weeklyNow)weeklyNow.textContent='Сейчас '+label;
 }
+let dayFilter='all';
+function renderDayList(all){
+ const visible=$('calendar-day-list'),taskSource=$('calendar-list'),eventSource=$('event-list');if(!visible||!taskSource||!eventSource)return;
+ const records=all.filter(t=>t.date===input.value&&(t.kind==='task'||t.kind==='event'));
+ const byTask=new Map(records.filter(t=>t.kind==='task').map(t=>[String(t.id),t])),byEvent=new Map(records.filter(t=>t.kind==='event').map(t=>[String(t.id),t]));
+ const rows=[...visible.querySelectorAll('li[data-task-id],li[data-event-id]'),...taskSource.querySelectorAll('li[data-task-id]'),...eventSource.querySelectorAll('li[data-event-id]')];
+ const unique=[...new Set(rows)];visible.replaceChildren();
+ unique.forEach(row=>{const taskId=row.dataset.taskId,eventId=row.dataset.eventId,record=taskId?byTask.get(String(taskId)):byEvent.get(String(eventId));if(!record)return;row.dataset.calendarKind=record.kind;row.dataset.calendarTime=record.time||'';const parent=taskId?row.querySelector('.task-details'):row.firstElementChild;if(parent&&!parent.querySelector('.calendar-entry-type'))parent.prepend(node('span',record.kind==='task'?'Задача':'Событие','calendar-entry-type'))});
+ const timeValue=value=>/^([01]\d|2[0-3]):[0-5]\d$/.test(value||'')?value:'99:99';
+ unique.sort((a,b)=>timeValue(a.dataset.calendarTime).localeCompare(timeValue(b.dataset.calendarTime))||String(a.dataset.calendarKind).localeCompare(String(b.dataset.calendarKind)));
+ const matching=unique.filter(row=>dayFilter==='all'||row.dataset.calendarKind===dayFilter);
+ if(!matching.length)visible.append(window.shtabEmptyState('calendar',dayFilter==='all'?'Пока нет записей на этот день':dayFilter==='task'?'На этот день задач нет':'На этот день событий нет','Добавь задачу или событие — они появятся здесь в общем порядке.',true));else matching.forEach(row=>visible.append(row));
+ document.querySelectorAll('[data-day-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dayFilter===dayFilter)));
+}
+document.querySelectorAll('[data-day-filter]').forEach(button=>button.addEventListener('click',()=>{dayFilter=button.dataset.dayFilter;renderDayList(allRecords())}));
 function render(){
  if(!input.value)input.value=today();
  const previousScroll=scroller.scrollTop,previousLeft=scroller.scrollLeft,wasTimeline=scroller.classList.contains('time-scroll');
@@ -161,7 +176,7 @@ function render(){
  $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?weekLabel(focus):fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));$('calendar-today').textContent=mode==='day'||mode==='week'?'Сейчас':'Сегодня';
  if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else if(mobileWeek)weekAgendaView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const now=new Date(),nowMinute=now.getHours()*60+now.getMinutes(),todayInRange=today()>=first&&today()<=last;const minute=todayInRange?Math.max(0,nowMinute-60):times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
- renderAgenda(all);updateCurrentTimeMarker();
+ renderAgenda(all);renderDayList(all);updateCurrentTimeMarker();
 }
 buttons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()}));
 function move(amount){const d=parse(input.value);if(mode==='year')d.setUTCFullYear(d.getUTCFullYear()+amount,0,1);else if(mode==='month')d.setUTCMonth(d.getUTCMonth()+amount,1);else d.setUTCDate(d.getUTCDate()+amount*(mode==='week'?7:1));select(key(d))}
