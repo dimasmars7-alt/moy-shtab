@@ -209,7 +209,7 @@ button.time-hour:hover .slot-plus,button.time-hour:focus-visible .slot-plus{opac
 <section id="page-finance" class="grid hidden">
 <div class="card span-12 finance-overview">
 <div class="row finance-overview-heading"><div><span class="home-eyebrow">ДЕНЬГИ ПОД КОНТРОЛЕМ</span><h2>Финансовая картина</h2><p class="helper">Фактические операции отдельно от планов и будущих целей.</p></div><label class="finance-overview-month">Месяц обзора<input type="month" id="finance-plan-month"></label></div>
-<div class="finance-overview-cards" id="finance-overview-cards"></div>
+<span id="balance" class="sr-only">—</span><div class="finance-overview-cards" id="finance-overview-cards"></div>
 <details class="finance-disclosure finance-opening"><summary>Исходный остаток и начальная настройка</summary><div class="finance-disclosure-body"><form class="form" id="balance-form"><label class="wide">Подтверждённый исходный баланс, ₽<input type="text" inputmode="decimal" data-grouped-number autocomplete="off" id="opening-balance" step="0.01" min="0" required placeholder="Введите реальную сумму"></label><button class="btn primary wide" type="submit">Установить исходный баланс</button></form><p class="helper">Указанный остаток добавляется к фактическим операциям. Не устанавливай его повторно после новых записей.</p><div class="mini" id="finance-totals"></div></div></details>
 </div>
 
