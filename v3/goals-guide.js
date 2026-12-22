@@ -63,6 +63,6 @@ function celebrate(target,complete){
 document.addEventListener("click",e=>{
  const button=e.target.closest("#goals-list .goal-card-actions button");if(!button||!button.textContent.includes("Этап"))return;
  const item=button.closest(".goal-node");const before=Number((item?.querySelector(".goal-progress-label")?.textContent.match(/Этапы:\s*(\d+)\s*\/\s*(\d+)/)||[])[1]||0),total=Number((item?.querySelector(".goal-progress-label")?.textContent.match(/Этапы:\s*(\d+)\s*\/\s*(\d+)/)||[])[2]||0);
- setTimeout(()=>{if(item)celebrate(item,before<total&&before+1>=total)},80);
+ setTimeout(()=>{const title=item?.querySelector(".goal-node-title")?.textContent;const current=[...document.querySelectorAll("#goals-list .goal-node")].find(node=>node.querySelector(".goal-node-title")?.textContent===title);if(current)celebrate(current,before<total&&before+1>=total)},100);
 });
 })();
