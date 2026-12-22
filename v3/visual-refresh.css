@@ -1316,3 +1316,25 @@ main{position:relative}
  #page-tasks .day-next-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #page-tasks .day-next-actions .btn{width:100%;padding-inline:6px}
 }
+
+/* Mobile selected-day agenda: keep duration, divider, title and meta in a deliberate grid. */
+@media(max-width:760px){
+ #page-calendar .calendar-detail .agenda{gap:8px;max-height:320px;padding-right:2px}
+ #page-calendar .agenda-item{grid-template-columns:45px minmax(0,1fr);align-items:stretch;gap:7px}
+ #page-calendar .agenda-time{padding-top:10px;font-size:11px}
+ #page-calendar .agenda-record{grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ #page-calendar .agenda-record>button.has-duration:not(.agenda-action){
+  display:grid;grid-template-columns:max-content 1px minmax(0,1fr);grid-template-rows:auto auto;
+  align-items:start;gap:5px 8px;width:100%;min-width:0;padding:9px 10px;
+  border-radius:11px;line-height:1.35;text-align:left
+ }
+ #page-calendar .agenda-record>button.has-duration .agenda-duration{grid-column:1;grid-row:1;color:var(--accent);font-size:11px;font-weight:750}
+ #page-calendar .agenda-record>button.has-duration .agenda-separator{grid-column:2;grid-row:1 / span 2;align-self:stretch;width:1px;min-height:100%;margin:1px 0;color:transparent;font-size:0;background:color-mix(in srgb,var(--accent) 38%,var(--border));opacity:1}
+ #page-calendar .agenda-record>button.has-duration .agenda-title{grid-column:3;grid-row:1;min-width:0;flex:none;font-size:13px;font-weight:620;overflow-wrap:anywhere;line-height:1.35}
+ #page-calendar .agenda-record>button.has-duration>small{grid-column:3;grid-row:2;flex:none;margin:1px 0 0;padding-top:5px;border-top:1px solid color-mix(in srgb,var(--border) 72%,transparent);font-size:10px;line-height:1.3}
+ #page-calendar .agenda-record>button:not(.has-duration){display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:9px 10px;border-radius:11px}
+ #page-calendar .agenda-record>button:not(.has-duration) .agenda-title{grid-column:1;flex:none;font-size:13px;line-height:1.35}
+ #page-calendar .agenda-record>button:not(.has-duration)>small{grid-column:1;flex:none;margin:1px 0 0;padding-top:5px;border-top:1px solid color-mix(in srgb,var(--border) 72%,transparent);font-size:10px;line-height:1.3}
+ #page-calendar .agenda-actions{gap:3px}
+ #page-calendar .agenda-item .agenda-action{flex-basis:31px;width:31px;min-height:34px;border-radius:9px;font-size:15px}
+}
