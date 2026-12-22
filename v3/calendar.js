@@ -73,7 +73,7 @@ function monthView(focus,records){
  const firstOfMonth=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth(),1)),offset=(firstOfMonth.getUTCDay()+6)%7,days=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth()+1,0)).getUTCDate(),cellCount=Math.ceil((offset+days)/7)*7;
  for(let i=0;i<cellCount;i++){
   const d=shift(first,i),s=key(d),items=records.filter(t=>t.date===s);
-  const cell=button(undefined,'calendar-cell',()=>openDate(s));
+  const cell=button(undefined,'calendar-cell',()=>select(s));
   cell.setAttribute('aria-label',dateTitle(d)+', записей: '+items.length);cell.setAttribute('aria-pressed',String(s===input.value));
   if(s===input.value)cell.classList.add('calendar-selected');
   if(s===today())cell.classList.add('calendar-today');
