@@ -1,3 +1,4 @@
+(function(){
 const style = document.createElement("style");
 style.textContent = `
 .goal-wizard-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:rgba(3,14,20,.72);backdrop-filter:blur(8px)}
