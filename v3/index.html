@@ -269,6 +269,18 @@ button.time-hour:hover .slot-plus,button.time-hour:focus-visible .slot-plus{opac
 <button type="submit" class="btn primary wide">Сохранить настройки</button>
 </div></form></div>
 <p class="helper">Бот не отправляет финансовые суммы и медицинские данные. Уведомления отправляются по настроенному серверному расписанию.</p>
+
+<div class="system-notifications" id="system-notifications">
+<div class="system-notifications-heading"><div><h3>Системные уведомления</h3><p class="helper">Напоминания о задачах и событиях появятся в уведомлениях телефона.</p></div><span class="system-notifications-mark" aria-hidden="true">◉</span></div>
+<p id="system-notification-status" class="system-notification-status" role="status" aria-live="polite">Проверяем разрешение телефона…</p>
+<div class="system-notification-controls">
+<label class="system-notification-check"><input id="system-notify-tasks" type="checkbox" checked> Задачи</label>
+<label class="system-notification-check"><input id="system-notify-events" type="checkbox" checked> События</label>
+<label class="system-notification-lead">Напомнить заранее<select id="system-notify-lead"><option value="5">За 5 минут</option><option value="10">За 10 минут</option><option value="15" selected>За 15 минут</option><option value="30">За 30 минут</option></select></label>
+</div>
+<div class="top-actions system-notification-actions"><button type="button" class="btn primary" id="system-notification-enable">Разрешить системные уведомления</button><button type="button" class="btn" id="system-notification-test" disabled>Отправить тест</button></div>
+<p class="system-notification-note">Напоминания проверяются, пока планер открыт. Для доставки при полностью закрытом приложении потребуется отдельное подключение серверных push‑уведомлений.</p>
+</div>
 </div><div class="card span-6 settings-card settings-cloud" id="cloud-panel" data-settings-panel hidden><h2><span class="heading-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 18h11a4 4 0 0 0 .4-8 6.2 6.2 0 0 0-11.7-1.4A4.8 4.8 0 0 0 6.5 18Z"/></svg></span>Аккаунт и облачная синхронизация</h2>
 <p id="cloud-status" role="status" aria-live="polite">Проверяем настройки…</p>
 <p id="cloud-unavailable" class="notice" hidden>Облачный проект пока не подключён. Для безопасного подключения нужна отдельная база Supabase, выполненная миграция и публичные настройки в <code>v3/cloud-config.js</code>. Секреты в браузер не вставлять.</p>
@@ -388,7 +400,7 @@ q("reset-data").addEventListener("click",async function(){if(await window.shtabD
 window.lifeApp={openPage:go,newTask:newTask,editTask:editTask,getState:function(){return JSON.parse(JSON.stringify(data))},replaceState:function(next){if(!next||typeof next!=="object"||!Array.isArray(next.tasks)||!Array.isArray(next.transactions))throw Error("Некорректный формат данных");data=normalize(next);if(editingTaskId&&!data.tasks.some(function(t){return t.id===editingTaskId}))resetTaskForm();save()}};
 var hash=location.hash.slice(1);go(["home","calendar","tasks","goals","finance","habits","homeProjects","personal","purchases","settings"].includes(hash)?hash:"home");render();
 })();
-</script><script type="module" src="./personal-life.js?v=3.42.0"></script><script type="module" src="./mobile-navigation.js?v=1.2.0"></script><script type="module" src="./custom-controls.js?v=3.18.9"></script><script type="module" src="./numeric-format.js?v=1.0.0"></script><script type="module" src="./holiday-decor.js?v=1.1.0"></script><script type="module" src="./calendar.js?v=3.8.6"></script><script type="module" src="./enhancements.js?v=3.8.0"></script><script type="module" src="./finance-plan.js?v=3.6.0"></script><script type="module" src="./cloud-ui.js?v=1.6.0"></script><script type="module" src="./telegram-ui.js?v=1.1.0"></script><script type="module" src="./action-modals.js?v=3.16.2"></script>
+</script><script type="module" src="./personal-life.js?v=3.42.0"></script><script type="module" src="./mobile-navigation.js?v=1.2.0"></script><script type="module" src="./custom-controls.js?v=3.18.9"></script><script type="module" src="./numeric-format.js?v=1.0.0"></script><script type="module" src="./holiday-decor.js?v=1.1.0"></script><script type="module" src="./calendar.js?v=3.8.6"></script><script type="module" src="./enhancements.js?v=3.8.0"></script><script type="module" src="./finance-plan.js?v=3.6.0"></script><script type="module" src="./cloud-ui.js?v=1.6.0"></script><script type="module" src="./telegram-ui.js?v=1.1.0"></script><script type="module" src="./system-notifications.js?v=1.0.0"></script><script type="module" src="./action-modals.js?v=3.16.2"></script>
 <script type="module" src="./mobile-dropdowns.js?v=1.0.1"></script>
 <script type="module" src="./task-timer.js?v=1.3.0"></script><script type="module" src="./pwa-install.js?v=1.0.0"></script><script type="module" src="./pwa-updates.js?v=1.1.0"></script>
 <script type="module" src="./control-polish.js?v=1.0.0"></script><script type="module" src="./groceries.js?v=1.0.0"></script>
