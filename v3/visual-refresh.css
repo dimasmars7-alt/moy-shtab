@@ -1124,3 +1124,12 @@ main{position:relative}
 /* Guided idea writing */
 #page-settings .idea-helper{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--surface) 78%,transparent)}#page-settings .idea-helper-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}#page-settings .idea-helper-heading h3{margin:0 0 4px;font-size:16px}#page-settings .idea-helper-heading p{margin:0}#page-settings .idea-helper-mark{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:20px}#page-settings .idea-helper-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#page-settings .idea-helper-fields label{min-width:0}#page-settings .idea-helper-fields input,#page-settings .idea-helper-fields select,#page-settings .idea-helper-fields textarea{width:100%;margin-top:5px}#page-settings .idea-helper-example{margin:0;color:var(--muted);font-size:13px}#page-settings #idea-compose{justify-self:start;min-width:210px}
 @media(max-width:700px){#page-settings .idea-helper{padding:13px}#page-settings .idea-helper-fields{grid-template-columns:1fr}#page-settings #idea-compose{width:100%}}
+
+/* Put the selected day agenda before the calendar grid. */
+#page-calendar>.calendar-schedule{grid-column:1/-1!important;grid-row:auto!important;align-self:start;min-width:0}
+#page-calendar>.calendar-schedule>.row{align-items:center;margin-bottom:8px}
+#page-calendar>.calendar-schedule>.row h2{margin:0}
+#page-calendar>.calendar-schedule #calendar-day-summary{margin:2px 0 12px}
+#page-calendar>.calendar-schedule .agenda{max-height:360px;overflow:auto;padding-right:3px}
+#page-calendar>.calendar-detail{align-self:start}
+@media(max-width:760px){#page-calendar>.calendar-schedule{padding:14px!important}#page-calendar>.calendar-schedule .agenda{max-height:280px}#page-calendar>.calendar-schedule .agenda-item{grid-template-columns:48px minmax(0,1fr);gap:7px}}
