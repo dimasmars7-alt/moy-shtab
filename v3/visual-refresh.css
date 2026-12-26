@@ -1445,3 +1445,22 @@ main{position:relative}
     align-self: center;
   }
 }
+
+
+/* Goal tree: separate planned stages from completion and keep children compact. */
+.goal-node-head{display:flex;align-items:flex-start;flex-wrap:wrap;gap:7px 9px}
+.goal-node-head .goal-node-title{flex:1 1 260px;min-width:0}
+.goal-status-chip{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:4px 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;line-height:1.25}
+.goal-node[data-status="active"] .goal-status-chip{border-color:color-mix(in srgb,var(--warning) 38%,var(--border));background:color-mix(in srgb,var(--warning) 10%,var(--surface));color:var(--warning)}
+.goal-node[data-status="done"] .goal-status-chip{border-color:color-mix(in srgb,var(--accent) 42%,var(--border));background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
+.goal-children-disclosure{margin:8px 0 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--surface) 74%,transparent)}
+.goal-children-disclosure>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--pill);font-size:13px;font-weight:700}
+.goal-children-disclosure>summary::-webkit-details-marker{display:none}
+.goal-children-disclosure>summary::before{content:"›";display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--border);border-radius:7px;color:var(--accent);font-size:17px;line-height:1;transition:transform .16s ease}
+.goal-children-disclosure[open]>summary::before{transform:rotate(90deg)}
+.goal-children-disclosure .goal-children{margin:10px 0 0;padding-left:13px;border-left:1px solid var(--border)}
+.goal-card-actions{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+@media(max-width:760px){.goal-children-disclosure{margin-left:4px;padding:8px}.goal-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.goal-card-actions .btn{min-height:38px;padding:6px 7px;font-size:12px}}
+
+/* Цели — компактная иерархия с явным статусом этапа */
+.goal-node-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.goal-status-chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--muted);border:1px solid var(--border)}.goal-node[data-status="done"]>.goal-node-head .goal-status-chip{background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}.goal-children-disclosure{margin:8px 0 0 10px;border-left:2px solid var(--line);padding-left:10px}.goal-children-disclosure>summary{cursor:pointer;list-style:none;color:var(--muted);font-size:13px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}.goal-children-disclosure>summary::-webkit-details-marker{display:none}.goal-children-disclosure>summary::before{content:"›";display:inline-block;margin-right:8px;transition:transform .18s ease}.goal-children-disclosure[open]>summary::before{transform:rotate(90deg)}.goal-children-disclosure .goal-children{margin-top:8px}.goal-card-actions{gap:7px;flex-wrap:wrap}.goal-card-actions .btn{min-height:36px;padding:7px 11px}
