@@ -1418,3 +1418,30 @@ main{position:relative}
     grid-column: 1 / -1 !important;
   }
 }
+
+
+/* Desktop empty-day state uses the full timeline width with a separate artwork column. */
+@media (min-width: 761px) {
+  #page-tasks #day-timeline .empty-state-calendar {
+    grid-template-columns: minmax(0, 1fr) 60px !important;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 8px 14px;
+  }
+  #page-tasks #day-timeline .empty-state-calendar .empty-state-kicker {
+    grid-column: 1 !important;
+    grid-row: 1;
+  }
+  #page-tasks #day-timeline .empty-state-calendar .empty-state-copy {
+    grid-column: 1 !important;
+    grid-row: 2;
+    width: 100%;
+    max-width: 620px;
+  }
+  #page-tasks #day-timeline .empty-state-calendar .empty-state-art {
+    grid-column: 2 !important;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    align-self: center;
+  }
+}
