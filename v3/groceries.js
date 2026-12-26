@@ -163,14 +163,14 @@
       mealTypes.filter(type=>plan.meals[type.id]!==false).forEach(type=>{
         const slot=document.createElement("div");slot.className="meal-slot meal-slot-"+type.tone;
         const label=document.createElement("label");label.textContent=type.label;
-        const select=document.createElement("select");select.dataset.mealDate=day.date;select.dataset.mealType=type.id;
+        const select=document.createElement("select");select.dataset.mealDate=day.date;select.dataset.mealType=type.id;select.setAttribute("aria-label",weekdayNames[index]+", "+type.label);
         const empty=new Option("Выбрать блюдо","");select.append(empty);
         mealRecipes.filter(recipe=>recipe.type===type.id).forEach(recipe=>select.append(new Option(recipe.title,recipe.id)));
         select.value=getRecipe(day[type.id])?day[type.id]:"";
         const detail=document.createElement("small");
         const recipe=getRecipe(select.value);
         if(recipe){filled++;detail.textContent=recipe.ingredients.map(item=>productText(item,plan.people)).join(" · ")}
-        else detail.textContent="Выбери блюдо";
+        else detail.textContent="Не выбрано · в список не попадёт";
         select.addEventListener("change",()=>{
           const next=state(),nextPlan=planFor(next),target=nextPlan.days.find(item=>item.date===day.date);
           if(target)target[type.id]=select.value;
@@ -180,10 +180,10 @@
       });
       host.append(card);
     });
-    const servings=filled*plan.people;
+    const servings=filled*plan.people,slots=plan.days.length*mealTypes.filter(type=>plan.meals[type.id]!==false).length;
     $("meal-plan-summary").textContent=filled
-      ? "Выбрано блюд: "+filled+" · порций: "+servings+" · продуктов будет собрано по выбранному меню."
-      : "Укажи число людей и выбери блюда. Можно начать с примера недели.";
+      ? "Меню заполнено: "+filled+" из "+slots+" блюд · рассчитано "+servings+" порций. Пустые поля можно оставить."
+      : "Пока нет выбранных блюд. Укажи число людей, оставь нужные приёмы пищи и выбери блюда по дням.";
   }
   function setMealPlan(update){
     const next=state(),plan=planFor(next);
@@ -216,19 +216,23 @@
     return [...totals.values()].map(item=>({title:item.title,quantity:[formatIngredient(item.amount,item.unit),...(item.extra||[])].join(" + ")}));
   }
   function seedMealPlan(){
+    let added=0;
     setMealPlan(plan=>{
       const choices={breakfast:["oatmeal","eggs-toast","curd-fruit"],lunch:["buckwheat-chicken","pasta-chicken","chicken-soup"],dinner:["potato-chicken","omelette","rice-veg"]};
       plan.days.forEach((day,index)=>mealTypes.forEach(type=>{
-        if(plan.meals[type.id]!==false){const list=choices[type.id];day[type.id]=list[(index+(type.id==="dinner"?1:0))%list.length]}
+        if(plan.meals[type.id]!==false&&!day[type.id]){const list=choices[type.id];day[type.id]=list[(index+(type.id==="dinner"?1:0))%list.length];added++}
       }));
     });
+    $("meal-plan-summary").textContent=added
+      ? "Добавлены примеры в "+added+" пустых полей. Уже выбранные блюда сохранены."
+      : "Пустых полей для примеров нет. Существующее меню не изменено.";
   }
   $("meal-plan-fill").addEventListener("click",seedMealPlan);
   $("meal-plan-people").addEventListener("change",()=>setMealPlan(plan=>{plan.people=Math.max(1,Math.min(12,Number($("meal-plan-people").value)||1))}));
   document.querySelectorAll("[data-meal-type]").forEach(input=>input.addEventListener("change",()=>setMealPlan(plan=>{plan.meals[input.dataset.mealType]=input.checked})));
   $("meal-plan-build-list").addEventListener("click",()=>{
     const next=state(),plan=planFor(next),items=recipeIngredients(plan);
-    if(!items.length){$("meal-plan-summary").textContent="Сначала выбери блюда или нажми «Заполнить примерами».";return}
+    if(!items.length){$("meal-plan-summary").textContent="Список не собран. Выбери хотя бы одно блюдо или заполни пустые поля примерами.";return}
     const pending=next.groceries.filter(item=>item&&!item.done);
     let added=0,merged=0;
     for(const item of items){
