@@ -1389,3 +1389,32 @@ main{position:relative}
   #page-tasks .day-next-card{width:100%;min-width:0}
   #page-tasks #day-next-content{flex:1 1 0%;width:0;min-width:0}
 }
+
+
+/* Desktop layout correction. Keep the day recommendation readable in the available column. */
+@media (min-width: 761px) {
+  #page-tasks .day-next-card {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+  }
+  #page-tasks #day-next-content {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #page-tasks .day-next-copy {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #page-tasks .day-next-copy h3,
+  #page-tasks .day-next-copy p {
+    max-width: 72ch;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  #page-goals > .card:nth-child(2) {
+    grid-column: 1 / -1 !important;
+  }
+}
