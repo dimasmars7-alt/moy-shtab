@@ -2,7 +2,7 @@ import * as cloud from './cloud.js';
 const $=id=>document.getElementById(id);
 const status=$('cloud-status'),signin=$('cloud-login-form'),signed=$('cloud-signed'),saveBtn=$('cloud-save'),loadBtn=$('cloud-load');
 let revision=null,synced=false,busy=false,timer=null,inboxTimer=null,cloudTimer=null,importing=false,lastSyncedState=null;
-const sectionNames={tasks:'задачи',events:'календарь',calendar:'календарь',goals:'цели',projects:'проекты',habits:'привычки',notes:'заметки',routines:'распорядок',settings:'настройки',improvements:'идеи'};
+const sectionNames={tasks:'задачи',events:'календарь',calendar:'календарь',goals:'цели',projects:'проекты',habits:'привычки',notes:'заметки',routines:'распорядок',settings:'настройки',improvements:'идеи',wellbeing:'самочувствие'};
 const BACKUP_KEY='moy-shtab-3-cloud-recovery-v1';
 function snapshot(){return {format:'moy-shtab-cloud-v2',data:window.lifeApp.getState(),preferences:{theme:localStorage.getItem('moy-shtab-theme')||'system'}}}
 function unpack(payload){return payload?.format==='moy-shtab-cloud-v2'?payload:{format:'moy-shtab-cloud-v2',data:payload,preferences:{theme:localStorage.getItem('moy-shtab-theme')||'system'}}}
@@ -16,7 +16,7 @@ function sectionChanges(before,after){
 }
 function hasPlannerContent(value){
  const data=unpack(value).data||{};
- const arrays=['tasks','goals','routineBlocks','closePeople','events','improvements','transactions','purchases'];
+ const arrays=['tasks','goals','routineBlocks','closePeople','events','improvements','wellbeing','transactions','purchases'];
  if(arrays.some(key=>Array.isArray(data[key])&&data[key].length))return true;
  const objects=['checks','budgets','monthlyPlans'];
  if(objects.some(key=>data[key]&&typeof data[key]==='object'&&Object.keys(data[key]).length))return true;
