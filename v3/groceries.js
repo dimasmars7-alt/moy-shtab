@@ -21,6 +21,7 @@
     item.addEventListener("click", fn);
     return item;
   };
+  const textNode = (tag, text, className) => { const item = document.createElement(tag); item.textContent = text; if (className) item.className = className; return item; };
   function render() {
     const data = state();
     const pending = data.groceries.filter(item => item && !item.done);
@@ -133,6 +134,7 @@
     {id:"dinner",label:"Ужин",tone:"evening"}
   ];
   const weekdayNames=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+  let activeMealDate=null;
   function mondayOfCurrentWeek(){
     const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
     return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -152,38 +154,55 @@
     const plan=planFor(data),host=$("weekly-meal-plan");
     $("meal-plan-people").value=String(plan.people);
     document.querySelectorAll("[data-meal-type]").forEach(input=>input.checked=plan.meals[input.dataset.mealType]!==false);
+    const enabledTypes=mealTypes.filter(type=>plan.meals[type.id]!==false);
+    if(!plan.days.some(day=>day.date===activeMealDate))activeMealDate=plan.days[0]?.date||null;
+    const selectedDay=plan.days.find(day=>day.date===activeMealDate)||plan.days[0];
     host.replaceChildren();
-    let filled=0;
+    const nav=document.createElement("div");nav.className="meal-week-nav";nav.setAttribute("role","group");nav.setAttribute("aria-label","Выбрать день меню");
     plan.days.forEach((day,index)=>{
-      const card=document.createElement("article");card.className="meal-day-card";card.dataset.tone=String(index%4);
-      const heading=document.createElement("div");heading.className="meal-day-heading";
-      const title=document.createElement("strong");title.textContent=weekdayNames[index];
-      const date=document.createElement("span");date.textContent=day.date.slice(8,10)+"."+day.date.slice(5,7);
-      heading.append(title,date);card.append(heading);
-      mealTypes.filter(type=>plan.meals[type.id]!==false).forEach(type=>{
+      const dayFilled=enabledTypes.filter(type=>getRecipe(day[type.id])).length;
+      const dayButton=document.createElement("button");dayButton.type="button";dayButton.className="meal-week-day"+(day.date===selectedDay?.date?" is-selected":"");
+      dayButton.setAttribute("aria-pressed",String(day.date===selectedDay?.date));
+      dayButton.setAttribute("aria-label",weekdayNames[index]+", "+day.date.slice(8,10)+"."+day.date.slice(5,7)+", выбрано "+dayFilled+" из "+enabledTypes.length+" блюд");
+      dayButton.append(textNode("strong",weekdayNames[index].slice(0,2),"meal-weekday-short"),textNode("small",day.date.slice(8,10)+"."+day.date.slice(5,7),"meal-week-date"),textNode("span",dayFilled+"/"+enabledTypes.length,"meal-week-progress"));
+      dayButton.addEventListener("click",()=>{activeMealDate=day.date;renderMealPlan(state())});
+      nav.append(dayButton);
+    });
+    let filled=0;
+    plan.days.forEach(day=>enabledTypes.forEach(type=>{if(getRecipe(day[type.id]))filled++}));
+    host.append(nav);
+    if(selectedDay){
+      const panel=document.createElement("section");panel.className="meal-day-panel";panel.setAttribute("aria-label","Меню на "+weekdayNames[plan.days.indexOf(selectedDay)]);
+      const heading=document.createElement("div");heading.className="meal-day-panel-heading";
+      const title=document.createElement("strong");title.textContent=weekdayNames[plan.days.indexOf(selectedDay)]+", "+selectedDay.date.slice(8,10)+"."+selectedDay.date.slice(5,7);
+      const chosen=enabledTypes.filter(type=>getRecipe(selectedDay[type.id])).length;
+      const progress=document.createElement("span");progress.className="meal-day-progress";progress.textContent=chosen+" из "+enabledTypes.length+" блюд";
+      heading.append(title,progress);panel.append(heading);
+      if(!enabledTypes.length){const empty=document.createElement("p");empty.className="meal-day-empty";empty.textContent="Выбери завтрак, обед или ужин в настройках меню выше.";panel.append(empty)}
+      enabledTypes.forEach(type=>{
         const slot=document.createElement("div");slot.className="meal-slot meal-slot-"+type.tone;
         const label=document.createElement("label");label.textContent=type.label;
-        const select=document.createElement("select");select.dataset.mealDate=day.date;select.dataset.mealType=type.id;select.setAttribute("aria-label",weekdayNames[index]+", "+type.label);
+        const select=document.createElement("select");select.dataset.mealDate=selectedDay.date;select.dataset.mealType=type.id;select.setAttribute("aria-label",weekdayNames[plan.days.indexOf(selectedDay)]+", "+type.label);
         const empty=new Option("Выбрать блюдо","");select.append(empty);
         mealRecipes.filter(recipe=>recipe.type===type.id).forEach(recipe=>select.append(new Option(recipe.title,recipe.id)));
-        select.value=getRecipe(day[type.id])?day[type.id]:"";
+        select.value=getRecipe(selectedDay[type.id])?selectedDay[type.id]:"";
         const detail=document.createElement("small");
         const recipe=getRecipe(select.value);
-        if(recipe){filled++;detail.textContent=recipe.ingredients.map(item=>productText(item,plan.people)).join(" · ")}
-        else detail.textContent="Не выбрано · в список не попадёт";
+        if(recipe)detail.textContent="Продукты: "+recipe.ingredients.map(item=>productText(item,plan.people)).join(" · ");
+        else detail.textContent="Не выбрано. В список не попадёт.";
         select.addEventListener("change",()=>{
-          const next=state(),nextPlan=planFor(next),target=nextPlan.days.find(item=>item.date===day.date);
+          const next=state(),nextPlan=planFor(next),target=nextPlan.days.find(item=>item.date===selectedDay.date);
           if(target)target[type.id]=select.value;
           next.mealPlan=nextPlan;save(next);
         });
-        slot.append(label,select,detail);card.append(slot);
+        slot.append(label,select,detail);panel.append(slot);
       });
-      host.append(card);
-    });
-    const servings=filled*plan.people,slots=plan.days.length*mealTypes.filter(type=>plan.meals[type.id]!==false).length;
+      host.append(panel);
+    }
+    const servings=filled*plan.people,slots=plan.days.length*enabledTypes.length;
     $("meal-plan-summary").textContent=filled
-      ? "Меню заполнено: "+filled+" из "+slots+" блюд · рассчитано "+servings+" порций. Пустые поля можно оставить."
-      : "Пока нет выбранных блюд. Укажи число людей, оставь нужные приёмы пищи и выбери блюда по дням.";
+      ? "На неделе выбрано "+filled+" из "+slots+" блюд · рассчитано "+servings+" порций. Открой день, чтобы изменить меню."
+      : "Выбери день в полосе, затем блюда. Пустые приёмы пищи в список не попадут.";
   }
   function setMealPlan(update){
     const next=state(),plan=planFor(next);
