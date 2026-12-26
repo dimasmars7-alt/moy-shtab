@@ -1378,3 +1378,14 @@ main{position:relative}
 #page-home .home-week-head{margin:0}
 #page-home .home-week-total-wrap{margin-left:auto}
 @media(max-width:760px){.secondary-disclosure-copy>strong{font-size:16px}.secondary-disclosure-chevron{width:40px;height:40px}#page-home .home-week-head{align-items:center}}
+
+
+/* Keep the day recommendation text flexible inside its mobile flex card. */
+#page-tasks #day-next-content{flex:1 1 0%;width:0;min-width:0;max-width:100%}
+#page-tasks .day-next-copy{width:100%;min-width:0;overflow-wrap:anywhere}
+#page-tasks .day-next-copy h3,
+#page-tasks .day-next-copy p{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+@media(max-width:760px){
+  #page-tasks .day-next-card{width:100%;min-width:0}
+  #page-tasks #day-next-content{flex:1 1 0%;width:0;min-width:0}
+}
