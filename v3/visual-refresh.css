@@ -1547,3 +1547,21 @@ main{position:relative}
  #page-calendar:not(.calendar-wide) .calendar-cell .calendar-inline-more{display:none}
  #page-calendar:not(.calendar-wide) .calendar-cell .calendar-cell-count{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:18px;padding:0 5px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--border));border-radius:6px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
 }
+
+
+/* Phone home: put today's actions and upcoming reminders before background summaries. */
+@media(max-width:760px){
+ #page-home{grid-template-columns:minmax(0,1fr);gap:10px}
+ #page-home>.card{grid-column:1/-1;min-width:0}
+ #page-home>.home-primary{order:1;padding:16px}
+ #page-home>.home-events{order:2;min-height:0}
+ #page-home>.home-finance{order:3;min-height:0}
+ #page-home>.home-goals{order:4;min-height:0}
+ #page-home>.home-week-card{order:5}
+ #page-home>.home-habits{order:6;min-height:0}
+ #page-home>.home-events .list,
+ #page-home>.home-goals #home-goals,
+ #page-home>.home-habits #home-habits{margin-top:9px}
+ #page-home>.home-finance .kpi{margin:12px 0 4px}
+ #page-home>.home-finance .sub{margin-top:10px;padding:10px}
+}
