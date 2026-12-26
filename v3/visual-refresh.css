@@ -1470,3 +1470,5 @@ main{position:relative}
 
 /* Сферы бюджета и накопления */
 .finance-savings-goal{display:grid;grid-template-columns:1fr;gap:12px;margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.finance-savings-goal h3{margin:4px 0}.finance-savings-goal form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:9px}.finance-savings-goal form label{display:grid;gap:6px;color:var(--muted);font-size:13px}.finance-savings-goal input{min-width:0}.finance-savings-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.finance-savings-progress .progress{grid-column:1/-1}.finance-plan-actual,.finance-overview-cards{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))!important}.life-template-grid{align-items:stretch}@media(max-width:700px){.finance-savings-goal form{grid-template-columns:1fr}.finance-savings-progress{grid-template-columns:1fr}}
+
+#page-finance #finance-plan-actual{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin:12px 0}
