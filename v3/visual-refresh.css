@@ -1348,3 +1348,33 @@ main{position:relative}
   #page-calendar .calendar-detail .calendar-day-filters,
   #page-calendar .calendar-detail .calendar-day-list{display:none}
 }
+
+
+/* Compact, keyboard-accessible disclosure for secondary calendar controls. */
+#page-calendar .routine-disclosure{min-width:0}
+#page-calendar .routine-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none}
+#page-calendar .routine-disclosure>summary::-webkit-details-marker{display:none}
+#page-calendar .routine-disclosure-copy{display:grid;gap:4px;min-width:0}
+#page-calendar .routine-disclosure-copy strong{font-size:17px}
+#page-calendar .routine-disclosure-copy small{color:var(--muted);font-size:12px;line-height:1.45}
+#page-calendar .routine-disclosure-chevron{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--pill);font-size:19px;transition:transform .16s ease}
+#page-calendar .routine-disclosure[open] .routine-disclosure-chevron{transform:rotate(180deg)}
+#page-calendar .routine-disclosure-body{padding-top:14px}
+#page-calendar .routine-controls{justify-content:flex-end;margin-bottom:10px}
+@media(max-width:760px){#page-calendar .routine-disclosure-copy strong{font-size:16px}#page-calendar .routine-disclosure-chevron{width:40px;height:40px}}
+
+
+/* Shared compact cards for secondary information across sections. */
+.secondary-disclosure{min-width:0}
+.secondary-disclosure>summary{list-style:none;cursor:pointer}
+.secondary-disclosure>summary::-webkit-details-marker{display:none}
+.secondary-disclosure-summary{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.secondary-disclosure-copy{display:grid;gap:4px;min-width:0}
+.secondary-disclosure-copy>strong{font-size:17px}
+.secondary-disclosure-copy>small{color:var(--muted);font-size:12px;line-height:1.45}
+.secondary-disclosure-chevron{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--pill);font-size:19px;transition:transform .16s ease}
+.secondary-disclosure[open] .secondary-disclosure-chevron{transform:rotate(180deg)}
+.secondary-disclosure-body{padding-top:14px}
+#page-home .home-week-head{margin:0}
+#page-home .home-week-total-wrap{margin-left:auto}
+@media(max-width:760px){.secondary-disclosure-copy>strong{font-size:16px}.secondary-disclosure-chevron{width:40px;height:40px}#page-home .home-week-head{align-items:center}}
