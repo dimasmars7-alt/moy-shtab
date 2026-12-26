@@ -79,7 +79,7 @@ function monthView(focus,records){
   if(s===input.value)cell.classList.add('calendar-selected');
   if(s===today())cell.classList.add('calendar-today');
   if(d.getUTCMonth()!==focus.getUTCMonth())cell.classList.add('calendar-other');
-  cell.append(node('strong',d.getUTCDate()));if(items.length){const preview=node('span',undefined,'calendar-cell-preview');for(const t of items.slice(0,2)){const entry=node('span',recordLabel(t),'calendar-inline-entry '+t.kind+'-kind'+(t.done?' done-kind':''));entry.title=t.title;attachRecordMenu(entry,t);preview.append(entry)}if(items.length>2)preview.append(node('span','+'+(items.length-2),'calendar-inline-more'));cell.append(preview)}board.append(cell);
+  cell.append(node('strong',d.getUTCDate()));if(items.length){const preview=node('span',undefined,'calendar-cell-preview');for(const t of items.slice(0,2)){const entry=node('span',undefined,'calendar-inline-entry '+t.kind+'-kind'+(t.done?' done-kind':''));if(t.time)entry.append(node('span',t.time,'calendar-inline-time'));entry.append(node('span',t.title,'calendar-inline-title'));entry.title=recordLabel(t);attachRecordMenu(entry,t);preview.append(entry)}if(items.length>2)preview.append(node('span','+'+(items.length-2),'calendar-inline-more'));const count=node('span',String(items.length),'calendar-cell-count');count.title=items.length+' записей';preview.append(count);cell.append(preview)}board.append(cell);
  }
 }
 function yearView(focus,records){
