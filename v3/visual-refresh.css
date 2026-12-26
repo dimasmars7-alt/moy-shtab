@@ -1607,3 +1607,51 @@ main{position:relative}
  .meal-planner-head #meal-plan-fill{width:100%;max-width:none}
  .meal-plan-footer .btn{width:100%}
 }
+
+/* Compact visual guides for home and vehicle workflows. */
+.workflow-strip{display:flex;align-items:center;gap:6px;min-width:0;margin:9px 0 12px;padding:7px 9px;border:1px solid var(--border);border-radius:11px;background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.workflow-strip>span{display:flex;align-items:center;gap:5px;min-width:0;color:var(--muted)}
+.workflow-strip>span>svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.workflow-strip>span>small{font-size:10px;font-weight:650;line-height:1.2}
+.workflow-strip>i{height:1px;flex:1;min-width:5px;background:color-mix(in srgb,var(--accent) 28%,var(--border))}
+.grocery-flow{gap:7px}
+.grocery-flow>div{grid-template-columns:20px minmax(0,1fr);align-items:center;gap:6px;padding:8px 9px}
+.grocery-flow>div>span{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:transparent}
+.grocery-flow>div>span>svg{width:17px;height:17px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.grocery-flow p{gap:2px}
+.grocery-flow strong{font-size:11px}
+.grocery-flow small{font-size:10px;line-height:1.25}
+.meal-planner-head #meal-plan-fill{max-width:185px;min-height:38px;padding:8px 11px;font-size:12px}
+.meal-week-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 10px}
+.meal-week-day{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--fg);text-align:left}
+.meal-week-day .meal-weekday-short{font-size:12px}
+.meal-week-day .meal-week-date{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.meal-week-day .meal-week-progress{grid-column:1/-1;justify-self:start;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));color:var(--muted);font-size:9px;font-weight:700;font-variant-numeric:tabular-nums}
+.meal-week-day.is-selected{border-color:color-mix(in srgb,var(--accent) 55%,var(--border));background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 20%,transparent)}
+.meal-week-day.is-selected .meal-week-progress{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+.meal-day-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.meal-day-panel-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px 7px;border-bottom:1px solid var(--border)}
+.meal-day-panel-heading strong{font-size:13px}
+.meal-day-progress{padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);font-size:10px;font-weight:700}
+.meal-day-panel .meal-slot{min-width:0;margin:0;padding:8px;border-radius:10px}
+.meal-day-panel .meal-slot>label{font-size:10px}
+.meal-day-panel .meal-slot>select{min-height:38px;padding:7px 9px;font-size:12px}
+.meal-day-panel .meal-slot>small{display:block;max-height:2.6em;overflow:auto;font-size:10px;line-height:1.3}
+.meal-day-empty{grid-column:1/-1;margin:0;color:var(--muted);font-size:12px}
+@media(max-width:760px){
+ .workflow-strip{gap:4px;padding:6px}
+ .workflow-strip>span{gap:3px}
+ .workflow-strip>span>small{font-size:9px}
+ .workflow-strip>span>svg{width:15px;height:15px}
+ .workflow-strip>i{min-width:3px}
+ .grocery-flow{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 5px;scroll-snap-type:x mandatory}
+ .grocery-flow>div{flex:0 0 156px;scroll-snap-align:start}
+ .meal-planner-head #meal-plan-fill{max-width:155px;padding:7px 9px;font-size:11px}
+ .meal-week-nav{display:flex;gap:5px;overflow-x:auto;margin:9px 0;padding:1px 1px 5px;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+ .meal-week-day{flex:0 0 62px;scroll-snap-align:start;padding:6px}
+ .meal-week-day .meal-week-progress{font-size:9px}
+ .meal-day-panel{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px}
+ .meal-day-panel-heading{grid-column:1}
+ .meal-day-panel .meal-slot{padding:8px 9px}
+ .meal-day-panel .meal-slot>small{max-height:2.5em}
+}
