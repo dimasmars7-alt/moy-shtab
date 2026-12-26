@@ -3,11 +3,13 @@
   const $ = id => document.getElementById(id);
   if (!window.lifeApp || !$("grocery-list")) return;
   const money = value => Math.round(Number(value) || 0).toLocaleString("ru-RU") + " ₽";
+  const localDate = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  const monthlyStapleTotal = data => data.groceryStaples.reduce((sum,item) => sum + (Number(item.price)||0) * ({weekly:52/12,biweekly:26/12,monthly:1}[item.frequency]||52/12),0);
   const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
   const state = () => {
     const value = window.lifeApp.getState();
     value.groceries = Array.isArray(value.groceries) ? value.groceries : [];
-    value.groceryStaples = Array.isArray(value.groceryStaples) ? value.groceryStaples : [];
+    value.groceryStaples = Array.isArray(value.groceryStaples) ? value.groceryStaples.map(item => ({...item, frequency: item.frequency || "weekly"})) : [];
     value.groceryBudget = Math.max(0, Number(value.groceryBudget) || 0);
     if (!value.mealPlan || typeof value.mealPlan !== "object") value.mealPlan = {};
     return value;
@@ -34,6 +36,8 @@
       (data.groceryBudget > 0 ? " из " + money(data.groceryBudget) : "") +
       (unknownPrices ? " · без цены: " + unknownPrices : "") + (bought.length ? " · куплено: " + bought.length : "");
     if (data.groceryBudget > 0 && total > data.groceryBudget) summary.textContent += " · выше лимита";
+    const monthlyNode = $("grocery-recurring-summary");
+    if (monthlyNode) monthlyNode.textContent = "Регулярные покупки · ориентир " + money(monthlyStapleTotal(data)) + " в месяц";
     $("grocery-budget").value = data.groceryBudget || "";
 
     const list = $("grocery-list");
@@ -57,7 +61,21 @@
       check.addEventListener("change", () => {
         const next = state();
         const target = next.groceries.find(entry => String(entry.id) === String(item.id));
-        if (target) target.done = check.checked;
+        if (!target) return;
+        const sourceId = "grocery:" + String(item.id);
+        if (check.checked) {
+          const suggested = Number(target.price) > 0 ? String(target.price) : "";
+          const raw = window.prompt("Введи фактически оплаченную сумму за «" + target.title + "» в рублях. Она попадёт в финансовый журнал.", suggested);
+          if (raw === null) { render(); return; }
+          const amount = Number(String(raw).replace(/[\s\u00a0]/g, "").replace(",", "."));
+          if (!Number.isFinite(amount) || amount <= 0) { window.shtabDialog.alert("Введи сумму больше нуля. Покупка пока не отмечена."); render(); return; }
+          target.done = true;
+          target.price = amount;
+          if (!next.transactions.some(tx => tx && tx.sourceId === sourceId)) next.transactions.push({id:uid(),type:"expense",scope:"personal",amount,category:"Продукты",date:localDate(),note:"Покупка из списка: "+target.title,source:"grocery",sourceId});
+        } else {
+          target.done = false;
+          next.transactions = next.transactions.filter(tx => !tx || tx.sourceId !== sourceId);
+        }
         save(next);
       });
       const copy = document.createElement("span");
@@ -100,7 +118,7 @@
       const title = document.createElement("strong");
       title.textContent = staple.title || "Продукт";
       const details = document.createElement("small");
-      details.textContent = [staple.quantity || "Количество не указано", money(staple.price)].join(" · ");
+      details.textContent = [staple.quantity || "Количество не указано", money(staple.price), ({weekly:"еженедельно",biweekly:"раз в 2 недели",monthly:"ежемесячно"}[staple.frequency]||"еженедельно")].join(" · ");
       copy.append(title, details);
       const actions = document.createElement("span");
       actions.className = "grocery-staple-actions";
@@ -292,12 +310,14 @@
       id: uid(),
       title,
       quantity: $("grocery-staple-quantity").value.trim() || "1 упаковка",
-      price: Number($("grocery-staple-price").value) || 0
+      price: Number($("grocery-staple-price").value) || 0,
+      frequency: $("grocery-staple-frequency").value || "weekly"
     });
     save(next);
     $("grocery-staple-form").reset();
     $("grocery-staple-quantity").value = "1 упаковка";
     $("grocery-staple-price").value = "0";
+    $("grocery-staple-frequency").value = "weekly";
     $("grocery-staple-title").focus();
   });
   $("grocery-budget").addEventListener("change", () => {
@@ -312,6 +332,16 @@
     data.groceries = data.groceries.filter(item => !item || !item.done);
     save(data);
   });
+  document.querySelectorAll("[data-home-section]").forEach(tab => tab.addEventListener("click", () => {
+    const selected = tab.dataset.homeSection;
+    document.querySelectorAll("[data-home-section]").forEach(button => button.setAttribute("aria-selected", String(button === tab)));
+    document.querySelectorAll("[data-home-section-panel]").forEach(panel => panel.hidden = panel.dataset.homeSectionPanel !== selected);
+    const registers = $("home-structured-registers");
+    if (registers) registers.hidden = selected === "food";
+    document.querySelectorAll("[data-home-tab]").forEach(panel => panel.hidden = panel.dataset.homeTab !== selected);
+  }));
+  document.querySelectorAll("[data-home-tab]").forEach(panel => panel.hidden = panel.dataset.homeTab !== "food");
+  $("home-structured-registers").hidden = true;
   document.addEventListener("life-data-change", render);
   render();
 })();
