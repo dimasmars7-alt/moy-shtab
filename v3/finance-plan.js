@@ -44,7 +44,7 @@ function renderTransactionFilters(){
  if(!status.hidden)status.textContent='По этому фильтру операций нет. Сбрось поиск или выбери другой период.'
 }
 function renderGrowth(plan,actualIncome){
- const g=getGrowth(),planned=plan.incomes.filter(x=>x.scope==="personal").reduce((sum,x)=>sum+(Number(x.amount)||0),0),fixed=plan.fixed.filter(x=>x.scope==="personal").reduce((sum,x)=>sum+(Number(x.amount)||0),0),baseIncome=planned||actualIncome,basis=Math.max(0,baseIncome-fixed-plan.savings),source=planned?'плановые доходы, обязательные расходы и накопления выбранного месяца':'фактический доход и плановые расходы выбранного месяца';
+ const g=getGrowth(),planned=plan.incomes.filter(x=>x.scope==="personal").reduce((sum,x)=>sum+(Number(x.amount)||0),0),fixed=plan.fixed.filter(x=>x.scope==="personal").reduce((sum,x)=>sum+(Number(x.amount)||0),0)+recurringGroceryMonthly(),baseIncome=planned||actualIncome,basis=Math.max(0,baseIncome-fixed-plan.savings),source=planned?'плановые доходы, обязательные расходы и накопления выбранного месяца':'фактический доход и плановые расходы выбранного месяца';
  $('finance-growth-target').value=g.target?String(g.target):'';$('finance-savings-target').value=String(g.savingsTarget);$('finance-savings-base').value=String(g.savingsBase);
  $('finance-growth-overview').replaceChildren(
    metric('Доступно после расходов',money(basis)),
