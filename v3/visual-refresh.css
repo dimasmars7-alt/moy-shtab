@@ -1655,3 +1655,13 @@ main{position:relative}
  .meal-day-panel .meal-slot{padding:8px 9px}
  .meal-day-panel .meal-slot>small{max-height:2.5em}
 }
+
+.home-section-switcher{grid-column:1/-1;position:sticky;top:6px;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;border:1px solid var(--border);border-radius:13px;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px)}
+.home-section-switcher [role=tab]{min-height:40px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+.home-section-switcher [aria-selected=true]{border-color:color-mix(in srgb,var(--accent) 35%,var(--border));background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+.home-section-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-content:start}
+.home-section-panel>.card{grid-column:span 6}
+.home-section-panel>.grocery-card{grid-column:1/-1}
+.home-section-panel[hidden],#home-structured-registers[hidden],[data-home-tab][hidden]{display:none!important}
+.grocery-recurring-summary{margin:0 0 8px;padding:7px 9px;border-radius:8px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--accent);font-size:11px;font-weight:700}
+@media(max-width:760px){.home-section-switcher{top:3px;gap:4px;padding:4px}.home-section-switcher [role=tab]{min-height:38px}.home-section-panel>.card{grid-column:1/-1}}
