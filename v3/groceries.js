@@ -58,7 +58,7 @@
       check.type = "checkbox";
       check.checked = !!item.done;
       check.setAttribute("aria-label", (item.done ? "Вернуть в список: " : "Отметить купленным: ") + item.title);
-      check.addEventListener("change", () => {
+      check.addEventListener("change", async () => {
         const next = state();
         const target = next.groceries.find(entry => String(entry.id) === String(item.id));
         if (!target) return;
@@ -73,6 +73,7 @@
           target.price = amount;
           if (!next.transactions.some(tx => tx && tx.sourceId === sourceId)) next.transactions.push({id:uid(),type:"expense",scope:"personal",amount,category:"Продукты",date:localDate(),note:"Покупка из списка: "+target.title,source:"grocery",sourceId});
         } else {
+          if (next.transactions.some(tx => tx && tx.sourceId === sourceId) && !(await window.shtabDialog.confirm("Удалить связанную операцию расхода из финансов?", {title:"Отменить покупку?",confirmText:"Удалить расход"}))) { render(); return; }
           target.done = false;
           next.transactions = next.transactions.filter(tx => !tx || tx.sourceId !== sourceId);
         }
