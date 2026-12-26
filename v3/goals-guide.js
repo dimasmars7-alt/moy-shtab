@@ -35,12 +35,12 @@ function openWizard(){
    '<label>Чего ты хочешь добиться?<input data-field="title" maxlength="140" placeholder="Например: выйти на доход 150 000 ₽ в месяц"></label>',
    '<label>Почему это важно для тебя?<textarea data-field="why" maxlength="500" placeholder="Что изменится, когда цель будет достигнута?"></textarea></label><label>Как точно поймёшь, что получилось?<input data-field="measure" maxlength="220" placeholder="Например: доход держится на этом уровне 3 месяца"></label>',
    '<label>К какому сроку хочешь прийти?<input data-field="deadline" type="date"></label><p>Если дата пока не ясна, можно оставить поле пустым и уточнить позже.</p>',
-   '<p>Сделай шаги конкретными и посильными. Потом можно будет привязать к цели задачи.</p><div data-stages></div><button class="btn" type="button" data-add-stage>＋ Добавить этап</button>'
+   '<p>Добавь отдельные квартальные результаты. После сохранения они появятся в цели как самостоятельные этапы, к которым можно прикрепить задачи.</p><div data-stages></div><button class="btn" type="button" data-add-stage>＋ Добавить квартал</button>'
   ];
   box.innerHTML='<div class="goal-wizard-top"><span class="pill">Шаг '+(step+1)+' из 4</span><button type="button" class="btn" data-close aria-label="Закрыть">✕</button></div><div class="goal-wizard-progress"><i style="width:'+((step+1)*25)+'%"></i></div><h2 id="goal-wizard-title">'+titles[step]+'</h2>'+hints[step]+'<div class="goal-wizard-actions"><button type="button" class="btn" data-back '+(step===0?'disabled':'')+'>Назад</button><div><button type="button" class="btn" data-cancel>Отмена</button><button type="button" class="btn primary" data-next>'+(step===3?'Добавить цель':'Дальше')+'</button></div></div>';
   box.querySelectorAll("[data-field]").forEach(el=>{el.value=model[el.dataset.field]||"";el.addEventListener("input",()=>model[el.dataset.field]=el.value)});
   const stageWrap=box.querySelector("[data-stages]");
-  if(stageWrap){model.stages.forEach((value,i)=>{const row=document.createElement("div");row.className="goal-stage-row";const input=document.createElement("input");input.placeholder="Этап "+(i+1);input.value=value;input.maxLength=160;input.addEventListener("input",()=>model.stages[i]=input.value);const remove=document.createElement("button");remove.className="btn goal-stage-remove";remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Удалить этап");remove.disabled=model.stages.length<=1;remove.onclick=()=>{model.stages.splice(i,1);render()};row.append(input,remove);stageWrap.append(row)})}
+  if(stageWrap){model.stages.forEach((value,i)=>{const row=document.createElement("div");row.className="goal-stage-row";const input=document.createElement("input");input.placeholder="Квартальный результат "+(i+1);input.value=value;input.maxLength=160;input.addEventListener("input",()=>model.stages[i]=input.value);const remove=document.createElement("button");remove.className="btn goal-stage-remove";remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Удалить этап");remove.disabled=model.stages.length<=1;remove.onclick=()=>{model.stages.splice(i,1);render()};row.append(input,remove);stageWrap.append(row)})}
   box.querySelector("[data-close]").onclick=()=>backdrop.remove();box.querySelector("[data-cancel]").onclick=()=>backdrop.remove();
   box.querySelector("[data-back]").onclick=()=>{if(step){step--;render()}};
   box.querySelector("[data-add-stage]")?.addEventListener("click",()=>{model.stages.push("");render();box.querySelectorAll(".goal-stage-row input").at(-1)?.focus()});
@@ -49,7 +49,7 @@ function openWizard(){
    if(step<3){step++;render();return}
    const names=model.stages.map(x=>x.trim()).filter(Boolean);if(!names.length){box.querySelector(".goal-stage-row input")?.focus();return}
    q("#goal-level").value="annual";q("#goal-title").value=model.title.trim();q("#goal-deadline").value=model.deadline;q("#goal-total").value=String(names.length);q("#goal-done").value="0";
-   q("#goal-note").value=["Зачем: "+(model.why.trim()||"уточнить позже"),"Критерий успеха: "+(model.measure.trim()||"уточнить позже"),"Этапы:",...names.map((n,i)=>(i+1)+". "+n)].join("\n");
+   q("#goal-status").value="planned";q("#goal-note").value=["Зачем: "+(model.why.trim()||"уточнить позже"),"Критерий успеха: "+(model.measure.trim()||"уточнить позже")].join("\n");window.pendingGoalStages=names;
    backdrop.remove();q("#goal-form").requestSubmit();
   };
   if(step===0)box.querySelector('[data-field="title"]').focus();
