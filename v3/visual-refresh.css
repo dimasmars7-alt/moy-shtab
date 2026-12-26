@@ -1580,3 +1580,30 @@ main{position:relative}
 #page-calendar .calendar-grid .calendar-inline-more{align-self:flex-start;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);font-size:10px;font-weight:700}
 #page-calendar .calendar-grid .calendar-cell-count{display:none}
 @media(max-width:760px){#page-calendar:not(.calendar-wide) .calendar-grid .calendar-cell .calendar-inline-entry,#page-calendar:not(.calendar-wide) .calendar-grid .calendar-cell .calendar-inline-more{display:none}#page-calendar:not(.calendar-wide) .calendar-grid .calendar-cell .calendar-cell-preview{align-items:center;justify-content:center;min-height:20px;margin-top:2px}#page-calendar:not(.calendar-wide) .calendar-grid .calendar-cell .calendar-cell-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border));border-radius:7px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}}
+
+/* Home food planner: explain the order and purpose of each control. */
+.grocery-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.grocery-flow>div{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:start;gap:8px;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.grocery-flow>div>span{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-size:12px;font-weight:800}
+.grocery-flow p{display:grid;gap:3px;min-width:0;margin:0}
+.grocery-flow strong{font-size:12px}
+.grocery-flow small,.grocery-field-hint{color:var(--muted);font-size:11px;line-height:1.4}
+.grocery-field-hint{display:block;margin-top:4px;font-weight:450}
+.grocery-heading .grocery-budget-label{align-self:start;min-width:190px}
+.meal-planner-head .helper{max-width:680px}
+.meal-planner-head #meal-plan-fill{max-width:235px;white-space:normal;line-height:1.25}
+.meal-plan-summary{padding:9px 11px;border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));font-size:12px;line-height:1.45}
+.meal-plan-footer{display:grid;gap:8px;align-items:start;padding-top:12px;border-top:1px solid var(--border)}
+.meal-plan-footer .helper{margin:0}
+.meal-plan-footer .btn{justify-self:start}
+.meal-slot>small{min-height:1.4em}
+.grocery-column>.helper{margin:0 0 8px}
+.grocery-form .grocery-field-hint{font-weight:450}
+@media(max-width:760px){
+ .grocery-flow{grid-template-columns:1fr;gap:6px;margin:10px 0 12px}
+ .grocery-flow>div{grid-template-columns:25px minmax(0,1fr);padding:8px 10px}
+ .grocery-heading .grocery-budget-label{min-width:0;width:100%}
+ .meal-planner-head{align-items:flex-start}
+ .meal-planner-head #meal-plan-fill{width:100%;max-width:none}
+ .meal-plan-footer .btn{width:100%}
+}
