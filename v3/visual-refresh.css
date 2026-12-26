@@ -1338,3 +1338,13 @@ main{position:relative}
  #page-calendar .agenda-actions{gap:3px}
  #page-calendar .agenda-item .agenda-action{flex-basis:31px;width:31px;min-height:34px;border-radius:9px;font-size:15px}
 }
+
+
+/* Desktop calendar uses one full-width, chronological list for the selected day. */
+@media(min-width:761px){
+  #page-calendar>.calendar-main{grid-column:1 / -1!important;grid-row:auto!important}
+  #page-calendar>.calendar-detail{grid-column:1 / -1!important;grid-row:auto!important;align-self:start}
+  #page-calendar .calendar-detail .agenda{max-height:none;overflow:visible;padding-right:0}
+  #page-calendar .calendar-detail .calendar-day-filters,
+  #page-calendar .calendar-detail .calendar-day-list{display:none}
+}
