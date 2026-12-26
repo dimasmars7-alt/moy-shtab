@@ -1665,3 +1665,33 @@ main{position:relative}
 .home-section-panel[hidden],#home-structured-registers[hidden],[data-home-tab][hidden]{display:none!important}
 .grocery-recurring-summary{margin:0 0 8px;padding:7px 9px;border-radius:8px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));color:var(--accent);font-size:11px;font-weight:700}
 @media(max-width:760px){.home-section-switcher{top:3px;gap:4px;padding:4px}.home-section-switcher [role=tab]{min-height:38px}.home-section-panel>.card{grid-column:1/-1}}
+
+/* Settings hub: shortcuts to every module and live connection states. */
+#page-settings .settings-overview{display:grid;gap:18px}
+.settings-overview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.settings-overview-heading h2{margin:4px 0}
+.settings-overview-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);font-size:23px;font-weight:800}
+.settings-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.settings-overview-grid>button{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:9px;min-width:0;min-height:62px;padding:9px 11px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--fg);text-align:left;cursor:pointer}
+.settings-overview-grid>button:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.settings-overview-icon{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 11%,var(--surface));color:var(--accent);font-size:17px;font-weight:800}
+.settings-overview-grid strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.settings-overview-grid small{min-width:0;overflow:hidden;color:var(--muted);text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.settings-overview-bottom{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:14px}
+.settings-overview-connections,.settings-overview-actions{min-width:0;padding:14px;border:1px solid var(--border);border-radius:15px;background:color-mix(in srgb,var(--surface) 78%,transparent)}
+.settings-overview-section-head h3{margin:0 0 3px;font-size:15px}
+.settings-overview-section-head .helper{margin:0 0 10px;font-size:11px}
+.settings-connection-list{display:grid;gap:7px}
+.settings-connection-list article{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:9px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.settings-connection-list article>div{min-width:0}
+.settings-connection-list strong{font-size:12px}
+.settings-connection-list p{margin:3px 0 0;overflow:hidden;color:var(--muted);text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.settings-connection-list button,.settings-overview-action-list button{flex:none;min-height:34px;padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--accent);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.settings-overview-action-list{display:grid;gap:6px}
+.settings-overview-action-list button{display:flex;align-items:center;justify-content:space-between;min-height:40px;text-align:left}
+.settings-overview-action-list button span{font-size:18px}
+.settings-overview-warning{margin:10px 0 0;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--urgent) 6%,var(--surface));color:var(--muted);font-size:10px;line-height:1.45}
+.settings-connection-list p[data-state="ready"],.settings-connection-list p[data-state="synced"]{color:var(--good,#087b69)}
+.settings-connection-list p[data-state="blocked"],.settings-connection-list p[data-state="error"]{color:var(--urgent)}
+@media(max-width:1050px){#page-settings .settings-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){#page-settings .settings-overview{gap:13px;padding:13px}.settings-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.settings-overview-grid>button{min-height:58px;padding:8px}.settings-overview-bottom{grid-template-columns:1fr;gap:9px}.settings-overview-connections,.settings-overview-actions{padding:11px}.settings-connection-list article{padding:8px}.settings-connection-list button{min-height:32px;padding:5px 8px;font-size:10px}.settings-overview-heading h2{font-size:18px}}
