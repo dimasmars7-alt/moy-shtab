@@ -1,5 +1,5 @@
 const tabs=[...document.querySelectorAll("[data-finance-tab]")];
-const panelIds=["overview","operations","plans","tax"];
+const panelIds=["overview","operations","plans","growth","tax"];
 function selectFinanceTab(name,focus=false){
   if(!panelIds.includes(name))name="overview";
   tabs.forEach(tab=>{const selected=tab.dataset.financeTab===name;tab.classList.toggle("is-active",selected);tab.setAttribute("aria-selected",String(selected));tab.tabIndex=selected?0:-1;if(selected&&focus)tab.focus()});
