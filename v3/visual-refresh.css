@@ -1712,3 +1712,17 @@ main{position:relative}
 #page-calendar .calendar-section-panel>.card{grid-column:1/-1;min-width:0}
 @media(max-width:850px){#page-home #home-panel-today>.home-events,#page-home #home-panel-today>.home-habits{grid-column:span 6}#page-home #home-panel-summary>.home-finance{grid-column:span 5}#page-home #home-panel-summary>.home-goals{grid-column:span 7}}
 @media(max-width:650px){.home-dashboard-tabs,.calendar-section-tabs{gap:5px;border-radius:13px}.home-dashboard-tab,.calendar-section-tab{min-height:39px;padding:9px 13px;font-size:12px}.home-dashboard-panel,.calendar-section-panel{gap:10px}#page-home #home-panel-today>.home-primary,#page-home #home-panel-today>.home-events,#page-home #home-panel-today>.home-habits,#page-home #home-panel-summary>.home-week-card,#page-home #home-panel-summary>.home-finance,#page-home #home-panel-summary>.home-goals{grid-column:1/-1}#page-home .home-dashboard-panel>.home-primary,#page-home .home-dashboard-panel>.home-finance,#page-home .home-dashboard-panel>.home-events,#page-home .home-dashboard-panel>.home-goals,#page-home .home-dashboard-panel>.home-habits{padding:14px;min-height:0}#page-home .home-dashboard-panel .home-events .list,#page-home .home-dashboard-panel .home-goals #home-goals,#page-home .home-dashboard-panel .home-habits #home-habits{margin-top:9px}}
+
+
+/* Goals and planned purchases use smaller, focused screens. */
+.goals-section-tabs,.purchases-section-tabs{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding:5px;border:1px solid var(--border);border-radius:16px;background:var(--card);scrollbar-width:none}
+.goals-section-tabs::-webkit-scrollbar,.purchases-section-tabs::-webkit-scrollbar{display:none}
+.goals-section-tab,.purchases-section-tab{flex:0 0 auto;min-height:42px;padding:10px 16px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}
+.goals-section-tab:hover,.purchases-section-tab:hover{background:var(--surface);color:var(--fg)}
+.goals-section-tab.is-active,.purchases-section-tab.is-active{background:var(--accent);color:#08242c}
+.goals-section-tab:focus-visible,.purchases-section-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.goals-section-panel,.purchases-section-panel{display:none!important;grid-column:1/-1;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-content:start}
+.goals-section-panel.is-active,.purchases-section-panel.is-active{display:grid!important}
+.goals-section-panel>.card,.purchases-section-panel>.card{grid-column:1/-1;min-width:0}
+#page-goals .goals-section-panel .goal-guide{max-width:760px}
+@media(max-width:650px){.goals-section-tabs,.purchases-section-tabs{gap:5px;border-radius:13px}.goals-section-tab,.purchases-section-tab{min-height:39px;padding:9px 13px;font-size:12px}.goals-section-panel,.purchases-section-panel{gap:10px}.goals-section-panel>.card,.purchases-section-panel>.card{padding:14px;min-height:0}}
