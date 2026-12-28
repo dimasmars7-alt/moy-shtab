@@ -121,7 +121,14 @@
 
   const task = mountCard("task-form", "Новая задача");
   const event = mountCard("event-form", "Новое событие");
-  const goal = mountCard("goal-form", "Новая цель");
+  const goal = {
+    open(source) {
+      const tab = $("goals-tab-form");
+      if (tab) tab.click();
+      const title = $("goal-title");
+      if (title) requestAnimationFrame(() => title.focus({ preventScroll: true }));
+    }
+  };
   const balance = window.matchMedia("(min-width: 901px)").matches ? mountForm("balance-form", "Исходный баланс") : mountCard("balance-form", "Исходный баланс");
   const transaction = mountCard("transaction-form", "Новая операция");
   const habit = mountCard("habit-form", "Новая привычка");
@@ -212,7 +219,7 @@
   }, true);
 
   document.addEventListener("shtab-goal-new", (event) => {
-    open(mounted.get("goal-form"), event.target instanceof HTMLElement ? event.target : null);
+    open(goal, event.target instanceof HTMLElement ? event.target : null);
   }, true);
 
   document.addEventListener("shtab-event-new", (event) => {
