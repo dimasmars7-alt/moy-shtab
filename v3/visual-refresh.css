@@ -1267,7 +1267,7 @@ main{position:relative}
 #page-tasks .day-view-filters button{min-height:32px;padding:5px 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:12px}
 #page-tasks .day-view-filters button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);font-weight:750}
 #page-tasks .day-timeline{gap:7px}
-#page-tasks .day-timeline>li{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:9px;padding:10px 11px}
+#page-tasks .day-timeline>li:not(.empty-state){display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:9px;padding:10px 11px}
 #page-tasks .day-timeline-time{padding-top:2px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700;font-size:12px}
 #page-tasks .day-timeline-time.no-time{font-weight:500}
 #page-tasks .day-timeline-main{display:grid;gap:5px;min-width:0}
@@ -1310,7 +1310,7 @@ main{position:relative}
  #page-tasks .day-next-card{padding:12px}
  #page-tasks .day-timeline-heading{align-items:flex-start;flex-direction:column;gap:8px}
  #page-tasks .day-view-filters{width:max-content;max-width:100%}
- #page-tasks .day-timeline>li{grid-template-columns:48px minmax(0,1fr);gap:7px;padding:9px}
+ #page-tasks .day-timeline>li:not(.empty-state){grid-template-columns:48px minmax(0,1fr);gap:7px;padding:9px}
  #page-tasks .day-timeline-title-row{align-items:flex-start;flex-wrap:wrap}
  #page-tasks .day-task-editor,#page-tasks .day-all-tasks{grid-column:span 12}
  #page-tasks .day-next-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
