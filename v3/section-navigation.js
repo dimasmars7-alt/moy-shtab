@@ -15,7 +15,7 @@ function setupTabs(buttonSelector,prefix,key,defaultName,valueKeys){
       if(active&&focus)button.focus();
     });
     valid.forEach(value=>{
-      const panel=document.getElementById(prefix+value);
+      const panel=document.getElementById(prefix.replace(/^#/,'')+value);
       if(panel){panel.hidden=value!==next;panel.setAttribute("aria-hidden",String(value!==next));panel.classList.toggle("is-active",value===next)}
     });
     try{localStorage.setItem(key,next)}catch(e){}
