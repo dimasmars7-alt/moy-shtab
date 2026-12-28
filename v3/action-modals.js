@@ -134,7 +134,7 @@
   const habit = mountCard("habit-form", "Новая привычка");
   const purchase = mountCard("purchase-form", "Новая покупка");
 
-  const goalTop = document.querySelector("#page-goals > .card.span-12 .row");
+  const goalTop = document.querySelector("#goals-panel-map > .card.span-12 .row");
   addAction(goalTop, "+ Новая цель", goal);
 
   const balanceCard = document.querySelector("#page-finance > .card.span-4");
