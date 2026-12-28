@@ -16,7 +16,7 @@ function setupTabs(buttonSelector,prefix,key,defaultName,valueKeys){
     });
     valid.forEach(value=>{
       const panel=document.getElementById(prefix.replace(/^#/,'')+value);
-      if(panel){if(prefix==="goals-panel-"&&value==="form"){const goalForm=document.getElementById("goal-form"),formCard=goalForm?.closest(".card");if(formCard&&!panel.contains(formCard))panel.append(formCard);if(formCard){formCard.hidden=false;formCard.removeAttribute("aria-hidden");formCard.style.removeProperty("display")}}panel.hidden=value!==next;panel.setAttribute("aria-hidden",String(value!==next));panel.classList.toggle("is-active",value===next)}
+      if(panel){panel.hidden=value!==next;panel.setAttribute("aria-hidden",String(value!==next));panel.classList.toggle("is-active",value===next)}
     });
     try{localStorage.setItem(key,next)}catch(e){}
   }
