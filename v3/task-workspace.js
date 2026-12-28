@@ -11,7 +11,7 @@
  #task-progress-summary .progress{flex:1;min-width:75px}
  #task-count{margin:8px 0;color:var(--muted)}
  #all-tasks{display:grid;gap:8px}
- #all-tasks .task-group-heading{list-style:none;padding:15px 3px 3px!important;border:0!important;background:transparent!important;color:var(--fg);font-size:15px;font-weight:750}
+ #all-tasks .task-group-heading{list-style:none;display:flex;align-items:center;padding:15px 3px 7px!important;margin-top:3px;border:0!important;border-bottom:1px solid var(--border)!important;background:transparent!important;color:var(--fg);font-size:14px;font-weight:750;letter-spacing:.01em}
  #all-tasks .task-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface);transition:border-color .15s ease,background .15s ease,transform .15s ease}
  #all-tasks .task-item:hover{border-color:color-mix(in srgb,var(--accent) 42%,var(--border));transform:translateY(-1px)}
  #all-tasks .task-item label{display:flex;align-items:center;gap:12px;flex:1;min-width:200px}
@@ -25,7 +25,7 @@
  #all-tasks .task-item .item-actions button.task-action-delete::before{content:"🗑"}
  #all-tasks .task-item .item-actions button.task-action-delete{color:#d84653;border-color:color-mix(in srgb,#d84653 35%,var(--border))}
  #all-tasks .task-item .task-move-tomorrow{font-size:12px;min-height:36px}
- #task-empty-state{padding:18px;border:1px dashed var(--border);border-radius:13px;background:var(--surface)}
+ #task-empty-state{padding:18px;border:1px dashed var(--border);border-radius:13px;background:var(--surface);color:var(--fg)}#task-empty-state .empty-state-kicker{color:var(--accent)}#task-empty-state .empty-state-copy strong{color:var(--fg)}#task-empty-state .empty-state-copy>span{color:var(--muted)}
  @media(max-width:760px){#page-tasks .day-all-tasks{grid-column:span 12}#task-workspace-tools{grid-template-columns:1fr;gap:9px}#task-progress-summary{min-width:0}#all-tasks .task-item{align-items:flex-start;flex-wrap:wrap;padding:11px;gap:6px}#all-tasks .task-item label{min-width:0;width:100%;align-items:flex-start}#all-tasks .task-body{grid-template-columns:1fr;gap:5px}#all-tasks .task-item .item-actions{margin-left:30px;width:auto}#task-filters{overflow:auto;flex-wrap:nowrap;padding-bottom:4px}#task-filters button{white-space:nowrap;flex:none}}
  `;document.head.append(style);
  const title=card.querySelector(".row h2");if(title)title.textContent="Мои задачи";
@@ -42,7 +42,7 @@
   const items=[...list.querySelectorAll(".task-item[data-task-id]")],query=search.value.trim().toLocaleLowerCase("ru");
   list.querySelectorAll(".task-group-heading").forEach(x=>x.remove());
   items.forEach(item=>{const task=(s.tasks||[]).find(x=>String(x.id)===String(item.dataset.taskId));const text=item.textContent.toLocaleLowerCase("ru");item.hidden=!!query&&!text.includes(query);item.dataset.group=task?groupFor(task,today):"Задачи";const actions=item.querySelectorAll(".item-actions button");actions.forEach((button,index)=>{if(button.textContent.includes("Править")){button.classList.add("task-action-edit");button.title="Редактировать";button.setAttribute("aria-label","Редактировать задачу")}else if(button.textContent.includes("Удалить")){button.classList.add("task-action-delete");button.title="Удалить";button.setAttribute("aria-label","Удалить задачу")} });});
-  const visible=items.filter(x=>!x.hidden);if(visible.length){let last="";visible.forEach(item=>{if(item.dataset.group!==last){last=item.dataset.group;const heading=document.createElement("li");heading.className="task-group-heading";heading.textContent=last;item.before(heading)}})}
+  const groupOrder={"Просроченные":0,"Сегодня":1,"Предстоящие":2,"Без даты":3,"Выполненные":4};items.sort((a,b)=>(groupOrder[a.dataset.group]??5)-(groupOrder[b.dataset.group]??5));items.forEach(item=>list.append(item));const visible=items.filter(x=>!x.hidden),groupCounts=new Map();visible.forEach(item=>groupCounts.set(item.dataset.group,(groupCounts.get(item.dataset.group)||0)+1));if(visible.length){let last="";visible.forEach(item=>{if(item.dataset.group!==last){last=item.dataset.group;const heading=document.createElement("li");heading.className="task-group-heading";heading.textContent=last+" · "+groupCounts.get(last);item.before(heading)}})}
   const shown=visible.length,total=items.length;const count=document.getElementById("task-count");if(count)count.textContent=query?"Показано "+shown+" из "+total+" задач":"Задач: "+total;
   const empty=list.querySelector(".empty-state");if(empty){empty.id="task-empty-state";if(query){empty.hidden=true}else{empty.hidden=false}}
  }
