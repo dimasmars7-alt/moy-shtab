@@ -1735,6 +1735,11 @@ main{position:relative}
 #page-calendar .calendar-section-panel>.card{grid-column:1/-1;min-width:0}
 @media(max-width:850px){#page-home #home-panel-today>.home-events,#page-home #home-panel-today>.home-habits{grid-column:span 6}#page-home #home-panel-summary>.home-finance{grid-column:span 5}#page-home #home-panel-summary>.home-goals{grid-column:span 7}}
 @media(max-width:650px){.home-dashboard-tabs,.calendar-section-tabs{gap:5px;border-radius:13px}.home-dashboard-tab,.calendar-section-tab{min-height:39px;padding:9px 13px;font-size:12px}.home-dashboard-panel,.calendar-section-panel{gap:10px}#page-home #home-panel-today>.home-primary,#page-home #home-panel-today>.home-events,#page-home #home-panel-today>.home-habits,#page-home #home-panel-summary>.home-week-card,#page-home #home-panel-summary>.home-finance,#page-home #home-panel-summary>.home-goals{grid-column:1/-1}#page-home .home-dashboard-panel>.home-primary,#page-home .home-dashboard-panel>.home-finance,#page-home .home-dashboard-panel>.home-events,#page-home .home-dashboard-panel>.home-goals,#page-home .home-dashboard-panel>.home-habits{padding:14px;min-height:0}#page-home .home-dashboard-panel .home-events .list,#page-home .home-dashboard-panel .home-goals #home-goals,#page-home .home-dashboard-panel .home-habits #home-habits{margin-top:9px}}
+/* Unified reference palette: accent choices are saved locally and affect every section. */
+:root[data-accent="violet"]{--accent:#b58cff;--accent2:#7357e8;--event:#302553;--event-fg:#e9ddff;--pill:#d5c1ff;--focus:rgba(181,140,255,.28)}
+:root[data-accent="amber"]{--accent:#ffc56b;--accent2:#e58b32;--event:#49351e;--event-fg:#ffe5b4;--pill:#ffdda0;--focus:rgba(255,197,107,.28)}
+:root[data-accent="blue"]{--accent:#66b7ff;--accent2:#3678df;--event:#1e355b;--event-fg:#d7e8ff;--pill:#b9d8ff;--focus:rgba(102,183,255,.28)}
+#page-settings .accent-theme-hint{margin:8px 0 0}
 
 
 /* Goals and planned purchases use smaller, focused screens. */
