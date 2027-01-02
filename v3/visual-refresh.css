@@ -629,6 +629,74 @@ input[type="checkbox"]:focus-visible{outline:0;box-shadow:0 0 0 4px var(--focus)
 /* Put the active dropdown above following cards in the same section. */
 .card.has-open-popup{position:relative;z-index:90}
 
+/* Reference system pass: every workspace uses the same visual language. */
+main > header{position:relative;isolation:isolate}
+main > header:after{content:"";position:absolute;right:0;bottom:-1px;width:min(34%,260px);height:2px;background:linear-gradient(90deg,transparent,var(--accent));opacity:.8}
+main > header h1{font-size:clamp(30px,3.8vw,44px);font-weight:780}
+main > header p{max-width:620px;color:var(--muted)}
+.section-eyebrow,.overline,.kicker{color:var(--accent)!important;font-size:10px!important;font-weight:800!important;letter-spacing:.16em!important;text-transform:uppercase}
+.page-section-title{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 15px}
+.page-section-title h2{margin:0;font-size:clamp(20px,2.1vw,28px);letter-spacing:-.03em}
+
+/* Section containers and metric rows. */
+#page-calendar > .card,#page-tasks > .card,#page-goals > .card,#page-finance > .card,
+#page-habits > .card,#page-homeProjects > .card,#page-purchases > .card,#page-settings > .card{
+  border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 92%,var(--surface)),var(--card));
+}
+#page-calendar > .card:first-child,#page-tasks > .card:first-child,#page-goals > .card:first-child,
+#page-finance > .card:first-child,#page-habits > .card:first-child,#page-purchases > .card:first-child{
+  border-top:2px solid color-mix(in srgb,var(--accent) 50%,var(--border));
+}
+.metric-grid,.stats-grid,.summary-grid,.kpi-grid{gap:12px!important}
+.metric-card,.stat-card,.kpi-card,.summary-card{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:none}
+.metric-card strong,.stat-card strong,.kpi-card strong{color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* Navigation rails and page-level tabs behave alike everywhere. */
+.tabs,.section-tabs,.subtabs{padding:5px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--surface) 76%,transparent)}
+.tabs button,.section-tabs button,.subtabs button{border:1px solid transparent;color:var(--muted);font-weight:650}
+.tabs button.active,.section-tabs button.active,.subtabs button.active{box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 14%,transparent)}
+.top-actions .btn.primary,.page-actions .btn.primary{min-height:44px;padding-inline:17px;font-weight:760}
+
+/* Calendar / task board / goals get the compact reference-card rhythm. */
+.calendar-board,.calendar-scroll,.task-board,.goal-board,.finance-board,.purchase-board{border-radius:16px;background:var(--surface);border-color:var(--border)}
+.calendar-cell{background:color-mix(in srgb,var(--card) 85%,transparent);border-color:var(--border)!important}
+.calendar-cell strong,.calendar-cell .day-number{font-weight:760}
+.calendar-event{border-left:3px solid var(--accent)!important;background:var(--event)!important;color:var(--event-fg)!important;border-radius:8px!important}
+.task-item{border:1px solid var(--border)!important;border-radius:14px!important;background:var(--surface)!important}
+.task-item:hover{border-color:color-mix(in srgb,var(--accent) 42%,var(--border))!important;background:color-mix(in srgb,var(--accent) 5%,var(--surface))!important}
+.task-item .task-title,.goal-node .goal-title{font-weight:720}
+.goal-node{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 65%,transparent)}
+.goal-stat,.goal-guide,.finance-plan-column,.finance-plan-metric{background:var(--surface)!important}
+
+/* Finance, food and health use the same compact data blocks. */
+#page-finance .card h2,#page-habits .card h2,#page-purchases .card h2{font-size:20px}
+#page-finance .finance-plan-metric strong,#page-habits .habit-value,#page-purchases .purchase-total{color:var(--accent);font-variant-numeric:tabular-nums}
+#page-finance table,#page-purchases table{border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+#page-finance th,#page-purchases th{background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+#page-finance td,#page-finance th,#page-purchases td,#page-purchases th{border-color:var(--border)}
+.meal-card,.recipe-card,.habit-card,.purchase-card{border:1px solid var(--border)!important;border-radius:16px!important;background:var(--surface)!important}
+.meal-card:hover,.recipe-card:hover,.habit-card:hover,.purchase-card:hover{border-color:color-mix(in srgb,var(--accent) 42%,var(--border))!important}
+
+/* Settings are a control center, not a plain form. */
+#page-settings .settings-tabs{position:sticky;top:14px;z-index:3}
+#page-settings .settings-appearance,#page-settings .settings-panel,#page-settings .settings-card{border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+#page-settings .settings-appearance h2,#page-settings .settings-panel h2{color:var(--fg)}
+#page-settings .settings-appearance label,#page-settings .settings-panel label{color:var(--muted);font-size:12px;font-weight:700}
+#page-settings .settings-appearance select,#page-settings .settings-panel select{background:var(--field)}
+
+/* Dialogs and action windows now feel like part of the same product. */
+.app-modal:before{content:"";position:absolute;inset:0;background:radial-gradient(500px 300px at 50% 35%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 72%);pointer-events:none}
+.app-modal>.card,.app-modal-card{border-top:2px solid var(--accent);background:linear-gradient(145deg,var(--card),var(--surface))}
+.app-modal h2,.app-modal h3{font-size:24px;letter-spacing:-.035em}
+.app-modal .btn.primary{width:100%;margin-top:5px}
+
+@media(max-width:760px){
+  main > header:after{width:42%;}
+  main > header h1{font-size:30px}
+  .page-section-title{align-items:flex-start;flex-direction:column}
+  #page-settings .settings-tabs{position:static}
+}
+
 /* Finance plan actions align the same way across all three columns. */
 .finance-plan-column>.row{display:grid;grid-template-columns:minmax(0,1fr);justify-content:start;align-items:start;gap:8px}
 .finance-plan-column>.row h3{margin:0}
