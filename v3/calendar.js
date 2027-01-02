@@ -74,7 +74,7 @@ function monthView(focus,records){
  const firstOfMonth=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth(),1)),offset=(firstOfMonth.getUTCDay()+6)%7,days=new Date(Date.UTC(focus.getUTCFullYear(),focus.getUTCMonth()+1,0)).getUTCDate(),cellCount=Math.ceil((offset+days)/7)*7;
  for(let i=0;i<cellCount;i++){
   const d=shift(first,i),s=key(d),items=records.filter(t=>t.date===s);
-  const cell=button(undefined,'calendar-cell',()=>select(s));
+  const cell=button(undefined,'calendar-cell',()=>openDate(s,cell));
   cell.setAttribute('aria-label',dateTitle(d)+', записей: '+items.length);cell.setAttribute('aria-pressed',String(s===input.value));
   if(s===input.value)cell.classList.add('calendar-selected');
   if(s===today())cell.classList.add('calendar-today');
@@ -174,11 +174,11 @@ function render(){
  const mobileWeek=mode==='week'&&window.matchMedia('(max-width:760px)').matches;$('page-calendar').classList.toggle('calendar-wide',mode==='week'&&!mobileWeek);
  const focus=parse(input.value),all=allRecords(),filter=$('calendar-filter').value,records=filter==='all'?all:all.filter(t=>t.kind===filter);
  $('calendar-period').textContent=mode==='year'?focus.getUTCFullYear():mode==='week'?weekLabel(focus):fmt(focus,{...(mode==='day'?{day:'numeric'}:{}),month:'long',year:'numeric'});
- buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calendarMode===mode)));$('calendar-today').textContent=mode==='day'||mode==='week'?'Сейчас':'Сегодня';
+ buttons.forEach(b=>{const active=b.dataset.calendarMode===mode;b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active);b.tabIndex=active?0:-1});$('calendar-today').textContent=mode==='day'||mode==='week'?'Сейчас':'Сегодня';
  if(mode==='month')monthView(focus,records);else if(mode==='year')yearView(focus,records);else if(mobileWeek)weekAgendaView(focus,records);else{timelineView(focus,records);if(wasTimeline){scroller.scrollTop=previousScroll;scroller.scrollLeft=previousLeft}else{const first=mode==='day'?input.value:key(startOfWeek(focus)),last=mode==='day'?input.value:key(shift(startOfWeek(focus),6));const times=records.filter(t=>t.date>=first&&t.date<=last&&timeToMinutes(t.time)!==null).map(t=>timeToMinutes(t.time));const now=new Date(),nowMinute=now.getHours()*60+now.getMinutes(),todayInRange=today()>=first&&today()<=last;const minute=todayInRange?Math.max(0,nowMinute-60):times.length?Math.min(480,Math.max(0,Math.min(...times)-60)):480;scroller.scrollTop=minute*.8;scroller.scrollLeft=0}}
  renderAgenda(all);renderDayList(all);updateCurrentTimeMarker();
 }
-buttons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()}));
+buttons.forEach((b,index)=>{b.addEventListener('click',()=>{mode=b.dataset.calendarMode;render()});b.addEventListener('keydown',e=>{let next=index;if(e.key==='ArrowRight')next=(index+1)%buttons.length;else if(e.key==='ArrowLeft')next=(index+buttons.length-1)%buttons.length;else return;e.preventDefault();buttons[next].focus();mode=buttons[next].dataset.calendarMode;render()})});
 function move(amount){const d=parse(input.value);if(mode==='year')d.setUTCFullYear(d.getUTCFullYear()+amount,0,1);else if(mode==='month')d.setUTCMonth(d.getUTCMonth()+amount,1);else d.setUTCDate(d.getUTCDate()+amount*(mode==='week'?7:1));select(key(d))}
 $('calendar-prev').addEventListener('click',()=>move(-1));$('calendar-next').addEventListener('click',()=>move(1));
 $('calendar-today').addEventListener('click',()=>{const nowDate=today();select(nowDate);if(mode==='day'||mode==='week')requestAnimationFrame(()=>{if(mode==='week'&&window.matchMedia('(max-width:760px)').matches){board.querySelector('.week-agenda-day.is-today')?.scrollIntoView({behavior:'smooth',block:'center'});return}const marker=board.querySelector('.calendar-now-marker');if(marker)scroller.scrollTo({top:Math.max(0,marker.offsetTop-scroller.clientHeight*.42),behavior:'smooth'})})});$('calendar-filter').addEventListener('change',render);
