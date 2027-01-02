@@ -339,9 +339,9 @@
     document.querySelectorAll("[data-home-section-panel]").forEach(panel => panel.hidden = panel.dataset.homeSectionPanel !== selected);
     const registers = $("home-structured-registers");
     if (registers) registers.hidden = selected === "food";
-    document.querySelectorAll("[data-home-tab]").forEach(panel => panel.hidden = panel.dataset.homeTab !== selected);
+    document.querySelectorAll("#home-structured-registers [data-home-tab]").forEach(panel => panel.hidden = panel.dataset.homeTab !== selected);
   }));
-  document.querySelectorAll("[data-home-tab]").forEach(panel => panel.hidden = panel.dataset.homeTab !== "food");
+  document.querySelectorAll("#home-structured-registers [data-home-tab]").forEach(panel => panel.hidden = panel.dataset.homeTab !== "food");
   $("home-structured-registers").hidden = true;
   document.addEventListener("life-data-change", render);
   render();

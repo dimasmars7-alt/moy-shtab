@@ -36,7 +36,7 @@ function setupTabs(buttonSelector,prefix,key,defaultName,valueKeys){
   });
   select(name);
 }
-setupTabs("[data-home-tab]","#home-panel-","moy-shtab-home-tab","today",["homeTab"]);
+setupTabs(".home-dashboard-tabs [data-home-tab]","#home-panel-","moy-shtab-home-tab","today",["homeTab"]);
 setupTabs("[data-calendar-section]","#calendar-panel-","moy-shtab-calendar-section","calendar",["calendarSection"]);
 setupTabs("[data-goals-tab]","#goals-panel-","moy-shtab-goals-tab","map",["goalsTab"]);
 setupTabs("[data-purchases-tab]","#purchases-panel-","moy-shtab-purchases-tab","list",["purchasesTab"]);

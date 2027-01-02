@@ -21,7 +21,7 @@
  `;document.head.append(style);
  const card=document.createElement("section");card.className="card wellbeing-card";card.id="wellbeing-card";
  card.innerHTML='<div class="row"><div><span class="home-eyebrow">САМОЧУВСТВИЕ</span><h2>Как ты сегодня?</h2></div><span class="pill" data-wellbeing-date></span></div><p class="wellbeing-subtitle">Короткая отметка помогает видеть свой ритм.</p><div class="wellbeing-switch" role="group" aria-label="Время отметки"><button type="button" data-session="morning">Утро</button><button type="button" data-session="evening">Вечер</button></div><span class="wellbeing-label">Настроение</span><div class="wellbeing-moods" data-moods></div><span class="wellbeing-label">Энергия</span><div class="wellbeing-energy" data-energy></div><button type="button" class="btn primary wellbeing-save">Сохранить отметку</button><div class="wellbeing-status" role="status" aria-live="polite"></div>';
- const primary=home.querySelector(".home-primary");if(primary)primary.after(card);else home.prepend(card);
+ const primary=home.querySelector(".home-primary"),metrics=home.querySelector(".home-live-metrics");if(metrics)metrics.after(card);else if(primary)primary.after(card);else home.prepend(card);
  const moods=[["😞","Тяжело"],["😕","Понижено"],["😐","Нормально"],["🙂","Хорошо"],["😄","Отлично"]];
  let session=new Date().getHours()<16?"morning":"evening",mood=0,energy=0;
  const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
