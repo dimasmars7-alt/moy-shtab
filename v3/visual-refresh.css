@@ -266,6 +266,55 @@ header .pill{min-height:38px;padding:7px 12px;background:var(--surface);border-c
  #page-home .home-primary .row .btn{padding-inline:10px}
 }
 
+/* Full reference treatment for the remaining workspaces. */
+.goals-section-tabs,.finance-tabs,.purchases-section-tabs,.home-section-switcher,.settings-shortcuts{grid-column:1/-1;display:flex;gap:7px;overflow-x:auto;padding:5px;border:1px solid var(--border);border-radius:15px;background:var(--card);scrollbar-width:none}
+.goals-section-tabs::-webkit-scrollbar,.finance-tabs::-webkit-scrollbar,.purchases-section-tabs::-webkit-scrollbar,.home-section-switcher::-webkit-scrollbar,.settings-shortcuts::-webkit-scrollbar{display:none}
+.goals-section-tab,.finance-tab,.purchases-section-tab,.home-section-switcher>[role=tab],.settings-shortcuts>[role=tab]{flex:1;min-width:120px;min-height:42px;padding:9px 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font-weight:700;text-align:center;white-space:nowrap}
+.goals-section-tab.is-active,.finance-tab.is-active,.purchases-section-tab.is-active,.home-section-switcher>[aria-selected=true],.settings-shortcuts>[aria-selected=true]{background:linear-gradient(115deg,var(--accent2),var(--accent));color:#082129;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 15%,transparent)}
+.goals-section-panel,.finance-tab-panel,.purchases-section-panel{display:none!important;grid-column:1/-1;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-content:start}
+.goals-section-panel.is-active,.finance-tab-panel.is-active,.purchases-section-panel.is-active{display:grid!important}
+#page-goals .goal-overview{display:grid;grid-template-columns:repeat(3,minmax(100px,1fr));gap:8px;width:100%}
+#page-goals .goal-stat{padding:12px;border-radius:13px;background:var(--surface)}
+#page-goals .goal-stat strong{display:block;color:var(--accent);font-size:24px}
+#page-goals .goal-tree{display:grid;gap:10px}
+#page-goals .goal-node{background:linear-gradient(145deg,var(--surface),var(--card));border-radius:15px}
+#page-goals .goal-progress .progress{height:8px}
+#page-finance .finance-overview-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#page-finance .finance-overview-card{min-height:126px;padding:17px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+#page-finance .finance-overview-card strong{display:block;margin-top:8px;color:var(--accent);font-size:28px;font-variant-numeric:tabular-nums}
+#page-finance .finance-overview-card small{color:var(--muted)}
+#page-finance .finance-growth-card{border-top:2px solid var(--accent)}
+#page-finance .finance-growth-progress{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+#page-habits>.card:first-child{grid-column:span 8}
+#page-habits>.card:nth-child(2){grid-column:span 4}
+#page-habits .habit-week-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+#page-habits .habit-week-progress{color:var(--accent);font-weight:750}
+#page-habits .habit-week-list li{background:var(--surface)}
+#page-habits .habit-week-list input[type=checkbox]{width:22px;height:22px}
+#page-purchases .purchases-section-panel>.card{grid-column:span 6}
+#page-purchases .purchases-section-panel>.card:first-child{grid-column:span 8}
+#page-homeProjects .home-section-panel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+#page-homeProjects .home-section-panel>.card{grid-column:span 6}
+#page-homeProjects .workflow-strip{padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+#page-settings .settings-intro{grid-column:1/-1;background:linear-gradient(135deg,#102c43,#075c64)}
+#page-settings .settings-intro h2,#page-settings .settings-intro p{color:#fff}
+#page-settings .settings-shortcuts{align-items:stretch}
+#page-settings .settings-shortcuts button{display:grid;gap:2px;white-space:normal}
+#page-settings .settings-shortcuts small{color:currentColor;opacity:.72;font-size:10px}
+#page-settings .settings-card{min-height:220px}
+#page-settings .settings-card h2{font-size:22px}
+#page-settings .stats-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#page-settings .stats-chart-card,#page-settings .stats-insight{border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+@media(max-width:900px){
+  #page-habits>.card:first-child,#page-habits>.card:nth-child(2),#page-purchases .purchases-section-panel>.card,#page-purchases .purchases-section-panel>.card:first-child,#page-homeProjects .home-section-panel>.card{grid-column:1/-1}
+  #page-finance .finance-overview-cards{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .goals-section-tabs,.finance-tabs,.purchases-section-tabs,.home-section-switcher,.settings-shortcuts{gap:4px}
+  .goals-section-tab,.finance-tab,.purchases-section-tab,.home-section-switcher>[role=tab],.settings-shortcuts>[role=tab]{min-width:112px;padding:8px 10px;font-size:12px}
+  #page-goals .goal-overview,#page-settings .stats-cards{grid-template-columns:1fr 1fr}
+}
+
 /* Compact time picker: fewer choices on screen, five-minute shortcuts, exact typing remains available. */
 .time-picker-panel{width:min(330px,calc(100vw - 32px));padding:12px}
 .time-picker-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 9px}
