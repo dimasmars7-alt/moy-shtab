@@ -147,6 +147,12 @@ button.time-hour:hover .slot-plus,button.time-hour:focus-visible .slot-plus{opac
 </details>
 <div class="home-task-meta"><span id="today-planned-time"></span><span id="overdue-summary"></span></div>
 </div>
+<div class="home-live-metrics span-12" aria-label="Живой прогресс">
+<article class="home-live-metric"><div class="home-live-icon">✓</div><div><span class="home-eyebrow">СЕГОДНЯ</span><strong id="home-live-today">0%</strong><small id="home-live-today-note">Задачи ещё не отмечены</small></div></article>
+<article class="home-live-metric"><div class="home-live-icon">◎</div><div><span class="home-eyebrow">ЦЕЛИ</span><strong id="home-live-goals">0%</strong><small id="home-live-goals-note">Нет активных целей</small></div></article>
+<article class="home-live-metric"><div class="home-live-icon">✦</div><div><span class="home-eyebrow">ПРИВЫЧКИ</span><strong id="home-live-habits">0%</strong><small id="home-live-habits-note">Сегодняшний ритм</small></div></article>
+<article class="home-live-metric"><div class="home-live-icon">₽</div><div><span class="home-eyebrow">БАЛАНС</span><strong id="home-live-balance">—</strong><small id="home-live-balance-note">Фактические финансы</small></div></article>
+</div>
 <div class="card home-events"><span class="home-eyebrow">РАСПИСАНИЕ</span><h2>Ближайшие события</h2><ul class="list" id="home-events"></ul></div>
 <div class="card home-habits"><span class="home-eyebrow">РИТМ</span><h2>Привычки сегодня</h2><div id="home-habits"></div></div>
 </div><div class="home-dashboard-panel grid" role="tabpanel" id="home-panel-summary" aria-labelledby="home-tab-summary"><details class="card home-week-card span-12 secondary-disclosure">
@@ -155,12 +161,6 @@ button.time-hour:hover .slot-plus,button.time-hour:focus-visible .slot-plus{opac
 <div id="home-week-chart" class="home-week-chart" role="group" aria-label="Время фокуса по дням недели"></div>
 <div class="home-week-legend">Столбцы — время фокуса · число — задачи</div></div>
 </details>
-<div class="home-live-metrics span-12" aria-label="Живой прогресс">
-<article class="home-live-metric"><div class="home-live-icon">✓</div><div><span class="home-eyebrow">СЕГОДНЯ</span><strong id="home-live-today">0%</strong><small id="home-live-today-note">Задачи ещё не отмечены</small></div></article>
-<article class="home-live-metric"><div class="home-live-icon">◎</div><div><span class="home-eyebrow">ЦЕЛИ</span><strong id="home-live-goals">0%</strong><small id="home-live-goals-note">Нет активных целей</small></div></article>
-<article class="home-live-metric"><div class="home-live-icon">✦</div><div><span class="home-eyebrow">ПРИВЫЧКИ</span><strong id="home-live-habits">0%</strong><small id="home-live-habits-note">Сегодняшний ритм</small></div></article>
-<article class="home-live-metric"><div class="home-live-icon">₽</div><div><span class="home-eyebrow">БАЛАНС</span><strong id="home-live-balance">—</strong><small id="home-live-balance-note">Фактические финансы</small></div></article>
-</div>
 <div class="card home-finance"><span class="home-eyebrow">ОБЗОР</span><h2>Финансы</h2><div class="kpi" id="home-balance">—</div><p>Фактический баланс</p><div id="home-finance-summary" class="sub"></div></div>
 <div class="card home-goals"><span class="home-eyebrow">НАПРАВЛЕНИЕ</span><h2>Цели и прогресс</h2><div id="home-goals"></div></div>
 </div></section><section id="page-calendar" class="grid hidden"><div class="calendar-section-tabs" role="tablist" aria-label="Экраны календаря"><button type="button" class="calendar-section-tab is-active" role="tab" id="calendar-tab-calendar" aria-controls="calendar-panel-calendar" aria-selected="true" tabindex="0" data-calendar-section="calendar">Календарь</button><button type="button" class="calendar-section-tab" role="tab" id="calendar-tab-routine" aria-controls="calendar-panel-routine" aria-selected="false" tabindex="-1" data-calendar-section="routine">Постоянный распорядок</button></div><div class="calendar-section-panel grid is-active" role="tabpanel" id="calendar-panel-calendar" aria-labelledby="calendar-tab-calendar">
