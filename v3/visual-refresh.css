@@ -566,10 +566,23 @@ input[type="checkbox"]:focus-visible{outline:0;box-shadow:0 0 0 4px var(--focus)
 #page-home .home-week-day.is-today .home-week-day-label{color:var(--accent)}
 #page-home .home-week-day-count{color:var(--fg);font-size:10px;font-variant-numeric:tabular-nums}
 #page-home .home-week-legend{margin-top:5px;color:var(--muted);font-size:10px}
+#page-home .home-live-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:0}
+#page-home .home-live-metric{display:flex;align-items:center;gap:12px;min-width:0;padding:16px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(145deg,var(--card),var(--surface));box-shadow:var(--shadow);animation:homeMetricIn .45s ease both}
+#page-home .home-live-metric:nth-child(2){animation-delay:.06s}#page-home .home-live-metric:nth-child(3){animation-delay:.12s}#page-home .home-live-metric:nth-child(4){animation-delay:.18s}
+#page-home .home-live-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--event);color:var(--accent);font-size:21px;font-weight:800}
+#page-home .home-live-metric strong{display:block;color:var(--fg);font-size:clamp(20px,2.4vw,30px);line-height:1.05;font-variant-numeric:tabular-nums;transition:transform .35s ease,color .35s ease}
+#page-home .home-live-metric strong:not(:empty){animation:homeMetricValue .55s ease both}
+#page-home .home-live-metric small{display:block;margin-top:5px;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes homeMetricIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes homeMetricValue{from{opacity:.35;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 @media(max-width:650px){
   #page-home .home-week-card{padding:13px}
   #page-home .home-week-chart{gap:4px}
   #page-home .home-week-bar-track{height:52px}
+  #page-home .home-live-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #page-home .home-live-metric{padding:12px;gap:9px;border-radius:12px}
+  #page-home .home-live-icon{flex-basis:34px;width:34px;height:34px;border-radius:10px;font-size:17px}
+  #page-home .home-live-metric strong{font-size:22px}
+  #page-home .home-live-metric small{font-size:10px}
 }
 
 
